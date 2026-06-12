@@ -699,3 +699,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added root-level `NEXT-RUNTIME-STEPS.md`.
 - Condensed the real runtime execution path into copy-ready commands.
 - Kept recurring scheduling out of scope until M33 is accepted with evidence.
+
+## M41 Implementation Alignment Note
+
+- Added root-level `README.md` as the project entrypoint.
+- Linked current runtime steps, MVP readiness, product overview, stack rationale, and verification gates.
+- Made the current no-go state and safety rules visible before runtime execution.

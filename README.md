@@ -1,0 +1,79 @@
+# Telegram SRS Bot
+
+Status: MVP implementation is present, but runtime and pilot evidence are still missing.
+
+This project is a Telegram-based SRS word learning bot. The v0.1 goal is a reliable exposure loop:
+
+```text
+Exposure -> optional Review -> records -> carryover/backlog -> next exposure plan
+```
+
+The project is optimized for notification-triggered reading exposure first. Review sessions are explicit and optional; response time is measured only inside Review.
+
+## Start Here
+
+- Current runtime checklist: [NEXT-RUNTIME-STEPS.md](./NEXT-RUNTIME-STEPS.md)
+- MVP readiness snapshot: [docs/m38-mvp-readiness-snapshot.md](./docs/m38-mvp-readiness-snapshot.md)
+- Product overview: [Projects/Telegram SRS Bot/Overview.md](./Projects/Telegram%20SRS%20Bot/Overview.md)
+- Stack rationale: [Projects/Telegram SRS Bot/Technical Architecture.md](./Projects/Telegram%20SRS%20Bot/Technical%20Architecture.md)
+- Verification gates: [Projects/Telegram SRS Bot/Verification Gates.md](./Projects/Telegram%20SRS%20Bot/Verification%20Gates.md)
+
+Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
+
+## Current Go/No-Go
+
+Do not start the 1-user pilot yet.
+
+Do not enable recurring scheduling yet.
+
+The next real-world action is:
+
+```text
+M23 -> M36 -> M18 -> M37 -> M20 -> M6
+```
+
+Use [NEXT-RUNTIME-STEPS.md](./NEXT-RUNTIME-STEPS.md) for the copy-ready command path.
+
+## Required Local Runtime
+
+The current Codex workspace may not expose these tools. A real runtime machine needs:
+
+- Node.js 22+
+- npm 10+
+- Docker with Docker Compose
+- network access
+- Telegram sandbox bot token
+- local PostgreSQL database, preferably through Docker Compose
+
+## Common Commands
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
+npm run db:up
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice
+```
+
+These commands are evidence only when they run against the intended commit, database, and sandbox Telegram bot.
+
+## Safety Rules
+
+- Never commit `.env`.
+- Never commit `evidence/`.
+- Stop before any Telegram send if preflight, build, tests, migrations, sender diagnostics, or M37 audit fail.
+- Send a data notice to the pilot user before treating M20 as passed.
+- Keep recurring scheduling off until M33 scheduler readiness is accepted with evidence.
+
+## Stack
+
+- Node.js 22+
+- TypeScript
+- grammY
+- PostgreSQL 16
+- Prisma
+- Vitest
+- tsx
+- Docker Compose PostgreSQL for local runtime
+
+The stack is selected for delivery correctness, state recovery, duplicate-send prevention, and pilot evidence rather than UI breadth.
