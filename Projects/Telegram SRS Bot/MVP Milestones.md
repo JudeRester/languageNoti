@@ -793,3 +793,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Review CTA callbacks now require exposure-open recording before starting review.
 - If `markBatchOpened` fails, the exposure callback returns a stale notification response and does not call `startSession`.
 - This aligns review CTA behavior with M18 expected `exposure_events.opened_at` evidence.
+
+## M56 Implementation Alignment Note
+
+- Review answer callbacks now require the next-sequence or completed session transition to be recorded before showing progress or completion.
+- Review abandon callbacks now require the abandoned status transition to be recorded before showing a completion summary.
+- If a transition write returns false, the service returns stale instead of presenting DB-unconfirmed success.

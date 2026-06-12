@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { InMemoryReviewRepository } from "../../src/review/in-memory-review-repository.js";
 import { formatReviewQuestion, formatReviewSummary } from "../../src/review/messages.js";
+import type { ReviewRepository } from "../../src/review/review-repository.js";
 import { ReviewService } from "../../src/review/review-service.js";
+import type { ReviewSessionStatus } from "../../src/review/review-types.js";
 
 describe("ReviewService", () => {
   it("starts a lightweight session with at most five default items", async () => {
@@ -166,6 +168,65 @@ describe("ReviewService", () => {
     });
     expect(stale.status).toBe("stale");
   });
+
+  it("does not show the next question when current sequence recording fails", async () => {
+    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
+    const baseRepository = new InMemoryReviewRepository();
+    const repository = new TransitionFailingReviewRepository(baseRepository, { failSetCurrentSequence: true });
+    const service = new ReviewService({ repository, now: () => now.value });
+    const started = await service.startSession({ userId: "user_1", candidates: makeItems(2), requestedCount: 2 });
+    if (started.status !== "question") throw new Error("Expected question");
+
+    const answered = await service.answer({
+      sessionId: started.question.sessionId,
+      sequence: 1,
+      result: "known",
+      questionSentAt: started.question.sentAt,
+    });
+
+    expect(answered).toEqual({
+      status: "stale",
+      message: "This review is no longer active.\nKeep going from the next notification.",
+    });
+    expect(await baseRepository.listAnswers(started.question.sessionId)).toHaveLength(1);
+  });
+
+  it("does not report completion when completion recording fails", async () => {
+    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
+    const baseRepository = new InMemoryReviewRepository();
+    const repository = new TransitionFailingReviewRepository(baseRepository, { failCompleteSession: true });
+    const service = new ReviewService({ repository, now: () => now.value });
+    const started = await service.startSession({ userId: "user_1", candidates: makeItems(1), requestedCount: 1 });
+    if (started.status !== "question") throw new Error("Expected question");
+
+    const answered = await service.answer({
+      sessionId: started.question.sessionId,
+      sequence: 1,
+      result: "known",
+      questionSentAt: started.question.sentAt,
+    });
+
+    expect(answered).toEqual({
+      status: "stale",
+      message: "This review is no longer active.\nKeep going from the next notification.",
+    });
+    expect(await baseRepository.listAnswers(started.question.sessionId)).toHaveLength(1);
+  });
+
+  it("does not report abandoned completion when abandon recording fails", async () => {
+    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
+    const repository = new TransitionFailingReviewRepository(new InMemoryReviewRepository(), { failSetSessionStatus: true });
+    const service = new ReviewService({ repository, now: () => now.value });
+    const started = await service.startSession({ userId: "user_1", candidates: makeItems(1), requestedCount: 1 });
+    if (started.status !== "question") throw new Error("Expected question");
+
+    const abandoned = await service.abandon({ sessionId: started.question.sessionId });
+
+    expect(abandoned).toEqual({
+      status: "stale",
+      message: "This review is no longer active.\nKeep going from the next notification.",
+    });
+  });
 });
 
 class MutableNow {
@@ -186,4 +247,68 @@ function makeItems(count: number) {
       meaning: `meaning${sequence}`,
     };
   });
+}
+
+class TransitionFailingReviewRepository implements ReviewRepository {
+  constructor(
+    private readonly inner: ReviewRepository,
+    private readonly failures: {
+      failSetCurrentSequence?: boolean;
+      failCompleteSession?: boolean;
+      failSetSessionStatus?: boolean;
+    },
+  ) {}
+
+  createSession(input: Parameters<ReviewRepository["createSession"]>[0]) {
+    return this.inner.createSession(input);
+  }
+
+  getSession(sessionId: string) {
+    return this.inner.getSession(sessionId);
+  }
+
+  findSessionBySourceExposureBatch(sourceExposureBatchId: string) {
+    return this.inner.findSessionBySourceExposureBatch(sourceExposureBatchId);
+  }
+
+  async setCurrentSequence(sessionId: string, sequence: number, now: Date) {
+    if (this.failures.failSetCurrentSequence) {
+      return false;
+    }
+    return this.inner.setCurrentSequence(sessionId, sequence, now);
+  }
+
+  markHintUsed(sessionId: string, sequence: number, now: Date) {
+    return this.inner.markHintUsed(sessionId, sequence, now);
+  }
+
+  getFirstInteractionAt(sessionId: string, sequence: number) {
+    return this.inner.getFirstInteractionAt(sessionId, sequence);
+  }
+
+  saveAnswer(input: Parameters<ReviewRepository["saveAnswer"]>[0]) {
+    return this.inner.saveAnswer(input);
+  }
+
+  async completeSession(sessionId: string, now: Date) {
+    if (this.failures.failCompleteSession) {
+      return false;
+    }
+    return this.inner.completeSession(sessionId, now);
+  }
+
+  async setSessionStatus(sessionId: string, status: Extract<ReviewSessionStatus, "abandoned" | "expired">, now: Date) {
+    if (this.failures.failSetSessionStatus) {
+      return false;
+    }
+    return this.inner.setSessionStatus(sessionId, status, now);
+  }
+
+  listAnswers(sessionId: string) {
+    return this.inner.listAnswers(sessionId);
+  }
+
+  wasHintUsed(sessionId: string, sequence: number) {
+    return this.inner.wasHintUsed(sessionId, sequence);
+  }
 }

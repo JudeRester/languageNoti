@@ -103,11 +103,17 @@ export class ReviewService {
 
     const nextSequence = input.sequence + 1;
     if (nextSequence > session.items.length) {
-      await this.dependencies.repository.completeSession(input.sessionId, now);
+      const completed = await this.dependencies.repository.completeSession(input.sessionId, now);
+      if (!completed) {
+        return { status: "stale", message: staleReviewMessage() };
+      }
       return { status: "completed", summary: await this.summary(input.sessionId) };
     }
 
-    await this.dependencies.repository.setCurrentSequence(input.sessionId, nextSequence, now);
+    const advanced = await this.dependencies.repository.setCurrentSequence(input.sessionId, nextSequence, now);
+    if (!advanced) {
+      return { status: "stale", message: staleReviewMessage() };
+    }
     return { status: "question", question: questionView(session.id, nextSequence, session.items, false, now) };
   }
 
@@ -118,7 +124,10 @@ export class ReviewService {
       return { status: "stale", message: staleReviewMessage() };
     }
 
-    await this.dependencies.repository.setSessionStatus(input.sessionId, "abandoned", now);
+    const abandoned = await this.dependencies.repository.setSessionStatus(input.sessionId, "abandoned", now);
+    if (!abandoned) {
+      return { status: "stale", message: staleReviewMessage() };
+    }
     return { status: "completed", summary: await this.summary(input.sessionId) };
   }
 

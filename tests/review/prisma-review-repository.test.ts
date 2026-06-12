@@ -380,6 +380,36 @@ describe("PrismaReviewRepository", () => {
     });
   });
 
+  it("returns false when session state transitions update no rows", async () => {
+    const updates: unknown[] = [];
+    const repository = new PrismaReviewRepository(
+      fakePrisma({
+        reviewSessionUpdateMany: async (input) => {
+          updates.push(input);
+          return { count: 0 };
+        },
+      }),
+    );
+
+    await expect(repository.setCurrentSequence("review_1", 2, now)).resolves.toBe(false);
+    await expect(repository.completeSession("review_1", now)).resolves.toBe(false);
+    await expect(repository.setSessionStatus("review_1", "abandoned", now)).resolves.toBe(false);
+
+    expect(updates).toHaveLength(3);
+    expect(updates[0]).toMatchObject({
+      where: { id: "review_1", status: "active" },
+      data: { currentSequence: 2, lastInteractionAt: now },
+    });
+    expect(updates[1]).toMatchObject({
+      where: { id: "review_1", status: "active" },
+      data: { status: "completed", endedAt: now, lastInteractionAt: now },
+    });
+    expect(updates[2]).toMatchObject({
+      where: { id: "review_1", status: "active" },
+      data: { status: "abandoned", endedAt: now, lastInteractionAt: now },
+    });
+  });
+
   it("lists answers ordered by sequence", async () => {
     const findManyCalls: unknown[] = [];
     const repository = new PrismaReviewRepository(

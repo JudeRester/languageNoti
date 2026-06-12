@@ -25,6 +25,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Capture manifest on failure: [docs/m53-capture-manifest-on-failure.md](./docs/m53-capture-manifest-on-failure.md)
 - Unrecorded stop rule sync: [docs/m54-unrecorded-stop-rule-sync.md](./docs/m54-unrecorded-stop-rule-sync.md)
 - Review CTA opened gate: [docs/m55-review-cta-opened-gate.md](./docs/m55-review-cta-opened-gate.md)
+- Review transition guard: [docs/m56-review-transition-guard.md](./docs/m56-review-transition-guard.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 
