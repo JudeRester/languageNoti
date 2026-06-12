@@ -1,10 +1,10 @@
 # M38 MVP Readiness Snapshot
 
-Status: updated through M72
+Status: updated through M73
 
 ## Snapshot
 
-As of M72, the MVP is implementation-heavy but not runtime-proven.
+As of M73, the MVP is implementation-heavy but not runtime-proven.
 
 Current recommendation:
 
@@ -31,6 +31,7 @@ The current repo includes:
 - daily state counters
 - carryover/backlog and weak review priority logic
 - runtime preflight and local prerequisite diagnostics
+- static bot command surface guardrail
 - local PostgreSQL Docker Compose path
 - evidence folder initializer
 - runtime evidence precheck
@@ -135,6 +136,7 @@ Triage and handoff helpers do not prove runtime readiness.
 - M70: evidence audit next actions for required failures
 - M71: DB evidence audit checks for M21 snapshots
 - M72: post-pilot metrics audit checks for M21 metric files
+- M73: static bot command surface audit
 - M20: pilot go/no-go gate
 - M46: daily pilot log and final metrics after M20 go
 - M6: 7-day pilot runbook

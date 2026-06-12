@@ -45,6 +45,10 @@ Out of scope for M26:
 - `/pause`: pause notifications.
 - `/resume`: resume notifications.
 
+Compatibility alias:
+
+- `/archive word`: accepted as an alias for `/remove word`, but it is not part of the MVP required command list.
+
 ## /start
 
 First-time user flow:
@@ -89,6 +93,7 @@ Rules:
 - Removed words disappear from `/list` and future planning.
 - Existing scheduled messages or review snapshots may still include the word.
 - Re-adding the same term restores it to active planning.
+- `/archive word` follows the same behavior as a compatibility alias.
 
 ## /settings
 

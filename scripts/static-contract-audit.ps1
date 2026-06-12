@@ -46,6 +46,19 @@ function Test-TextPattern {
   return New-Check $Name $ok "pattern" $Detail $Required
 }
 
+function Test-TextPatternAbsent {
+  param(
+    [string]$Name,
+    [string]$Text,
+    [string]$Pattern,
+    [string]$Detail,
+    [bool]$Required = $true
+  )
+
+  $ok = $Text -notmatch $Pattern
+  return New-Check $Name $ok "pattern-absent" $Detail $Required
+}
+
 function Test-PackageScript {
   param(
     [object]$PackageJson,
@@ -75,6 +88,7 @@ $checks += Test-PathCheck "prisma schema" "prisma/schema.prisma"
 $checks += Test-PathCheck "initial migration" "prisma/migrations/20260612000000_init/migration.sql"
 $checks += Test-PathCheck "runtime steps" "NEXT-RUNTIME-STEPS.md"
 $checks += Test-PathCheck "verification gates" "Projects/Telegram SRS Bot/Verification Gates.md"
+$checks += Test-PathCheck "grammy bot surface" "src/bot/grammy-bot.ts"
 
 $checks += Test-PathCheck "runtime evidence precheck" "scripts/runtime-evidence-precheck.ps1"
 $checks += Test-PathCheck "preflight diagnostics" "scripts/preflight-diagnostics.ps1"
@@ -101,7 +115,8 @@ foreach ($doc in @(
   "docs/m69-static-audit-summary.md",
   "docs/m70-audit-next-actions.md",
   "docs/m71-db-evidence-audit.md",
-  "docs/m72-post-pilot-metrics-audit.md"
+  "docs/m72-post-pilot-metrics-audit.md",
+  "docs/m73-bot-command-surface-audit.md"
 )) {
   $checks += Test-PathCheck "handoff doc:$doc" $doc
 }
@@ -153,6 +168,25 @@ if (Test-Path -LiteralPath "prisma/schema.prisma") {
   $checks += Test-TextPattern "batch item sequence unique" $schema "@@unique\(\[batchId,\s*sequence\]\)" "Batch item sequence is unique per batch."
   $checks += Test-TextPattern "review session source batch unique" $schema "sourceExposureBatchId\s+String\?\s+@unique" "Review session has one source exposure batch."
   $checks += Test-TextPattern "review answer sequence unique" $schema "@@unique\(\[reviewSessionId,\s*sequence\]\)" "Review answer sequence is unique per session."
+}
+
+if (Test-Path -LiteralPath "src/bot/grammy-bot.ts") {
+  $botSurface = Read-RequiredText "src/bot/grammy-bot.ts"
+
+  foreach ($commandName in @("start", "help", "add", "remove", "list", "today", "settings", "pause", "resume")) {
+    $checks += Test-TextPattern "bot command:$commandName" $botSurface ('\bbot\.command\(\s*[''"]' + [regex]::Escape($commandName) + '[''"]') "/$commandName command is wired in the Telegram bot."
+  }
+
+  $checks += Test-TextPatternAbsent "bot command:no standalone review" $botSurface '\bbot\.command\(\s*[''"]review[''"]' "Review entry remains exposure CTA callbacks, not a standalone /review command."
+
+  $allowedCommands = @("add", "archive", "help", "list", "pause", "remove", "resume", "settings", "start", "today")
+  $declaredCommands = @(
+    [regex]::Matches($botSurface, '\bbot\.command\(\s*[''"]([^''"]+)[''"]') |
+      ForEach-Object { $_.Groups[1].Value } |
+      Sort-Object -Unique
+  )
+  $unexpectedCommands = @($declaredCommands | Where-Object { $allowedCommands -notcontains $_ })
+  $checks += New-Check "bot command allow-list" ($unexpectedCommands.Count -eq 0) "command-surface" $(if ($unexpectedCommands.Count -eq 0) { "Declared commands are allowed: $($declaredCommands -join ', ')." } else { "Unexpected commands: $($unexpectedCommands -join ', ')." })
 }
 
 if (Test-Path -LiteralPath "prisma/migrations/20260612000000_init/migration.sql") {

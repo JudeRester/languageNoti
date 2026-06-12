@@ -900,3 +900,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - The `post-pilot` profile now requires M21 pilot metric files `34` through `37`.
 - The `pilot-daily`, `pre-m42`, `pre-m20`, and `db-evidence` profiles do not require pilot metric files.
 - Added `docs/m72-post-pilot-metrics-audit.md`.
+
+## M73 Implementation Alignment Note
+
+- `scripts/static-contract-audit.ps1` now checks `src/bot/grammy-bot.ts`.
+- Static audit verifies the MVP bot commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, and `/resume`.
+- Static audit verifies that no standalone `bot.command("review", ...)` route is wired.
+- The existing `/archive` alias remains allowed but is not part of the MVP required command list.
+- Added `docs/m73-bot-command-surface-audit.md`.
