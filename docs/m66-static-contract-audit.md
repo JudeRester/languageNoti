@@ -25,7 +25,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-au
 The audit checks:
 
 - required evidence scripts and docs
-- M60-M76 evidence handoff docs
+- M60-M77 evidence handoff docs
 - `package.json` Node/npm engines
 - required npm scripts for preflight, planning, sending, build, tests, Docker database, and Prisma
 - MVP bot command surface and absence of standalone `/review`

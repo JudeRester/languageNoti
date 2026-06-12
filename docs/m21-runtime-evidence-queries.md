@@ -283,6 +283,10 @@ Pass evidence:
 - Repeated read-only callbacks do not create review sessions.
 - Review CTA callbacks set `opened_at` before starting or resuming review.
 
+Save Telegram screenshots or redacted logs as:
+
+- `39-exposure-callback-smoke.png` or `.txt`
+
 ## Review Evidence
 
 Review sessions:
@@ -310,6 +314,10 @@ Pass evidence:
 - `response_time_ms` appears only on review answers.
 - `daily_learning_states.reviewed_count` increments only for new answers.
 - Stale or wrong-user callbacks do not create answers.
+
+Save Telegram screenshots or redacted logs as:
+
+- `40-review-callback-smoke.png` or `.txt`
 
 ## Weak Review Priority Evidence
 

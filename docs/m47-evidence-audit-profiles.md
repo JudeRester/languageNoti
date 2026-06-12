@@ -40,6 +40,7 @@ Equivalent requirements:
 
 - `-RequireSend`
 - `-RequireTelegramSmoke`
+- `-RequireCallbackSmoke`
 - `-RequireDbEvidence`
 - `-RequireDataNotice`
 - `-RequireStopDrill`
@@ -58,6 +59,7 @@ Equivalent requirements:
 
 - `-RequireSend`
 - `-RequireTelegramSmoke`
+- `-RequireCallbackSmoke`
 - `-RequireDbEvidence`
 - `-RequirePilotDecision`
 - `-RequireDataNotice`
@@ -140,6 +142,7 @@ Equivalent requirements:
 - `-RequireSend`
 - `-RequireExposureOnce`
 - `-RequireTelegramSmoke`
+- `-RequireCallbackSmoke`
 
 Command:
 

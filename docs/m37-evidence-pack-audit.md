@@ -46,6 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pre-m20
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile sender-risk
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile db-evidence
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile exposure-callback
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pilot-daily -WarnOnly
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile post-pilot -WarnOnly
 ```
@@ -77,6 +78,7 @@ With `-Profile pre-m42`:
 
 - send evidence
 - Telegram smoke evidence
+- callback smoke evidence
 - DB evidence
 - data notice evidence
 - stop drill evidence
@@ -85,6 +87,7 @@ With `-Profile pre-m20`:
 
 - send evidence
 - Telegram smoke evidence
+- callback smoke evidence
 - DB evidence
 - pilot decision record
 - data notice evidence
@@ -117,6 +120,7 @@ With `-Profile exposure-callback`:
 - send evidence
 - exposure once evidence
 - Telegram smoke evidence
+- callback smoke evidence
 
 With `-RequireSend`:
 
@@ -134,6 +138,11 @@ With `-RequireTelegramSmoke`:
 
 - `09-telegram-command-smoke.*`
 - `10-telegram-settings-remove-pause.*`
+
+With `-RequireCallbackSmoke`:
+
+- `39-exposure-callback-smoke.*`
+- `40-review-callback-smoke.*`
 
 With `-RequireDbEvidence`:
 

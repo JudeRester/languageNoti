@@ -172,6 +172,24 @@ npm run plan:once
 npm run send:once
 ```
 
+If you will run the callback-focused audit, also capture the combined exposure command after the send path is safe:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeExposureOnce -FailOnSenderRisk -Redact
+```
+
+Docker Compose equivalent:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeExposureOnce -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
+```
+
+Manual equivalent:
+
+```powershell
+npm run exposure:once *>&1 | Tee-Object "$evidence\38-exposure-once.txt"
+```
+
 ## 8. Exercise Callbacks
 
 In Telegram:
@@ -181,9 +199,20 @@ In Telegram:
 - answer at least one review item
 - try one duplicate tap or stale-looking callback if safe
 
+Save screenshots or redacted logs as:
+
+- `39-exposure-callback-smoke.png`
+- `40-review-callback-smoke.png`
+
 Then collect M21 SQL snapshots from:
 
 - `docs/m21-runtime-evidence-queries.md`
+
+Run the callback-focused audit before continuing:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile exposure-callback
+```
 
 ## 9. Fill Local Templates
 
@@ -208,6 +237,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 If this fails, do not treat the pack as passing.
 
 This profile requires the M21 DB snapshot and duplicate-check files `14` through `33`.
+It also requires callback smoke evidence files `39` and `40`.
 
 ## 11. Apply Operator Decision Matrix
 
@@ -256,6 +286,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 If this fails, do not treat the pack as passing.
 
 This profile requires the M21 DB snapshot and duplicate-check files `14` through `33`.
+It also requires callback smoke evidence files `39` and `40`.
 
 ## 14. Decide
 

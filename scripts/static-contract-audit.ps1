@@ -150,7 +150,8 @@ foreach ($doc in @(
   "docs/m73-bot-command-surface-audit.md",
   "docs/m74-planner-policy-static-audit.md",
   "docs/m75-sender-safety-static-audit.md",
-  "docs/m76-review-callback-static-audit.md"
+  "docs/m76-review-callback-static-audit.md",
+  "docs/m77-callback-smoke-audit.md"
 )) {
   $checks += Test-PathCheck "handoff doc:$doc" $doc
 }
@@ -383,6 +384,25 @@ if (Test-Path -LiteralPath "src/app.ts") {
   $app = Read-RequiredText "src/app.ts"
 
   $checks += Test-TextPattern "app review repository access checker injection" $app "createBot\(env\.telegramBotToken, commands, reviewService, exposureReviewSource, reviewRepository\)" "App composition passes PrismaReviewRepository as the review access checker."
+}
+
+if (Test-Path -LiteralPath "scripts/audit-evidence-pack.ps1") {
+  $evidenceAudit = Read-RequiredText "scripts/audit-evidence-pack.ps1"
+
+  $checks += Test-TextPattern "audit callback smoke switch" $evidenceAudit '\[switch\]\$RequireCallbackSmoke' "Evidence audit exposes RequireCallbackSmoke."
+  $checks += Test-TextPattern "audit pre-m42 requires callback smoke" $evidenceAudit 'name = "pre-m42"[\s\S]*RequireCallbackSmoke' "pre-m42 profile requires callback smoke evidence."
+  $checks += Test-TextPattern "audit pre-m20 requires callback smoke" $evidenceAudit 'name = "pre-m20"[\s\S]*RequireCallbackSmoke' "pre-m20 profile requires callback smoke evidence."
+  $checks += Test-TextPattern "audit exposure callback requires callback smoke" $evidenceAudit 'name = "exposure-callback"[\s\S]*RequireCallbackSmoke' "exposure-callback profile requires callback smoke evidence."
+  $checks += Test-TextPattern "audit exposure callback evidence file" $evidenceAudit "39-exposure-callback-smoke" "Evidence audit checks exposure callback smoke file 39."
+  $checks += Test-TextPattern "audit review callback evidence file" $evidenceAudit "40-review-callback-smoke" "Evidence audit checks review callback smoke file 40."
+}
+
+if (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") {
+  $nextRuntimeSteps = Read-RequiredText "NEXT-RUNTIME-STEPS.md"
+
+  $checks += Test-TextPattern "runtime steps callback evidence 39" $nextRuntimeSteps "39-exposure-callback-smoke" "Runtime steps tell the operator to save exposure callback smoke evidence."
+  $checks += Test-TextPattern "runtime steps callback evidence 40" $nextRuntimeSteps "40-review-callback-smoke" "Runtime steps tell the operator to save review callback smoke evidence."
+  $checks += Test-TextPattern "runtime steps exposure once before callback audit" $nextRuntimeSteps "IncludeExposureOnce[\s\S]*Profile exposure-callback" "Runtime steps collect exposure:once evidence before the callback-focused audit."
 }
 
 if (Test-Path -LiteralPath "prisma/migrations/20260612000000_init/migration.sql") {

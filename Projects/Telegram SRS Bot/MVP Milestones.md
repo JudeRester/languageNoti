@@ -931,3 +931,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Static audit verifies `rv:*` callbacks check Telegram session ownership before hint, answer, or exit handling.
 - Static audit verifies duplicate answer taps and answer-driven transitions remain guarded against double-counting.
 - Added `docs/m76-review-callback-static-audit.md`.
+
+## M77 Implementation Alignment Note
+
+- `scripts/audit-evidence-pack.ps1` now supports `-RequireCallbackSmoke`.
+- `pre-m42`, `pre-m20`, and `exposure-callback` profiles now require callback smoke evidence files.
+- Callback evidence filenames are standardized as `39-exposure-callback-smoke.*` and `40-review-callback-smoke.*`.
+- Added `docs/m77-callback-smoke-audit.md`.

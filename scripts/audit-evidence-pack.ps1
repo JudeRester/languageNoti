@@ -5,6 +5,7 @@ param(
   [switch]$RequireSend,
   [switch]$RequireExposureOnce,
   [switch]$RequireTelegramSmoke,
+  [switch]$RequireCallbackSmoke,
   [switch]$RequireDbEvidence,
   [switch]$RequirePilotDecision,
   [switch]$RequireDataNotice,
@@ -96,6 +97,9 @@ function Get-NextActionForFailure {
     "^telegram " {
       return New-NextAction $Check.name "Attach redacted Telegram sandbox screenshots or logs for the required command/callback smoke path." "docs/m18-mvp-smoke-checklist.md"
     }
+    "^callback " {
+      return New-NextAction $Check.name "Attach redacted Telegram sandbox screenshots or logs for exposure read/review CTA and review answer callback smoke." "docs/m18-mvp-smoke-checklist.md"
+    }
     "^db " {
       return New-NextAction $Check.name "Collect the matching M21 SQL snapshot or duplicate-check output from the intended PostgreSQL database." "docs/m21-runtime-evidence-queries.md"
     }
@@ -157,13 +161,13 @@ function Get-AuditProfiles {
     [pscustomobject]@{
       name = "pre-m42"
       aliases = @("PreM42")
-      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequireDbEvidence", "RequireDataNotice", "RequireStopDrill")
+      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequireCallbackSmoke", "RequireDbEvidence", "RequireDataNotice", "RequireStopDrill")
       when = "After runtime/send/Telegram evidence and before M42 review."
     },
     [pscustomobject]@{
       name = "pre-m20"
       aliases = @("PreM20")
-      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequireDbEvidence", "RequirePilotDecision", "RequireDataNotice", "RequireDecisionMatrix", "RequireStopDrill")
+      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequireCallbackSmoke", "RequireDbEvidence", "RequirePilotDecision", "RequireDataNotice", "RequireDecisionMatrix", "RequireStopDrill")
       when = "After M42 matrix and M20 decision are filled."
     },
     [pscustomobject]@{
@@ -193,7 +197,7 @@ function Get-AuditProfiles {
     [pscustomobject]@{
       name = "exposure-callback"
       aliases = @("ExposureCallback")
-      requiresSwitches = @("RequireSend", "RequireExposureOnce", "RequireTelegramSmoke")
+      requiresSwitches = @("RequireSend", "RequireExposureOnce", "RequireTelegramSmoke", "RequireCallbackSmoke")
       when = "Intermediate audit for exposure-once and callback evidence."
     }
   )
@@ -223,6 +227,7 @@ function Enable-ProfileRequirement {
     "RequireSend" { $script:RequireSend = $true }
     "RequireExposureOnce" { $script:RequireExposureOnce = $true }
     "RequireTelegramSmoke" { $script:RequireTelegramSmoke = $true }
+    "RequireCallbackSmoke" { $script:RequireCallbackSmoke = $true }
     "RequireDbEvidence" { $script:RequireDbEvidence = $true }
     "RequirePilotDecision" { $script:RequirePilotDecision = $true }
     "RequireDataNotice" { $script:RequireDataNotice = $true }
@@ -566,6 +571,11 @@ if ($RequireExposureOnce) {
 if ($RequireTelegramSmoke) {
   $checks += Test-AnyFile "telegram command smoke evidence" @("09-telegram-command-smoke.*", "09-*telegram*.*") $true
   $checks += Test-AnyFile "telegram settings/remove/pause evidence" @("10-telegram-settings-remove-pause.*", "10-*telegram*.*") $true
+}
+
+if ($RequireCallbackSmoke) {
+  $checks += Test-AnyFile "callback exposure smoke evidence" @("39-exposure-callback-smoke.*", "39-*exposure*callback*.*", "39-*callback*exposure*.*") $true
+  $checks += Test-AnyFile "callback review smoke evidence" @("40-review-callback-smoke.*", "40-*review*callback*.*", "40-*callback*review*.*") $true
 }
 
 if ($RequireDbEvidence) {

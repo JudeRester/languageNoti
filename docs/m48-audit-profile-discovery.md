@@ -28,6 +28,7 @@ Run `-ListProfiles` before selecting an audit profile if the evidence phase is u
 Recommended moments:
 
 - before the pre-M42 audit
+- after exposure callback smoke, before relying on the `exposure-callback` profile
 - before the final pre-M20 audit
 - when sender risk appears
 - during or after the 7-day pilot

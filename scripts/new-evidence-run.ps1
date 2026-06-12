@@ -356,6 +356,18 @@ Docker Compose `psql` path:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
 ```
 
+Before the callback-focused audit, capture exposure:once evidence:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeExposureOnce -FailOnSenderRisk -Redact
+```
+
+Docker Compose equivalent:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeExposureOnce -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
+```
+
 ## 4. Callbacks And Templates
 
 In Telegram:
@@ -364,6 +376,11 @@ In Telegram:
 - tap the review CTA
 - answer at least one review item
 - try one duplicate tap or stale-looking callback if safe
+
+Save screenshots or redacted logs as:
+
+- `39-exposure-callback-smoke.png`
+- `40-review-callback-smoke.png`
 
 Then fill:
 
@@ -381,6 +398,12 @@ List audit profiles:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
+```
+
+After callback smoke:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile exposure-callback
 ```
 
 Before M42:
@@ -457,6 +480,8 @@ This checklist starts unchecked by design. Creating this folder does not satisfy
 - [ ] hint callback updates current item only
 - [ ] answer callback records one answer per sequence
 - [ ] wrong-user callback is rejected or stale-handled
+- [ ] 39-exposure-callback-smoke evidence saved
+- [ ] 40-review-callback-smoke evidence saved
 
 ## State And Metrics
 
