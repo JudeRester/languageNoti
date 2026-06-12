@@ -15,7 +15,7 @@ Make the current MVP loop verifiable once Node.js, npm, PostgreSQL, and a Telegr
 - Added `docs/m18-mvp-smoke-checklist.md`.
 - Covered build, Prisma, command loop, planning, sending, exposure callbacks, review callbacks, weak review priority, and `/today` state checks.
 - Documented expected DB evidence for each runtime step.
-- Documented current known gaps, including missing npm runtime and pending reviewed count updates.
+- Documented current known gaps, including missing npm runtime and pending Prisma migration files.
 
 ## Not Yet Verified
 

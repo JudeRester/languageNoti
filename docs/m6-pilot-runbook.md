@@ -6,16 +6,18 @@ Status: draft
 
 Verify that one user can use the Telegram SRS bot for seven days without the learning loop turning into pressure or notification noise.
 
+This runbook is an early pilot guide. Before a real pilot starts, the M18 smoke checklist and M20 readiness gate must both pass.
+
 ## Expected Evidence
 
-- M0~M5 tests pass.
-- 7-day simulation report exists.
+- M18 smoke checklist passes in a real runtime.
+- M20 readiness gate has a go decision.
 - Daily exposure delivery rate can be calculated.
 - Exposure completion proxy can be calculated.
 - Review start rate can be calculated.
 - Review answer completion rate can be calculated.
 - Carryover stability can be calculated.
-- No duplicate send is observed in sender tests.
+- No duplicate send is observed.
 - No allowed-window, max-pings/day, or duplicate-send violation is reported.
 - User-facing copy avoids pressure words.
 
@@ -23,15 +25,19 @@ Verify that one user can use the Telegram SRS bot for seven days without the lea
 
 ```powershell
 npm install
+npm run prisma:generate
+npm run prisma:migrate
 npm run build
 npm test
 ```
 
 The current workspace environment does not expose Node.js/npm, so these commands are pending until the runtime is available.
 
+Do not start a real pilot until these commands pass in the target runtime.
+
 ## Environment Verification
 
-- `BOT_TOKEN` is present and points to the pilot bot.
+- `TELEGRAM_BOT_TOKEN` is present and points to the pilot bot.
 - `DATABASE_URL` points to the intended pilot database.
 - Default timezone is `Asia/Seoul` unless the pilot user changes it.
 - Allowed window is valid and does not cross midnight in v0.1.
@@ -43,8 +49,8 @@ The current workspace environment does not expose Node.js/npm, so these commands
 Clean DB:
 
 - Run migration.
-- Create one pilot user and seed 20~40 vocabulary items.
-- Run Day 0 to Day 7 simulation.
+- Create one pilot user and seed 20 to 40 vocabulary items.
+- Run a Day 0 to Day 7 rehearsal.
 - Confirm daily states and exposure/review events can be summarized.
 
 Dirty DB:
@@ -60,9 +66,9 @@ Day 0:
 
 ```text
 /start
-/add inevitable - 피할 수 없는
-/add subtle - 미묘한
-/add maintain - 유지하다
+/add inevitable - impossible to avoid
+/add subtle - not obvious
+/add maintain - keep going
 /list
 /today
 ```
@@ -70,28 +76,34 @@ Day 0:
 Daily:
 
 - Read exposure messages.
-- Optionally use `3개만 점검`.
+- Optionally start the quick review from an exposure message.
 - Use `/today` once at the end of the day.
 - Use `/pause` and `/resume` if notifications feel too frequent.
 
 ## Pilot User Guide
 
 ```text
-이 봇은 단어를 외우게 하는 봇이 아니라, 하루에 몇 번 짧게 읽을 단어를 보내주는 실험용 봇이에요.
+This is a 7-day pilot for a Telegram word exposure bot.
 
-7일 동안 편하게 써보고, 부담되면 언제든 /pause 해도 됩니다.
-단어를 다 외우지 않아도 괜찮고, 알림을 읽기만 해도 기록됩니다.
+The bot is not trying to test you or force review. It sends a small number of words during your allowed time window so you can read them casually.
 
-사용할 명령어:
-- /add 단어 뜻: 새 단어 추가
-- /today: 오늘 상태 보기
-- /review: 가볍게 확인하기
-- /pause: 잠시 멈추기
-- /resume: 다시 시작하기
+Review is optional. You can ignore a message, read it only, or start a short review from the button.
 
-저장되는 데이터:
-Telegram ID, 등록한 단어와 뜻, 발송 로그, 버튼 클릭/리뷰 결과가 저장됩니다.
-중단을 원하면 /pause를 쓰고, 데이터 삭제가 필요하면 운영자에게 알려주세요.
+Useful commands:
+- /add word - meaning: add a word
+- /list: see active words
+- /today: see today's learning state
+- /pause: stop notifications
+- /resume: start notifications again
+
+Stored pilot data:
+- Telegram user id and basic Telegram profile fields used by the bot
+- Words and meanings you add
+- Notification send logs
+- Button taps and review answers
+- Daily learning counts
+
+You can pause at any time with /pause. After the pilot, you can ask the operator to export or delete your pilot data.
 ```
 
 ## Evidence Checklist
@@ -102,7 +114,6 @@ Telegram ID, 등록한 단어와 뜻, 발송 로그, 버튼 클릭/리뷰 결과
 - Duplicate send test result
 - Duplicate callback test result
 - 7 daily state snapshots
-- 7-day simulation output
 - Final metric summary
 - Environment validation result
 - Clean DB rehearsal result
@@ -110,6 +121,23 @@ Telegram ID, 등록한 단어와 뜻, 발송 로그, 버튼 클릭/리뷰 결과
 - Failed/blocked/rate-limited send sample
 - Pilot user guide sent to the user
 - Data export/delete decision after pilot ends
+
+## Evidence Capture Template
+
+```text
+Date:
+Operator:
+Commit:
+Runtime:
+Command:
+Expected:
+Actual:
+Evidence file or screenshot:
+DB rows inspected:
+Redactions applied:
+Decision:
+Follow-up:
+```
 
 ## Operational Log Fields
 
@@ -133,16 +161,37 @@ Telegram ID, 등록한 단어와 뜻, 발송 로그, 버튼 클릭/리뷰 결과
 - Duplicate send suspicion: check idempotency key, batch status transition, and Telegram `message_id`.
 - Pause day: send count must be 0; resume must not create sudden notification pressure.
 
+## Stop Conditions
+
+Stop the pilot and pause the pilot user if any item happens:
+
+- Any send occurs outside the allowed window.
+- Any duplicate Telegram message is sent for the same batch.
+- More than `maxPingsPerDay` sends occur on one local date.
+- Review is recorded without explicit user action.
+- Review is recorded for the wrong Telegram user.
+- The user says the bot feels pressuring or annoying.
+- `/today` cannot be reconciled with DB rows.
+- Backlog exceeds twice the daily target for two consecutive active days.
+
 ## Pressure Words To Avoid
 
-- 실패
-- 밀림
-- 미처리
-- 목표 미달
-- 남은 복습
-- 처리해야 할
+- failure
+- overdue
+- unfinished
+- missed goal
+- required review
+- must complete
 - backlog
 - carryover
+
+Prefer:
+
+- shown again
+- saved for later
+- today's words
+- quick check
+- pause anytime
 
 ## Pilot Completion Criteria
 

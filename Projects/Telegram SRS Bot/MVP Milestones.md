@@ -534,3 +534,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Duplicate or stale answer callbacks do not increment reviewed count.
 - Review learning date is computed from the session user's timezone.
 - Planning, sender, and review now own separate daily state counters: target/carryover/backlog, exposed, reviewed.
+
+## M20 Implementation Alignment Note
+
+- Added `docs/m20-pilot-readiness-gate.md` as the operational gate after the M18 smoke checklist.
+- The 1-user pilot starts only after runtime build/test/migration and smoke evidence exist.
+- The gate defines go/no-go criteria, stop conditions, daily operator routine, evidence pack, data notice, and rollback procedure.
+- Manual `plan:once` and `send:once` remain the safer pilot path until recurring scheduling is explicitly accepted.

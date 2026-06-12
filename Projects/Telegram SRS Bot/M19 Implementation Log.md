@@ -41,4 +41,4 @@ The local environment still does not expose `node`/`npm` on PATH, so these comma
 
 1. Run full Node/Prisma verification when runtime tools are available.
 2. Generate Prisma migration files once npm/Prisma are available.
-3. Prepare pilot readiness docs from the M18 smoke checklist.
+3. Use the M20 pilot readiness gate before starting the 7-day pilot.
