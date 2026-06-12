@@ -916,3 +916,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Static audit verifies planner min/max batch size and the automatic batch-size clamp.
 - Static audit verifies the exposure message 8-item cap guard.
 - Added `docs/m74-planner-policy-static-audit.md`.
+
+## M75 Implementation Alignment Note
+
+- `scripts/static-contract-audit.ps1` now checks sender unrecorded-outcome safety contracts.
+- Static audit verifies `sent_unrecorded`, `failed_unrecorded`, `unrecordedCount`, sender-run exit helper usage, and nonzero exit-code branches.
+- Static audit verifies `exposure:once` runs planning before sending.
+- Added `docs/m75-sender-safety-static-audit.md`.

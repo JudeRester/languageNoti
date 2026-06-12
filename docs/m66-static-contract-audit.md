@@ -30,6 +30,7 @@ The audit checks:
 - required npm scripts for preflight, planning, sending, build, tests, Docker database, and Prisma
 - MVP bot command surface and absence of standalone `/review`
 - MVP planning defaults, Prisma defaults, batch-size policy, and exposure message item cap
+- sender unrecorded-outcome and shared exit-helper contracts
 - required Prisma models and enums
 - required Prisma table mappings
 - key uniqueness contracts for vocabulary, daily state, exposure batches, batch items, review sessions, and review answers
@@ -56,6 +57,8 @@ After M72, the post-pilot evidence audit can require M21 pilot metric files.
 After M73, the static audit also checks MVP bot command wiring.
 
 After M74, the static audit also checks planner/default settings policy constants and exposure message item-cap guardrails.
+
+After M75, the static audit also checks sender unrecorded-outcome and run-exit guardrails.
 
 ## Boundary
 

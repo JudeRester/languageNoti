@@ -6,13 +6,13 @@ Status: draft
 
 Define the evidence required before calling the Telegram SRS bot MVP complete enough for a 1-user pilot.
 
-This document reflects the current implementation and evidence tooling through M74:
+This document reflects the current implementation and evidence tooling through M75:
 
 - User commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
 - Compatibility alias: `/archive` may behave like `/remove`, but it is not required MVP evidence
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
 - Runtime verification is still pending because the current workspace does not expose Node.js/npm, Docker/PostgreSQL, or a Telegram sandbox bot
-- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M74 helpers, but these helpers do not replace real runtime or Telegram evidence
+- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M75 helpers, but these helpers do not replace real runtime or Telegram evidence
 
 ## Evidence Levels
 
@@ -59,6 +59,7 @@ Required evidence:
 - Post-pilot evidence audit can require M21 pilot metric query files for M46/M6 review.
 - Static contract audit checks the MVP command surface and the absence of a standalone `/review` command.
 - Static contract audit checks MVP planning defaults and automatic batch-size policy.
+- Static contract audit checks sender unrecorded-outcome stop contracts.
 
 Pass conditions:
 
@@ -281,6 +282,7 @@ Use these documents as the authoritative collection flow:
 - `docs/m72-post-pilot-metrics-audit.md`: post-pilot metric evidence audit
 - `docs/m73-bot-command-surface-audit.md`: static MVP bot command surface audit
 - `docs/m74-planner-policy-static-audit.md`: static planner/default settings policy audit
+- `docs/m75-sender-safety-static-audit.md`: static sender unrecorded-outcome safety audit
 - `docs/m51-unrecorded-send-outcome.md`: sender unrecorded outcome handling
 - `docs/m52-exposure-once-unrecorded-exit.md`: shared sender exit semantics for `send:once` and `exposure:once`
 - `docs/m53-capture-manifest-on-failure.md`: runtime capture manifest preservation on failure

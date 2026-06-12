@@ -71,6 +71,22 @@ function Test-PackageScript {
   return New-Check "package script:$Name" $ok "package-json" $(if ($ok) { "$Name=$Expected" } else { "Expected $Name=$Expected; actual=$actual" })
 }
 
+function Test-TextOrder {
+  param(
+    [string]$Name,
+    [string]$Text,
+    [string]$FirstPattern,
+    [string]$SecondPattern,
+    [string]$Detail,
+    [bool]$Required = $true
+  )
+
+  $first = [regex]::Match($Text, $FirstPattern)
+  $second = [regex]::Match($Text, $SecondPattern)
+  $ok = $first.Success -and $second.Success -and $first.Index -lt $second.Index
+  return New-Check $Name $ok "pattern-order" $Detail $Required
+}
+
 function Read-RequiredText {
   param([string]$Path)
 
@@ -92,6 +108,12 @@ $checks += Test-PathCheck "grammy bot surface" "src/bot/grammy-bot.ts"
 $checks += Test-PathCheck "domain defaults" "src/domain/defaults.ts"
 $checks += Test-PathCheck "exposure planner" "src/scheduler/planner.ts"
 $checks += Test-PathCheck "exposure message formatter" "src/exposure/message.ts"
+$checks += Test-PathCheck "exposure sender" "src/exposure/sender.ts"
+$checks += Test-PathCheck "exposure sender types" "src/exposure/sender-types.ts"
+$checks += Test-PathCheck "exposure sender runner" "src/exposure/sender-runner.ts"
+$checks += Test-PathCheck "sender run exit helper" "src/jobs/sender-run-exit.ts"
+$checks += Test-PathCheck "send once job" "src/jobs/send-once.ts"
+$checks += Test-PathCheck "exposure once job" "src/jobs/exposure-once.ts"
 
 $checks += Test-PathCheck "runtime evidence precheck" "scripts/runtime-evidence-precheck.ps1"
 $checks += Test-PathCheck "preflight diagnostics" "scripts/preflight-diagnostics.ps1"
@@ -120,7 +142,8 @@ foreach ($doc in @(
   "docs/m71-db-evidence-audit.md",
   "docs/m72-post-pilot-metrics-audit.md",
   "docs/m73-bot-command-surface-audit.md",
-  "docs/m74-planner-policy-static-audit.md"
+  "docs/m74-planner-policy-static-audit.md",
+  "docs/m75-sender-safety-static-audit.md"
 )) {
   $checks += Test-PathCheck "handoff doc:$doc" $doc
 }
@@ -225,6 +248,53 @@ if (Test-Path -LiteralPath "src/exposure/message.ts") {
 
   $checks += Test-TextPattern "exposure message item cap guard" $messageFormatter "input\.items\.length > 8" "Exposure message rejects more than 8 vocabulary items."
   $checks += Test-TextPattern "exposure message item cap error" $messageFormatter "more than 8 items" "Exposure message cap error documents the 8-item limit."
+}
+
+if (Test-Path -LiteralPath "src/exposure/sender-types.ts") {
+  $senderTypes = Read-RequiredText "src/exposure/sender-types.ts"
+
+  $checks += Test-TextPattern "sender outcome sent unrecorded type" $senderTypes 'status:\s*"sent_unrecorded"' "Sender outcome includes sent_unrecorded."
+  $checks += Test-TextPattern "sender outcome failed unrecorded type" $senderTypes 'status:\s*"failed_unrecorded"' "Sender outcome includes failed_unrecorded."
+}
+
+if (Test-Path -LiteralPath "src/exposure/sender.ts") {
+  $sender = Read-RequiredText "src/exposure/sender.ts"
+
+  $checks += Test-TextPattern "sender reports sent unrecorded" $sender 'markBatchSent[\s\S]*status:\s*"sent_unrecorded"' "Sender surfaces successful Telegram send with unrecorded DB sent-state write."
+  $checks += Test-TextPattern "sender reports failed unrecorded" $sender 'markBatchFailed[\s\S]*status:\s*"failed_unrecorded"' "Sender surfaces Telegram failure with unrecorded DB failed-state write."
+  $checks += Test-TextPattern "sender preserves failed unrecorded reason" $sender 'reason:\s*result\.reason' "failed_unrecorded preserves the original send failure reason."
+  $checks += Test-TextPattern "sender records failed unrecorded record error" $sender 'recordError:' "failed_unrecorded includes DB recording failure detail."
+}
+
+if (Test-Path -LiteralPath "src/exposure/sender-runner.ts") {
+  $senderRunner = Read-RequiredText "src/exposure/sender-runner.ts"
+
+  $checks += Test-TextPattern "sender runner exposes unrecorded count" $senderRunner "unrecordedCount:\s*number" "Sender runner result exposes unrecordedCount."
+  $checks += Test-TextPattern "sender runner initializes unrecorded count" $senderRunner "unrecordedCount:\s*0" "Sender runner initializes unrecordedCount to 0."
+  $checks += Test-TextPattern "sender runner detects unrecorded outcomes" $senderRunner 'outcome\.status === "sent_unrecorded" \|\| outcome\.status === "failed_unrecorded"' "Sender runner detects both unrecorded outcome statuses."
+  $checks += Test-TextPattern "sender runner increments unrecorded count" $senderRunner "result\.unrecordedCount \+= 1" "Sender runner increments unrecordedCount."
+  $checks += Test-TextPattern "sender runner stops after unrecorded" $senderRunner "result\.unrecordedCount \+= 1;\s*break;" "Sender runner stops draining after an unrecorded outcome."
+}
+
+if (Test-Path -LiteralPath "src/jobs/sender-run-exit.ts") {
+  $senderRunExit = Read-RequiredText "src/jobs/sender-run-exit.ts"
+
+  $checks += Test-TextPattern "sender run exit helper unrecorded fail" $senderRunExit "result\.unrecordedCount > 0" "Shared sender run exit helper fails unrecorded sender runs."
+}
+
+if (Test-Path -LiteralPath "src/jobs/send-once.ts") {
+  $sendOnce = Read-RequiredText "src/jobs/send-once.ts"
+
+  $checks += Test-TextPattern "send once uses sender exit helper" $sendOnce 'shouldFailForSenderRun\(result\)' "send:once uses shared sender run exit helper."
+  $checks += Test-TextPattern "send once nonzero on unrecorded" $sendOnce "process\.exitCode = 1" "send:once exits nonzero when helper reports failure."
+}
+
+if (Test-Path -LiteralPath "src/jobs/exposure-once.ts") {
+  $exposureOnce = Read-RequiredText "src/jobs/exposure-once.ts"
+
+  $checks += Test-TextOrder "exposure once planner before sender" $exposureOnce "dailyPlanner\.runOnce\(\)" "senderRunner\.run\(" "exposure:once runs planning before sending."
+  $checks += Test-TextPattern "exposure once uses sender exit helper" $exposureOnce 'shouldFailForSenderRun\(sent\)' "exposure:once uses shared sender run exit helper."
+  $checks += Test-TextPattern "exposure once nonzero on unrecorded" $exposureOnce "process\.exitCode = 1" "exposure:once exits nonzero when helper reports failure."
 }
 
 if (Test-Path -LiteralPath "prisma/migrations/20260612000000_init/migration.sql") {
