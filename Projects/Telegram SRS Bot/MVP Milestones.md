@@ -567,3 +567,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added `scripts/load-env.ps1` for explicit PowerShell `.env` loading.
 - Added a Docker Compose `psql` fallback note to M21.
 - Added `docs/m23-local-runtime-bootstrap.md` for running M21, M18, and M20 on a real machine.
+
+## M24 Implementation Alignment Note
+
+- Extracted unit-testable preflight checks into `src/jobs/preflight-checks.ts`.
+- Added tests for Telegram token validation, final preflight `ok` evaluation, and error message formatting.
+- Runtime DB/Prisma checks remain in `src/jobs/preflight.ts`.

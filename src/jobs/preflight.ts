@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { createApp } from "../app.js";
 import { loadEnv } from "../config/env.js";
+import { checkTelegramToken, errorMessage, evaluatePreflightOk } from "./preflight-checks.js";
 
 const requiredTables = [
   "users",
@@ -52,14 +53,15 @@ async function main(): Promise<void> {
     const missingTables = requiredTables.filter((table) => !tables.includes(table));
     const missingEnums = requiredEnums.filter((name) => !enums.includes(name));
     const failedModelChecks = await checkPrismaModels(prisma);
-    const ok =
-      telegramToken.valid &&
-      missingTables.length === 0 &&
-      missingEnums.length === 0 &&
-      failedModelChecks.length === 0 &&
-      migrationTableExists &&
-      migrationSummary.applied_count > 0 &&
-      migrationSummary.unresolved_count === 0;
+    const ok = evaluatePreflightOk({
+      telegramTokenValid: telegramToken.valid,
+      missingTables,
+      missingEnums,
+      failedModelChecks,
+      migrationTableExists,
+      appliedMigrationCount: migrationSummary.applied_count,
+      unresolvedMigrationCount: migrationSummary.unresolved_count,
+    });
 
     console.log(
       JSON.stringify(
@@ -125,18 +127,6 @@ async function main(): Promise<void> {
   }
 }
 
-function checkTelegramToken(token: string): { valid: boolean; warnings: string[] } {
-  const warnings: string[] = [];
-  const trimmed = token.trim();
-  if (trimmed === "replace-me") {
-    warnings.push("TELEGRAM_BOT_TOKEN is still the .env.example placeholder.");
-  }
-  if (!/^\d+:[A-Za-z0-9_-]{20,}$/.test(trimmed)) {
-    warnings.push("TELEGRAM_BOT_TOKEN does not look like a Telegram bot token.");
-  }
-  return { valid: warnings.length === 0, warnings };
-}
-
 async function listExistingTables(prisma: PrismaClient): Promise<string[]> {
   const rows = await prisma.$queryRaw<NamedRow[]>`
     SELECT table_name AS name
@@ -188,10 +178,6 @@ async function checkModel(failed: string[], name: string, count: () => Promise<n
   } catch {
     failed.push(name);
   }
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 void main();
