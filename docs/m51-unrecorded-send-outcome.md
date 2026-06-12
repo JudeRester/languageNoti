@@ -15,7 +15,7 @@ If Telegram accepts a message but the database write that marks the batch as sen
 - `sent_unrecorded`: Telegram send succeeded, but `markBatchSent` returned false.
 - `failed_unrecorded`: Telegram send failed, but `markBatchFailed` returned false. The original Telegram failure stays in `reason` and `error`; the DB recording failure is described in `recordError`.
 
-The sender runner counts these as `unrecordedCount` and stops draining more batches. `send:once` exits nonzero when `unrecordedCount` is greater than 0.
+The sender runner counts these as `unrecordedCount` and stops draining more batches. `send:once` and `exposure:once` exit nonzero when `unrecordedCount` is greater than 0.
 
 M37 audit with `-RequireSend` also fails if `13-send-once.txt` contains `sent_unrecorded`, `failed_unrecorded`, or a positive `unrecordedCount`.
 

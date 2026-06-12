@@ -346,6 +346,7 @@ if ($RequireSend) {
 
 if ($RequireExposureOnce) {
   $checks += Test-File "exposure once" "38-exposure-once.txt"
+  $checks += Test-FileDoesNotContain "unrecorded exposure once outcome" "38-exposure-once.txt" '("unrecordedCount"\s*:\s*[1-9]|"status"\s*:\s*"(sent_unrecorded|failed_unrecorded)")'
 }
 
 if ($RequireTelegramSmoke) {

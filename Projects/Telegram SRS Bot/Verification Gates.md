@@ -120,6 +120,8 @@ Pass conditions:
 - Send failures store reason and retry metadata without creating duplicate sends.
 - Post-send DB recording failures are surfaced as unrecorded outcomes, not `no_due_batch`.
 - Evidence audit fails send evidence when `13-send-once.txt` reports an unrecorded outcome.
+- `send:once` and `exposure:once` exit nonzero when sender output has unrecorded outcomes.
+- Evidence audit fails exposure-once evidence when `38-exposure-once.txt` reports an unrecorded outcome.
 - `daily_learning_states.exposed_count` increments only after successful send.
 - Sent message content contains no more than 8 words.
 - Exposure messages include read/open and review CTA callbacks.
@@ -214,7 +216,7 @@ Stop the pilot and pause the user if any item happens:
 - The same exposure batch is delivered more than once.
 - A review answer is recorded for the wrong Telegram user.
 - A send occurs while the user is paused.
-- `send:once` reports an unrecorded outcome.
+- `send:once` or `exposure:once` reports an unrecorded outcome.
 - Duplicate answer taps create duplicate answers or double-count review.
 - `/today` cannot be reconciled with DB state.
 - Backlog exceeds twice the daily target for two consecutive active days.
@@ -243,6 +245,7 @@ Use these documents as the authoritative collection flow:
 - `docs/m48-audit-profile-discovery.md`: audit profile listing command
 - `docs/m49-evidence-next-steps-card.md`: generated evidence-folder operator card
 - `docs/m51-unrecorded-send-outcome.md`: sender unrecorded outcome handling
+- `docs/m52-exposure-once-unrecorded-exit.md`: shared sender exit semantics for `send:once` and `exposure:once`
 - `docs/m18-mvp-smoke-checklist.md`: end-to-end smoke path
 - `docs/m20-pilot-readiness-gate.md`: go/no-go gate
 - `docs/m6-pilot-runbook.md`: 7-day pilot routine

@@ -31,3 +31,5 @@ Make post-send database recording failures visible in sender outcomes.
 M51 does not add automatic retry, stale lock recovery, or manual DB correction tooling.
 
 Unrecorded outcomes remain operator stop/recovery conditions for M33/M44/M45 review.
+
+M52 later aligned `exposure:once` with the same nonzero exit behavior.

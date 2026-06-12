@@ -113,6 +113,7 @@ With `-RequireSend`:
 With `-RequireExposureOnce`:
 
 - `38-exposure-once.txt`
+- no `sent_unrecorded`, `failed_unrecorded`, or positive `unrecordedCount` in `38-exposure-once.txt`
 
 With `-RequireTelegramSmoke`:
 

@@ -769,3 +769,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `ExposureSender` now returns `failed_unrecorded` when Telegram send fails but the DB failed-state write is not recorded.
 - `ExposureSenderRunner` reports `unrecordedCount` and stops draining more batches after an unrecorded outcome.
 - Unrecorded outcomes remain operator stop/recovery conditions, not automatic retry or stale-lock recovery.
+
+## M52 Implementation Alignment Note
+
+- Added a shared sender run exit helper for unrecorded sender outcomes.
+- `send:once` and `exposure:once` now share the same nonzero exit behavior when `unrecordedCount` is greater than 0.
+- This keeps the combined plan-and-send command aligned with M51 stop semantics.
