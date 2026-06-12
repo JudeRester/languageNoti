@@ -829,3 +829,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Generated evidence folders now include M60 precheck text, JSON, and exit-code files.
 - Evidence audit reports those files as optional triage records.
 - Precheck capture is context only and does not replace runtime gate evidence.
+
+## M62 Implementation Alignment Note
+
+- Evidence audit now reads `00-runtime-evidence-precheck.json`.
+- The audit prints an optional precheck summary with required failure and warning counts.
+- Precheck summary warnings do not replace M36 runtime capture, M37 audit failures, M18 smoke, M42 matrix, M20 decision, or pilot evidence.

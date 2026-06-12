@@ -216,6 +216,46 @@ function Test-Manifest {
   return $checks
 }
 
+function Test-PrecheckSummary {
+  $precheck = Read-JsonFile "00-runtime-evidence-precheck.json"
+  if ($null -eq $precheck) {
+    return @(
+      (New-Check "runtime evidence precheck summary" "warn" "00-runtime-evidence-precheck.json is missing or invalid." $false)
+    )
+  }
+
+  $requiredFailures = 0
+  if ($null -ne $precheck.requiredFailures) {
+    $requiredFailures = [int]$precheck.requiredFailures
+  }
+
+  $warnings = 0
+  if ($null -ne $precheck.warnings) {
+    $warnings = [int]$precheck.warnings
+  }
+
+  if ($precheck.ok -eq $true -and $requiredFailures -eq 0) {
+    return @(
+      (New-Check "runtime evidence precheck summary" "pass" "Precheck reported ok=true; warnings=$warnings." $false)
+    )
+  }
+
+  $failureNames = @()
+  if ($null -ne $precheck.checks) {
+    $failureNames = @($precheck.checks | Where-Object { $_.required -eq $true -and $_.ok -ne $true } | Select-Object -First 5 -ExpandProperty name)
+  }
+
+  $failureDetail = if ($failureNames.Count -gt 0) {
+    " First required failures: $($failureNames -join ', ')."
+  } else {
+    ""
+  }
+
+  return @(
+    (New-Check "runtime evidence precheck summary" "warn" "Precheck did not pass at evidence-folder creation: requiredFailures=$requiredFailures; warnings=$warnings.$failureDetail" $false)
+  )
+}
+
 function Test-FileContains {
   param(
     [string]$Name,
@@ -325,6 +365,7 @@ $checks += Test-File "evidence checklist" "CHECKLIST.md" $false
 $checks += Test-File "runtime evidence precheck text" "00-runtime-evidence-precheck.txt" $false
 $checks += Test-File "runtime evidence precheck json" "00-runtime-evidence-precheck.json" $false
 $checks += Test-File "runtime evidence precheck exit codes" "00-runtime-evidence-precheck-exit-codes.txt" $false
+$checks += Test-PrecheckSummary
 
 $runtimeFiles = @(
   @("npm install", "01-npm-install.txt"),

@@ -22,6 +22,8 @@ If the precheck fails, the evidence folder is still created and the exit codes a
 
 `scripts/audit-evidence-pack.ps1` checks these files as optional triage records.
 
+After M62, the audit also summarizes the precheck JSON as optional blocker context. This summary is not pass evidence.
+
 ## Boundary
 
 M61 does not make runtime evidence pass.
