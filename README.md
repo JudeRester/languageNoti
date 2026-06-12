@@ -32,6 +32,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Runtime evidence precheck: [docs/m60-runtime-evidence-precheck.md](./docs/m60-runtime-evidence-precheck.md)
 - Evidence precheck capture: [docs/m61-evidence-precheck-capture.md](./docs/m61-evidence-precheck-capture.md)
 - Precheck audit summary: [docs/m62-precheck-audit-summary.md](./docs/m62-precheck-audit-summary.md)
+- Precheck action hints: [docs/m63-precheck-action-hints.md](./docs/m63-precheck-action-hints.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 

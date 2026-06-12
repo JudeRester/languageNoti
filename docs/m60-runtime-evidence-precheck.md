@@ -32,6 +32,8 @@ The precheck verifies:
 
 If all required checks pass, it prints the next `new-evidence-run.ps1` and `capture-runtime-evidence.ps1` commands.
 
+After M63, failing checks can include a `Next:` action in text output and an `action` field in JSON output. These actions are operator hints only.
+
 Evidence folders created after M61 also keep a copy of the precheck output:
 
 - `00-runtime-evidence-precheck.txt`

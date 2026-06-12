@@ -11,7 +11,8 @@ function New-Check {
     [bool]$Ok,
     [string]$Status,
     [string]$Detail = "",
-    [bool]$Required = $true
+    [bool]$Required = $true,
+    [string]$Action = ""
   )
 
   [pscustomobject]@{
@@ -20,6 +21,7 @@ function New-Check {
     status = $Status
     detail = $Detail
     required = $Required
+    action = $Action
   }
 }
 
@@ -54,7 +56,12 @@ function Test-CommandVersion {
 
   $path = Get-CommandPath $Name
   if (!$path) {
-    return New-Check $Name $false "missing" "$Name is not on PATH." $Required
+    $action = switch ($Name) {
+      "node" { "Install Node.js 22+ and reopen the terminal." }
+      "npm" { "Install npm 10+ with Node.js 22+ and reopen the terminal." }
+      default { "Install $Name and ensure it is on PATH." }
+    }
+    return New-Check $Name $false "missing" "$Name is not on PATH." $Required $action
   }
 
   try {
@@ -66,9 +73,10 @@ function Test-CommandVersion {
 
     $ok = $version -ge $MinimumVersion
     $status = if ($ok) { "ok" } else { "too-old" }
-    return New-Check $Name $ok $status "version $version, required >= $MinimumVersion"
+    $action = if ($ok) { "" } else { "Upgrade $Name to version $MinimumVersion or newer." }
+    return New-Check $Name $ok $status "version $version, required >= $MinimumVersion" $Required $action
   } catch {
-    return New-Check $Name $false "error" $_.Exception.Message $Required
+    return New-Check $Name $false "error" $_.Exception.Message $Required "Fix $Name execution and rerun diagnostics."
   }
 }
 
@@ -82,14 +90,20 @@ function Test-CommandExists {
 
   $path = Get-CommandPath $Name
   if (!$path) {
-    return New-Check $CheckName $false "missing" "$Name is not on PATH." $Required
+    $action = switch ($CheckName) {
+      "docker" { "Install Docker Desktop and reopen the terminal." }
+      "docker-compose" { "Install Docker Desktop with Compose support and reopen the terminal." }
+      "psql" { "Install PostgreSQL client tools, or use the documented Docker Compose psql path." }
+      default { "Install $Name and ensure it is on PATH." }
+    }
+    return New-Check $CheckName $false "missing" "$Name is not on PATH." $Required $action
   }
 
   try {
     $output = & $Name @Arguments 2>&1 | Select-Object -First 1 | Out-String
     return New-Check $CheckName $true "ok" $output.Trim() $Required
   } catch {
-    return New-Check $CheckName $false "error" $_.Exception.Message $Required
+    return New-Check $CheckName $false "error" $_.Exception.Message $Required "Fix $CheckName execution and rerun diagnostics."
   }
 }
 
@@ -133,7 +147,7 @@ function Test-DatabasePort {
   param([string]$DatabaseUrl)
 
   if ([string]::IsNullOrWhiteSpace($DatabaseUrl)) {
-    return New-Check "database-port" $false "skipped" "DATABASE_URL is missing." $false
+    return New-Check "database-port" $false "skipped" "DATABASE_URL is missing." $false "Set DATABASE_URL in .env before checking database reachability."
   }
 
   try {
@@ -147,12 +161,13 @@ function Test-DatabasePort {
       if ($connected) {
         $client.EndConnect($connection)
       }
-      return New-Check "database-port" $connected "tcp" "TCP $hostName`:$port reachable: $connected" $false
+      $action = if ($connected) { "" } else { "Start the local PostgreSQL service with npm run db:up, or point DATABASE_URL at a reachable database." }
+      return New-Check "database-port" $connected "tcp" "TCP $hostName`:$port reachable: $connected" $false $action
     } finally {
       $client.Close()
     }
   } catch {
-    return New-Check "database-port" $false "error" "Could not inspect DATABASE_URL host/port." $false
+    return New-Check "database-port" $false "error" "Could not inspect DATABASE_URL host/port." $false "Check DATABASE_URL format in .env."
   }
 }
 
@@ -161,9 +176,9 @@ function Test-EnvFile {
 
   if (!(Test-Path -LiteralPath $Path)) {
     return @(
-      (New-Check "env-file" $false "missing" "Create .env from .env.example."),
-      (New-Check "DATABASE_URL" $false "missing" "Cannot inspect DATABASE_URL without .env."),
-      (New-Check "TELEGRAM_BOT_TOKEN" $false "missing" "Cannot inspect TELEGRAM_BOT_TOKEN without .env.")
+      (New-Check "env-file" $false "missing" "Create .env from .env.example." $true "Run: Copy-Item .env.example .env, then edit .env."),
+      (New-Check "DATABASE_URL" $false "missing" "Cannot inspect DATABASE_URL without .env." $true "Set DATABASE_URL in .env to the local sandbox PostgreSQL database."),
+      (New-Check "TELEGRAM_BOT_TOKEN" $false "missing" "Cannot inspect TELEGRAM_BOT_TOKEN without .env." $true "Create a sandbox Telegram bot token and set TELEGRAM_BOT_TOKEN in .env.")
     )
   }
 
@@ -175,9 +190,9 @@ function Test-EnvFile {
 
   return @(
     (New-Check "env-file" $true "ok" "Found $Path."),
-    (New-Check "DATABASE_URL" $databaseUrlIsPresent "presence" "Value is present: $databaseUrlIsPresent"),
+    (New-Check "DATABASE_URL" $databaseUrlIsPresent "presence" "Value is present: $databaseUrlIsPresent" $true "Set DATABASE_URL in .env to the local sandbox PostgreSQL database."),
     (Test-DatabasePort $databaseUrl),
-    (New-Check "TELEGRAM_BOT_TOKEN" ($telegramTokenLooksValid -and $telegramToken -ne "replace-me") "shape" "Token has valid sandbox shape: $telegramTokenLooksValid")
+    (New-Check "TELEGRAM_BOT_TOKEN" ($telegramTokenLooksValid -and $telegramToken -ne "replace-me") "shape" "Token has valid sandbox shape: $telegramTokenLooksValid" $true "Set TELEGRAM_BOT_TOKEN in .env to a sandbox bot token, not a placeholder.")
   )
 }
 
@@ -207,6 +222,9 @@ if ($Json) {
   foreach ($check in $checks) {
     $marker = if ($check.ok) { "OK" } elseif ($check.required) { "FAIL" } else { "WARN" }
     Write-Host ("[{0}] {1}: {2} - {3}" -f $marker, $check.name, $check.status, $check.detail)
+    if (!$check.ok -and ![string]::IsNullOrWhiteSpace($check.action)) {
+      Write-Host ("      Next: {0}" -f $check.action)
+    }
   }
 
   Write-Host ""

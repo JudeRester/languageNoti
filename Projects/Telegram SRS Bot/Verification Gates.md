@@ -6,12 +6,12 @@ Status: draft
 
 Define the evidence required before calling the Telegram SRS bot MVP complete enough for a 1-user pilot.
 
-This document reflects the current implementation through M62 and evidence tooling through M62:
+This document reflects the current implementation through M63 and evidence tooling through M63:
 
 - User commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
 - Runtime verification is still pending because the current workspace does not expose Node.js/npm, Docker/PostgreSQL, or a Telegram sandbox bot
-- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M62 helpers, but these helpers do not replace real runtime or Telegram evidence
+- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M63 helpers, but these helpers do not replace real runtime or Telegram evidence
 
 ## Evidence Levels
 
@@ -50,6 +50,7 @@ Required evidence:
 - `scripts/runtime-evidence-precheck.ps1` has no required failures before capture starts.
 - Generated evidence folders preserve `00-runtime-evidence-precheck.*` triage outputs.
 - Evidence audit summarizes precheck blockers without treating them as runtime proof.
+- Runtime precheck and diagnostics can print action hints for clearing blockers.
 
 Pass conditions:
 

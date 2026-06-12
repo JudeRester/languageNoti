@@ -835,3 +835,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Evidence audit now reads `00-runtime-evidence-precheck.json`.
 - The audit prints an optional precheck summary with required failure and warning counts.
 - Precheck summary warnings do not replace M36 runtime capture, M37 audit failures, M18 smoke, M42 matrix, M20 decision, or pilot evidence.
+
+## M63 Implementation Alignment Note
+
+- Runtime diagnostics now include optional `action` hints for failed or warning checks.
+- Runtime evidence precheck preserves those hints in JSON and prints `Next:` lines in text output.
+- These hints help clear runtime blockers but do not count as runtime, Telegram, M20, or pilot evidence.

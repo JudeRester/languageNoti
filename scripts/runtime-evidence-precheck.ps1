@@ -11,7 +11,8 @@ function New-Check {
     [bool]$Ok,
     [string]$Status,
     [string]$Detail = "",
-    [bool]$Required = $true
+    [bool]$Required = $true,
+    [string]$Action = ""
   )
 
   [pscustomobject]@{
@@ -20,6 +21,7 @@ function New-Check {
     status = $Status
     detail = $Detail
     required = $Required
+    action = $Action
   }
 }
 
@@ -51,7 +53,7 @@ function Invoke-DiagnosticsJson {
       ok = $false
       exitCode = 1
       output = ""
-      checks = @((New-Check "preflight-diagnostics script" $false "missing" "Missing $diagnostics."))
+      checks = @((New-Check "preflight-diagnostics script" $false "missing" "Missing $diagnostics." $true "Restore scripts/preflight-diagnostics.ps1 before runtime capture."))
     }
   }
 
@@ -70,7 +72,7 @@ function Invoke-DiagnosticsJson {
       ok = $false
       exitCode = $exitCode
       output = $output.Trim()
-      checks = @((New-Check "preflight-diagnostics json" $false "invalid-json" "Could not parse diagnostics JSON."))
+      checks = @((New-Check "preflight-diagnostics json" $false "invalid-json" "Could not parse diagnostics JSON." $true "Run scripts/preflight-diagnostics.ps1 without -Json and fix the reported error."))
     }
   }
 }
@@ -82,22 +84,22 @@ $diagnosticRequiredFailures = @($diagnostics.checks | Where-Object { $_.required
 $diagnosticWarnings = @($diagnostics.checks | Where-Object { !$_.required -and !$_.ok })
 
 $checks = @()
-$checks += New-Check "git available" (-not [string]::IsNullOrWhiteSpace($gitHead)) "git" $(if ($gitHead) { "HEAD $gitHead" } else { "Could not read git HEAD." })
-$checks += New-Check "clean worktree" ($gitStatus -ne $null -and $gitStatus.Length -eq 0) "git-status" $(if ($gitStatus -eq $null) { "Could not read git status." } elseif ($gitStatus.Length -eq 0) { "git status --porcelain is clean." } else { "Uncommitted changes are present." })
-$checks += New-Check "evidence gitignore" (Select-String -Path ".gitignore" -Pattern "^evidence/$" -Quiet -ErrorAction SilentlyContinue) "presence" "evidence/ is ignored."
-$checks += New-Check "package manifest" (Test-Path -LiteralPath "package.json") "presence" "package.json exists."
-$checks += New-Check "env example" (Test-Path -LiteralPath ".env.example") "presence" ".env.example exists."
-$checks += New-Check "docker compose file" (Test-Path -LiteralPath "docker-compose.yml") "presence" "docker-compose.yml exists."
-$checks += New-Check "prisma schema" (Test-Path -LiteralPath "prisma/schema.prisma") "presence" "prisma/schema.prisma exists."
-$checks += New-Check "runtime checklist" (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") "presence" "NEXT-RUNTIME-STEPS.md exists."
-$checks += New-Check "evidence initializer" (Test-Path -LiteralPath "scripts/new-evidence-run.ps1") "presence" "scripts/new-evidence-run.ps1 exists."
-$checks += New-Check "runtime capture" (Test-Path -LiteralPath "scripts/capture-runtime-evidence.ps1") "presence" "scripts/capture-runtime-evidence.ps1 exists."
-$checks += New-Check "evidence audit" (Test-Path -LiteralPath "scripts/audit-evidence-pack.ps1") "presence" "scripts/audit-evidence-pack.ps1 exists."
-$checks += New-Check "runtime capture guide" (Test-Path -LiteralPath "docs/m36-runtime-evidence-capture.md") "presence" "docs/m36-runtime-evidence-capture.md exists."
-$checks += New-Check "evidence audit guide" (Test-Path -LiteralPath "docs/m37-evidence-pack-audit.md") "presence" "docs/m37-evidence-pack-audit.md exists."
-$checks += New-Check "preflight diagnostics" ($diagnostics.ok -and $diagnostics.exitCode -eq 0) "diagnostics" "preflight-diagnostics exit=$($diagnostics.exitCode); requiredFailures=$($diagnosticRequiredFailures.Count); warnings=$($diagnosticWarnings.Count)"
+$checks += New-Check "git available" (-not [string]::IsNullOrWhiteSpace($gitHead)) "git" $(if ($gitHead) { "HEAD $gitHead" } else { "Could not read git HEAD." }) $true "Install Git and run this command inside the repository."
+$checks += New-Check "clean worktree" ($gitStatus -ne $null -and $gitStatus.Length -eq 0) "git-status" $(if ($gitStatus -eq $null) { "Could not read git status." } elseif ($gitStatus.Length -eq 0) { "git status --porcelain is clean." } else { "Uncommitted changes are present." }) $true "Commit or intentionally discard local changes before collecting passing runtime evidence."
+$checks += New-Check "evidence gitignore" (Select-String -Path ".gitignore" -Pattern "^evidence/$" -Quiet -ErrorAction SilentlyContinue) "presence" "evidence/ is ignored." $true "Add evidence/ to .gitignore before collecting local evidence."
+$checks += New-Check "package manifest" (Test-Path -LiteralPath "package.json") "presence" "package.json exists." $true "Restore package.json before runtime capture."
+$checks += New-Check "env example" (Test-Path -LiteralPath ".env.example") "presence" ".env.example exists." $true "Restore .env.example before preparing .env."
+$checks += New-Check "docker compose file" (Test-Path -LiteralPath "docker-compose.yml") "presence" "docker-compose.yml exists." $true "Restore docker-compose.yml or document the alternate PostgreSQL runtime."
+$checks += New-Check "prisma schema" (Test-Path -LiteralPath "prisma/schema.prisma") "presence" "prisma/schema.prisma exists." $true "Restore prisma/schema.prisma before Prisma validation."
+$checks += New-Check "runtime checklist" (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") "presence" "NEXT-RUNTIME-STEPS.md exists." $true "Restore NEXT-RUNTIME-STEPS.md before handoff."
+$checks += New-Check "evidence initializer" (Test-Path -LiteralPath "scripts/new-evidence-run.ps1") "presence" "scripts/new-evidence-run.ps1 exists." $true "Restore scripts/new-evidence-run.ps1 before creating evidence folders."
+$checks += New-Check "runtime capture" (Test-Path -LiteralPath "scripts/capture-runtime-evidence.ps1") "presence" "scripts/capture-runtime-evidence.ps1 exists." $true "Restore scripts/capture-runtime-evidence.ps1 before runtime capture."
+$checks += New-Check "evidence audit" (Test-Path -LiteralPath "scripts/audit-evidence-pack.ps1") "presence" "scripts/audit-evidence-pack.ps1 exists." $true "Restore scripts/audit-evidence-pack.ps1 before evidence review."
+$checks += New-Check "runtime capture guide" (Test-Path -LiteralPath "docs/m36-runtime-evidence-capture.md") "presence" "docs/m36-runtime-evidence-capture.md exists." $true "Restore docs/m36-runtime-evidence-capture.md before handoff."
+$checks += New-Check "evidence audit guide" (Test-Path -LiteralPath "docs/m37-evidence-pack-audit.md") "presence" "docs/m37-evidence-pack-audit.md exists." $true "Restore docs/m37-evidence-pack-audit.md before handoff."
+$checks += New-Check "preflight diagnostics" ($diagnostics.ok -and $diagnostics.exitCode -eq 0) "diagnostics" "preflight-diagnostics exit=$($diagnostics.exitCode); requiredFailures=$($diagnosticRequiredFailures.Count); warnings=$($diagnosticWarnings.Count)" $true "Fix required diagnostic failures listed below."
 $checks += @($diagnostics.checks | ForEach-Object {
-  New-Check "diagnostic:$($_.name)" ([bool]$_.ok) $_.status $_.detail ([bool]$_.required)
+  New-Check "diagnostic:$($_.name)" ([bool]$_.ok) $_.status $_.detail ([bool]$_.required) $_.action
 })
 
 $requiredFailures = @($checks | Where-Object { $_.required -and !$_.ok })
@@ -127,6 +129,9 @@ if ($Json) {
   foreach ($check in $checks) {
     $marker = if ($check.ok) { "OK" } elseif ($check.required) { "FAIL" } else { "WARN" }
     Write-Host ("[{0}] {1}: {2} - {3}" -f $marker, $check.name, $check.status, $check.detail)
+    if (!$check.ok -and ![string]::IsNullOrWhiteSpace($check.action)) {
+      Write-Host ("      Next: {0}" -f $check.action)
+    }
   }
 
   Write-Host ""
