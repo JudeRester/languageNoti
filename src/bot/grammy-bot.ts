@@ -50,6 +50,7 @@ export function createBot(
         const exposureResult = await handleExposureCallback({
           data: ctx.callbackQuery.data,
           telegramUserId: callbackTelegramUserId(ctx),
+          now: () => new Date(),
           reviewSource: exposureReviewSource,
           reviewService,
         });

@@ -3,6 +3,7 @@ import type { ReviewItem } from "../review/review-types.js";
 
 export type ExposureReviewSource = {
   getReviewItemsForBatch(batchId: string, limit: number, telegramUserId: string): Promise<{ userId: string; items: ReviewItem[] } | null>;
+  markBatchOpened(batchId: string, telegramUserId: string, openedAt: Date): Promise<boolean>;
 };
 
 export class PrismaExposureReviewSource implements ExposureReviewSource {
@@ -31,5 +32,30 @@ export class PrismaExposureReviewSource implements ExposureReviewSource {
         meaning: item.meaningSnapshot,
       })),
     };
+  }
+
+  async markBatchOpened(batchId: string, telegramUserId: string, openedAt: Date): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const batch = await tx.exposureBatch.findUnique({
+        where: { id: batchId },
+        include: {
+          user: true,
+        },
+      });
+      if (!batch || batch.status !== "sent" || batch.user.telegramUserId !== telegramUserId) {
+        return false;
+      }
+
+      await tx.exposureEvent.updateMany({
+        where: {
+          batchId,
+          openedAt: null,
+        },
+        data: {
+          openedAt,
+        },
+      });
+      return true;
+    });
   }
 }

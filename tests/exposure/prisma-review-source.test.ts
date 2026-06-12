@@ -67,12 +67,108 @@ describe("PrismaExposureReviewSource", () => {
 
     await expect(source.getReviewItemsForBatch("batch_1", 3, "123")).resolves.toBeNull();
   });
+
+  it("marks unopened sent batch events as opened for the owner", async () => {
+    const calls: unknown[] = [];
+    const openedAt = new Date("2026-06-12T00:05:00.000Z");
+    const source = new PrismaExposureReviewSource(
+      fakePrisma({
+        exposureBatchFindUnique: async (input) => {
+          calls.push({ kind: "findUnique", input });
+          return {
+            id: "batch_1",
+            userId: "user_1",
+            status: "sent",
+            user: { telegramUserId: "123" },
+          };
+        },
+        exposureEventUpdateMany: async (input) => {
+          calls.push({ kind: "updateMany", input });
+          return { count: 2 };
+        },
+      }),
+    );
+
+    await expect(source.markBatchOpened("batch_1", "123", openedAt)).resolves.toBe(true);
+    expect(calls).toMatchObject([
+      {
+        kind: "findUnique",
+        input: {
+          where: { id: "batch_1" },
+          include: { user: true },
+        },
+      },
+      {
+        kind: "updateMany",
+        input: {
+          where: {
+            batchId: "batch_1",
+            openedAt: null,
+          },
+          data: {
+            openedAt,
+          },
+        },
+      },
+    ]);
+  });
+
+  it("does not mark read for unsent batches", async () => {
+    const updateCalls: unknown[] = [];
+    const source = new PrismaExposureReviewSource(
+      fakePrisma({
+        exposureBatchFindUnique: async () => ({
+          id: "batch_1",
+          userId: "user_1",
+          status: "scheduled",
+          user: { telegramUserId: "123" },
+        }),
+        exposureEventUpdateMany: async (input) => {
+          updateCalls.push(input);
+          return { count: 1 };
+        },
+      }),
+    );
+
+    await expect(source.markBatchOpened("batch_1", "123", new Date("2026-06-12T00:05:00.000Z"))).resolves.toBe(false);
+    expect(updateCalls).toHaveLength(0);
+  });
+
+  it("does not mark read for another user's batch", async () => {
+    const updateCalls: unknown[] = [];
+    const source = new PrismaExposureReviewSource(
+      fakePrisma({
+        exposureBatchFindUnique: async () => ({
+          id: "batch_1",
+          userId: "user_1",
+          status: "sent",
+          user: { telegramUserId: "456" },
+        }),
+        exposureEventUpdateMany: async (input) => {
+          updateCalls.push(input);
+          return { count: 1 };
+        },
+      }),
+    );
+
+    await expect(source.markBatchOpened("batch_1", "123", new Date("2026-06-12T00:05:00.000Z"))).resolves.toBe(false);
+    expect(updateCalls).toHaveLength(0);
+  });
 });
 
-function fakePrisma(overrides: { exposureBatchFindUnique?: (input: unknown) => Promise<unknown> }): PrismaClient {
-  return {
+function fakePrisma(overrides: {
+  exposureBatchFindUnique?: (input: unknown) => Promise<unknown>;
+  exposureEventUpdateMany?: (input: unknown) => Promise<{ count: number }>;
+}): PrismaClient {
+  const prisma = {
+    $transaction: async (fn: (tx: PrismaClient) => Promise<unknown>) => fn(prisma as unknown as PrismaClient),
     exposureBatch: {
       findUnique: overrides.exposureBatchFindUnique ?? (async () => null),
     },
-  } as unknown as PrismaClient;
+    exposureEvent: {
+      updateMany: overrides.exposureEventUpdateMany ?? (async () => ({ count: 0 })),
+    },
+  };
+
+  return prisma as unknown as PrismaClient;
 }

@@ -497,3 +497,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Terminal or expired exposure-sourced sessions are not recreated for the same batch.
 - `rv:*` callbacks check that the Telegram callback sender owns the review session before hint, answer, or exit actions run.
 - Empty review session ids in callback data are rejected as malformed.
+
+## M15 Implementation Alignment Note
+
+- `ex:read:<batchId>` records `exposure_events.opened_at` for unopened sent events in that batch.
+- `ex:r:<batchId>` also records opened state before review starts or resumes.
+- Opened state writes require a sent batch owned by the callback Telegram user.
+- Existing `opened_at` values are preserved.
+- Read-only callbacks never start review.

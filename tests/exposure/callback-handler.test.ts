@@ -12,6 +12,7 @@ describe("handleExposureCallback", () => {
       handleExposureCallback({
         data: "rv:h:review_1:1",
         telegramUserId: "123",
+        now: () => sentAt,
         reviewSource: fakeReviewSource(),
         reviewService: fakeReviewService({}),
       }),
@@ -23,6 +24,7 @@ describe("handleExposureCallback", () => {
       handleExposureCallback({
         data: "ex:bad",
         telegramUserId: "123",
+        now: () => sentAt,
         reviewSource: fakeReviewSource(),
         reviewService: fakeReviewService({}),
       }),
@@ -40,10 +42,12 @@ describe("handleExposureCallback", () => {
 
   it("starts a review session from batch items", async () => {
     const sourceCalls: unknown[] = [];
+    const readCalls: unknown[] = [];
     const serviceCalls: unknown[] = [];
     const result = await handleExposureCallback({
       data: "ex:r:batch_1",
       telegramUserId: "123",
+      now: () => sentAt,
       reviewSource: fakeReviewSource({
         getReviewItemsForBatch: async (batchId, limit, telegramUserId) => {
           sourceCalls.push({ batchId, limit, telegramUserId });
@@ -56,6 +60,10 @@ describe("handleExposureCallback", () => {
             ],
           };
         },
+        markBatchOpened: async (batchId, telegramUserId, openedAt) => {
+          readCalls.push({ batchId, telegramUserId, openedAt });
+          return true;
+        },
       }),
       reviewService: fakeReviewService({
         startSession: async (input) => {
@@ -66,6 +74,7 @@ describe("handleExposureCallback", () => {
     });
 
     expect(sourceCalls).toEqual([{ batchId: "batch_1", limit: 3, telegramUserId: "123" }]);
+    expect(readCalls).toEqual([{ batchId: "batch_1", telegramUserId: "123", openedAt: sentAt }]);
     expect(serviceCalls).toEqual([
       {
         userId: "user_1",
@@ -92,10 +101,17 @@ describe("handleExposureCallback", () => {
 
   it("acknowledges read-only callbacks without starting review", async () => {
     const serviceCalls: unknown[] = [];
+    const readCalls: unknown[] = [];
     const result = await handleExposureCallback({
       data: "ex:read:batch_1",
       telegramUserId: "123",
-      reviewSource: fakeReviewSource(),
+      now: () => sentAt,
+      reviewSource: fakeReviewSource({
+        markBatchOpened: async (batchId, telegramUserId, openedAt) => {
+          readCalls.push({ batchId, telegramUserId, openedAt });
+          return true;
+        },
+      }),
       reviewService: fakeReviewService({
         startSession: async (input) => {
           serviceCalls.push(input);
@@ -105,6 +121,7 @@ describe("handleExposureCallback", () => {
     });
 
     expect(serviceCalls).toHaveLength(0);
+    expect(readCalls).toEqual([{ batchId: "batch_1", telegramUserId: "123", openedAt: sentAt }]);
     expect(result).toMatchObject({
       handled: true,
       callbackText: "Marked as read.",
@@ -116,11 +133,29 @@ describe("handleExposureCallback", () => {
       },
     });
   });
+
+  it("treats unauthorized read callbacks as stale", async () => {
+    const result = await handleExposureCallback({
+      data: "ex:read:batch_1",
+      telegramUserId: "123",
+      now: () => sentAt,
+      reviewSource: fakeReviewSource({
+        markBatchOpened: async () => false,
+      }),
+      reviewService: fakeReviewService({}),
+    });
+
+    expect(result).toMatchObject({
+      handled: true,
+      callbackText: "This notification is stale.",
+    });
+  });
 });
 
 function fakeReviewSource(overrides: Partial<ExposureReviewSource> = {}): ExposureReviewSource {
   return {
     getReviewItemsForBatch: overrides.getReviewItemsForBatch ?? (async () => null),
+    markBatchOpened: overrides.markBatchOpened ?? (async () => false),
   };
 }
 

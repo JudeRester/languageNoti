@@ -25,7 +25,7 @@ Let a user tap the exposure message review CTA and start a short, DB-backed revi
 ## Design Notes
 
 - `ex:r` starts a 3-item review session, even though normal review sessions still default to 5 items.
-- `ex:read` currently acknowledges read-only intent but does not yet persist opened/read state.
+- Open/read persistence was promoted to the next exposure interaction slice.
 - Duplicate `ex:r` taps and `rv:*` ownership checks were promoted to the next safety slice.
 
 ## Not Yet Verified
@@ -40,5 +40,4 @@ The local environment still does not expose `node`/`npm` on PATH, so these comma
 
 ## Next Work
 
-1. Persist read/open state for `ex:read:<batchId>`.
-2. Run the full Node/Prisma verification gate once runtime tools are available.
+1. Run the full Node/Prisma verification gate once runtime tools are available.

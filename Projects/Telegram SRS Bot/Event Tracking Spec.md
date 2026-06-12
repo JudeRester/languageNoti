@@ -61,6 +61,13 @@ backlog가 3일 이상 계속 증가하지 않는 사용자 비율.
 - item_count
 - occurred_at
 
+### exposure_batch_opened
+
+- user_id
+- batch_id
+- opened_at
+- source_callback
+
 ### exposure_batch_failed
 
 - user_id

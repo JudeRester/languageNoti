@@ -40,6 +40,5 @@ The local environment still does not expose `node`/`npm` on PATH, so these comma
 
 ## Next Work
 
-1. Persist read/open state for `ex:read:<batchId>`.
-2. Generate and run Prisma migration once Node/npm are available.
-3. Run Telegram sandbox smoke for exposure CTA, review answer, stale/unauthorized callback, and duplicate tap.
+1. Generate and run Prisma migration once Node/npm are available.
+2. Run Telegram sandbox smoke for exposure CTA, review answer, stale/unauthorized callback, and duplicate tap.

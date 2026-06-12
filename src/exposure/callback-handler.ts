@@ -13,6 +13,7 @@ type TextMessage = {
 export type ExposureCallbackHandlerInput = {
   data: string | undefined;
   telegramUserId: string;
+  now: () => Date;
   reviewSource: ExposureReviewSource;
   reviewService: ReviewService;
 };
@@ -41,6 +42,11 @@ export async function handleExposureCallback(input: ExposureCallbackHandlerInput
   }
 
   if (callback.kind === "read") {
+    const marked = await input.reviewSource.markBatchOpened(callback.batchId, input.telegramUserId, input.now());
+    if (!marked) {
+      return staleExposureResult();
+    }
+
     return {
       handled: true,
       callbackText: "Marked as read.",
@@ -66,6 +72,8 @@ export async function handleExposureCallback(input: ExposureCallbackHandlerInput
       },
     };
   }
+
+  await input.reviewSource.markBatchOpened(callback.batchId, input.telegramUserId, input.now());
 
   return formatReviewActionResult(
     await input.reviewService.startSession({
