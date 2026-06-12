@@ -1,0 +1,143 @@
+# Database Schema
+
+Status: draft
+
+## 핵심 엔티티
+
+### users
+
+- id
+- telegram_user_id
+- username
+- first_name
+- timezone
+- status
+- created_at
+- updated_at
+
+### user_settings
+
+- user_id
+- daily_target_count
+- allowed_window_start
+- allowed_window_end
+- max_pings_per_day
+- batch_size_mode
+- batch_size_override
+- min_ping_interval_minutes
+- carryover_enabled
+- created_at
+- updated_at
+
+### vocabulary_items
+
+- id
+- user_id
+- term
+- meaning
+- note
+- level
+- status
+- last_exposed_at
+- last_reviewed_at
+- exposure_count
+- review_count
+- mistake_count
+- created_at
+- updated_at
+
+### exposure_batches
+
+- id
+- user_id
+- scheduled_for
+- sent_at
+- status
+- item_count
+- created_at
+- updated_at
+
+### exposure_events
+
+- id
+- user_id
+- vocabulary_item_id
+- sent_at
+- opened_at
+- batch_id
+- source
+
+### review_sessions
+
+- id
+- user_id
+- started_at
+- ended_at
+- status
+- item_count
+
+### review_answers
+
+- id
+- review_session_id
+- vocabulary_item_id
+- result
+- response_time_ms
+- hint_used
+- mistake_count
+- answered_at
+
+### daily_learning_states
+
+- id
+- user_id
+- learning_date
+- target_count
+- exposed_count
+- reviewed_count
+- carryover_count
+- backlog_count
+- created_at
+- updated_at
+
+## 상태값 후보
+
+### users.status
+
+- active
+- paused
+- blocked
+
+### vocabulary_items.status
+
+- active
+- archived
+
+### exposure_batches.status
+
+- scheduled
+- sent
+- skipped
+- failed
+
+### review_sessions.status
+
+- active
+- completed
+- abandoned
+
+### review_answers.result
+
+- known
+- unsure
+- unknown
+
+## 인덱스 후보
+
+- users.telegram_user_id unique
+- vocabulary_items user_id + term unique
+- vocabulary_items user_id + status
+- exposure_batches user_id + scheduled_for
+- exposure_events user_id + sent_at
+- review_sessions user_id + started_at
+- daily_learning_states user_id + learning_date unique

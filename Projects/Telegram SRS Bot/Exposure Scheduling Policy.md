@@ -1,0 +1,83 @@
+# Exposure Scheduling Policy
+
+Status: draft
+
+## 원칙
+
+- 알림은 사용자의 허용 시간대 안에서만 보낸다.
+- 하루 발송 횟수는 max pings/day를 넘지 않는다.
+- 메시지 1회당 단어는 최대 8개로 제한한다.
+- Exposure에서는 반응시간을 측정하지 않는다.
+
+## 기본값
+
+- Max pings/day: 3
+- Batch size: 자동 계산
+- Batch size 최소: 3개
+- Batch size 최대: 8개
+- 최소 알림 간격: 90분
+- 랜덤 발송 횟수: Max pings/day 안에서 자동
+
+## Batch 계산
+
+기본 계산:
+
+```text
+batch_size = ceil(today_target_count / max_pings_per_day)
+```
+
+제한:
+
+- batch_size가 3보다 작으면 3으로 올린다.
+- batch_size가 8보다 크면 8로 제한한다.
+- 제한 때문에 처리하지 못한 단어는 carryover 후보가 된다.
+
+예시:
+
+- N/day 10, max pings/day 3 -> batch size 4, 총 3회 이내 발송
+- N/day 24, max pings/day 3 -> batch size 8, 총 3회 발송
+- N/day 30, max pings/day 3 -> 24개까지 발송 가능, 6개 carryover 후보
+
+## 대량 목표 처리
+
+하루 목표량이 큰 경우 다음 순서로 처리한다.
+
+1. 허용된 ping 수 안에서 batch를 분산한다.
+2. 처리하지 못한 단어는 carryover로 넘긴다.
+3. carryover가 누적되면 batch size 상향을 제안한다.
+4. 그래도 부족하면 사용자에게 목표 조정을 권고한다.
+
+## 발송 시간 계산
+
+1. 사용자의 허용 시간대를 분 단위 구간으로 변환한다.
+2. max pings/day만큼 슬롯을 나눈다.
+3. 각 슬롯 안에서 랜덤 오프셋을 적용한다.
+4. 슬롯 간격이 최소 알림 간격보다 짧으면 발송 횟수를 줄인다.
+
+예시:
+
+- 허용 시간대: 09:00~22:00
+- Max pings/day: 3
+- 후보 슬롯: 오전, 오후, 저녁
+- 실제 발송 시각은 각 슬롯 안에서 랜덤하게 선택
+
+## Carryover 우선순위
+
+1. 전날 미처리 carryover
+2. 약한 단어
+3. 신규 단어
+4. 장기 미노출 단어
+
+## 폭주 방지
+
+- 적극 이월 상한은 오늘 목표의 2배로 둔다.
+- 초과분은 backlog로 분리한다.
+- backlog가 일정 수준을 넘으면 목표량 또는 알림 횟수 조정을 제안한다.
+
+## 발송하지 않는 조건
+
+- 사용자가 pause 상태다.
+- 현재 시간이 허용 시간대 밖이다.
+- 오늘 max pings/day를 이미 채웠다.
+- 오늘 보낼 단어가 없다.
+- 같은 사용자에게 마지막 알림 후 90분이 지나지 않았다.
