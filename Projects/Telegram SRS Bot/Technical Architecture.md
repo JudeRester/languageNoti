@@ -9,11 +9,13 @@ Status: draft
 - Bot framework: grammY
 - Database: PostgreSQL
 - ORM: Prisma
-- Scheduler trigger: node-cron
+- Test runner: Vitest
+- Dev runner: tsx
+- Scheduler trigger: undecided; node-cron is a candidate
 
 ## 핵심 원칙
 
-node-cron은 실행 트리거일 뿐이다.
+Scheduler는 실행 트리거일 뿐이다.
 실제 발송 상태, 중복 방지, 실패 기록은 DB가 담당한다.
 
 ## 시간 모델

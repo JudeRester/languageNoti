@@ -14,6 +14,20 @@ Review는 사용자가 명시적으로 시작한 평가 세션이다.
 
 반응시간은 Review에서만 측정한다.
 
+### 결정: MVP 기본 기술 스택은 Node.js + TypeScript + grammY + Prisma + PostgreSQL로 둔다
+
+선택 기준은 빠른 Telegram bot 구현, 타입 기반 도메인 모델 고정, 중복 발송 방지, 이벤트/상태 로그 분석 가능성이다.
+
+- Node.js + TypeScript: Telegram callback, scheduler, DB I/O 중심 앱을 빠르게 만들 수 있고, planner/review/carryover 계약을 타입으로 고정하기 쉽다.
+- grammY: Telegram Bot API callback button과 command router 구현이 가볍고 TypeScript 지원이 좋다.
+- Prisma: `users`, `vocabulary_items`, `exposure_batches`, `review_sessions`, `daily_learning_states` 같은 관계형 schema contract를 코드와 migration으로 관리하기 쉽다.
+- PostgreSQL: idempotency key, unique constraint, 상태 전이, pilot metric 집계처럼 MVP 검증에 필요한 신뢰성/분석성을 제공한다.
+- Vitest: planner, sender idempotency, review callback, carryover priority 같은 순수 도메인 로직을 빠르게 검증한다.
+
+단, scheduler trigger는 아직 확정하지 않는다.
+`node-cron`은 후보지만 현재 package dependency에는 넣지 않았다.
+MVP에서는 trigger 자체보다 DB 기반 due batch claim, idempotency, retry 기록을 먼저 검증한다.
+
 ### 결정: 메시지 1회당 단어는 최대 8개
 
 대량 노출 시에도 한 메시지가 너무 길어지면 이탈 가능성이 커진다.
