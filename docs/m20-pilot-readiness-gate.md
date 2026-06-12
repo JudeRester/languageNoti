@@ -281,6 +281,8 @@ Data cleanup:
 
 ## Decision Record
 
+The evidence initializer creates `M20-DECISION.md` and `DATA-NOTICE.md` templates. Fill them before treating M20 as passed.
+
 Before pilot:
 
 - Gate owner:

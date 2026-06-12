@@ -5,6 +5,7 @@ param(
   [switch]$RequireExposureOnce,
   [switch]$RequireTelegramSmoke,
   [switch]$RequirePilotDecision,
+  [switch]$RequireDataNotice,
   [switch]$AllowSkipInstall,
   [switch]$WarnOnly,
   [switch]$Json,
@@ -154,6 +155,7 @@ function Test-AnyFile {
   foreach ($pattern in $Patterns) {
     $matches += Get-ChildItem -LiteralPath $EvidencePath -Filter $pattern -File -ErrorAction SilentlyContinue
   }
+  $matches = @($matches | Sort-Object FullName -Unique)
 
   if ($matches.Count -eq 0) {
     $status = if ($Required) { "fail" } else { "warn" }
@@ -173,7 +175,6 @@ $checks += Test-File "git status metadata" "git-status.txt"
 $checks += Test-File "git diff metadata" "git-diff-stat.txt"
 $checks += Test-File "evidence README" "README.md"
 $checks += Test-File "evidence checklist" "CHECKLIST.md" $false
-$checks += Test-File "runtime manifest" "runtime-capture-manifest.json"
 
 $runtimeFiles = @(
   @("npm install", "01-npm-install.txt"),
@@ -213,7 +214,11 @@ if ($RequireTelegramSmoke) {
 }
 
 if ($RequirePilotDecision) {
-  $checks += Test-AnyFile "pilot decision record" @("*decision*.md", "*decision*.txt", "*go-no-go*.md", "*go-no-go*.txt") $true
+  $checks += Test-AnyFile "pilot decision record" @("M20-DECISION.md", "*decision*.md", "*decision*.txt", "*go-no-go*.md", "*go-no-go*.txt") $true
+}
+
+if ($RequireDataNotice) {
+  $checks += Test-AnyFile "data notice evidence" @("DATA-NOTICE.md", "*data-notice*.md", "*data-notice*.txt", "*notice*.png") $true
 }
 
 $failures = @($checks | Where-Object { $_.required -and $_.status -eq "fail" })

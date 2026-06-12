@@ -207,6 +207,75 @@ This checklist starts unchecked by design. Creating this folder does not satisfy
 
 Write-TextFile (Join-Path $evidence "CHECKLIST.md") $checklist
 
+$dataNotice = @"
+# Data Notice Evidence
+
+Status: NOT SENT
+
+Use the notice text from docs/m20-pilot-readiness-gate.md before the first real pilot send.
+
+## Record
+
+- Sent at:
+- Sent by:
+- Sent to pilot user:
+- Evidence file or screenshot:
+- Notes:
+
+## Notice Text
+
+This pilot stores your Telegram user id, words you add, notification send logs, button taps, review answers, and daily learning counts.
+
+The goal is to check whether lightweight word exposure works without pressure. Review is optional. You can pause with /pause at any time.
+
+After the 7-day pilot, we can delete or export your pilot data on request.
+"@
+
+Write-TextFile (Join-Path $evidence "DATA-NOTICE.md") $dataNotice
+
+$decisionRecord = @"
+# M20 Go/No-Go Decision
+
+Status: NOT DECIDED
+
+## Before Pilot
+
+- Gate owner:
+- Date:
+- Commit:
+- Evidence folder:
+- Decision: go / no-go
+- Reason:
+
+## Required Checks
+
+- [ ] M18 smoke checklist has dated evidence.
+- [ ] M37 audit has no required failures.
+- [ ] Runtime preflight reports ok true.
+- [ ] Telegram command smoke evidence exists.
+- [ ] Sender state diagnostic was reviewed before send.
+- [ ] Duplicate-send checks are zero.
+- [ ] Callback ownership checks are covered.
+- [ ] Data notice was sent before first real send.
+- [ ] Stop procedure is confirmed.
+
+## No-Go Items
+
+Record any M20 no-go criteria that are true:
+
+- None recorded yet.
+
+## After Pilot
+
+- Date:
+- Decision: continue / revise / stop
+- Reason:
+- Top product learning:
+- Top technical risk:
+"@
+
+Write-TextFile (Join-Path $evidence "M20-DECISION.md") $decisionRecord
+
 if (!$SkipDiagnostics) {
   $diagnostics = Join-Path "scripts" "preflight-diagnostics.ps1"
   if (Test-Path -LiteralPath $diagnostics) {

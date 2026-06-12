@@ -80,8 +80,9 @@ On a real runtime machine:
 8. Exercise exposure read and review CTA callbacks.
 9. Capture SQL snapshots from M21.
 10. Run M37 evidence pack audit.
-11. Apply M20 go/no-go.
-12. Only after M20 passes, start the 1-user 7-day pilot.
+11. Fill `DATA-NOTICE.md` and `M20-DECISION.md`.
+12. Apply M20 go/no-go.
+13. Only after M20 passes, start the 1-user 7-day pilot.
 
 ## Recurring Scheduler Position
 

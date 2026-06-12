@@ -23,7 +23,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 Require Telegram screenshots or logs and a pilot decision note:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequirePilotDecision
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice
 ```
 
 JSON output:
@@ -63,6 +63,10 @@ With `-RequireTelegramSmoke`:
 With `-RequirePilotDecision`:
 
 - a local decision or go/no-go note
+
+With `-RequireDataNotice`:
+
+- `DATA-NOTICE.md` or another data notice evidence file
 
 With `-Strict`, unchecked checklist items become failures.
 

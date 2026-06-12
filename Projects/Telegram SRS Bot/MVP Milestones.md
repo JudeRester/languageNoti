@@ -687,3 +687,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Updated `Verification Gates.md` to reflect the current M37 evidence toolchain.
 - Current pilot decision remains no-go until real runtime, Telegram, DB, M20, and pilot evidence exist.
 - Recommended next execution order is M23 -> M36 -> M18 -> M37 -> M20 -> M6.
+
+## M39 Implementation Alignment Note
+
+- `scripts/new-evidence-run.ps1` now creates `DATA-NOTICE.md` and `M20-DECISION.md` templates.
+- `scripts/audit-evidence-pack.ps1` now supports `-RequireDataNotice`.
+- M20/M37/M38 docs now route operators to fill the generated data notice and go/no-go templates before treating M20 as passed.
