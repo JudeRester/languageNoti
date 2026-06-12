@@ -324,6 +324,36 @@ due batch를 텔레그램으로 발송하고 발송 결과를 기록한다.
 
 - M9
 
+## M11. Review Persistence
+
+목표:
+
+선택적 Review 세션의 문항 목록, 힌트 상태, 첫 상호작용 시각, 답변 기록을 실제 DB에 저장한다.
+
+산출물:
+
+- `review_session_items` schema
+- Review Prisma adapter
+- session item snapshot 저장
+- hint/first interaction persistence
+- answer idempotency 처리
+- review persistence contract test
+
+완료 기준:
+
+- Review session 생성 시 ordered item snapshot이 저장된다.
+- session 조회 시 ordered item list가 복원된다.
+- hint 사용은 active/current sequence에서만 기록된다.
+- first interaction은 최초 한 번만 기록된다.
+- answer 저장은 active/current sequence에서만 가능하다.
+- duplicate answer callback은 중복 저장되지 않는다.
+- complete/abandon/expire 상태 전이는 active session에만 적용된다.
+- Prisma generate/build/test/migrate가 실행된다.
+
+의존성:
+
+- M10
+
 ## 멀티에이전트 운영 규칙
 
 - 한 worker는 하나의 마일스톤 또는 명확한 파일 영역만 담당한다.

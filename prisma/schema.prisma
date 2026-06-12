@@ -72,6 +72,7 @@ model User {
   exposureBatches ExposureBatch[]
   exposureEvents ExposureEvent[]
   reviewSessions ReviewSession[]
+  reviewSessionItems ReviewSessionItem[]
   dailyStates    DailyLearningState[]
 
   @@map("users")
@@ -115,6 +116,7 @@ model VocabularyItem {
   user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   exposureEvents  ExposureEvent[]
   exposureBatchItems ExposureBatchItem[]
+  reviewSessionItems ReviewSessionItem[]
   reviewAnswers   ReviewAnswer[]
 
   @@unique([userId, normalizedTerm])
@@ -210,11 +212,35 @@ model ReviewSession {
   updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items   ReviewSessionItem[]
   answers ReviewAnswer[]
 
   @@index([userId, startedAt])
   @@index([status, expiresAt])
   @@map("review_sessions")
+}
+
+model ReviewSessionItem {
+  id               String   @id @default(cuid())
+  reviewSessionId  String   @map("review_session_id")
+  userId           String   @map("user_id")
+  vocabularyItemId String   @map("vocabulary_item_id")
+  sequence         Int
+  termSnapshot     String   @map("term_snapshot") @db.VarChar(255)
+  meaningSnapshot  String   @map("meaning_snapshot")
+  hintUsed         Boolean  @default(false) @map("hint_used")
+  firstInteractionAt DateTime? @map("first_interaction_at") @db.Timestamptz(3)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  reviewSession ReviewSession @relation(fields: [reviewSessionId], references: [id], onDelete: Cascade)
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabularyItem VocabularyItem @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewSessionId, sequence])
+  @@unique([reviewSessionId, vocabularyItemId])
+  @@index([userId, vocabularyItemId])
+  @@map("review_session_items")
 }
 
 model ReviewAnswer {

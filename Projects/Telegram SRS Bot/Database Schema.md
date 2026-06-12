@@ -108,6 +108,20 @@ Status: draft
 - created_at
 - updated_at
 
+### review_session_items
+
+- id
+- review_session_id
+- user_id
+- vocabulary_item_id
+- sequence
+- term_snapshot
+- meaning_snapshot
+- hint_used
+- first_interaction_at
+- created_at
+- updated_at
+
 ### review_answers
 
 - id
@@ -179,5 +193,8 @@ Status: draft
 - exposure_batch_items user_id + vocabulary_item_id
 - exposure_events user_id + sent_at
 - review_sessions user_id + started_at
+- review_session_items review_session_id + sequence unique
+- review_session_items review_session_id + vocabulary_item_id unique
+- review_session_items user_id + vocabulary_item_id
 - review_answers review_session_id + sequence unique
 - daily_learning_states user_id + learning_date unique

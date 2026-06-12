@@ -1,0 +1,293 @@
+import type { PrismaClient } from "@prisma/client";
+import type { CreateReviewSessionInput, ReviewRepository, SaveReviewAnswerInput } from "./review-repository.js";
+import type { ReviewAnswerRecord, ReviewItem, ReviewSessionRecord, ReviewSessionStatus } from "./review-types.js";
+
+type PrismaReviewSession = Awaited<ReturnType<PrismaReviewRepository["getSessionWithItems"]>>;
+type PrismaReviewAnswer = Awaited<ReturnType<PrismaReviewRepository["getAnswers"]>>[number];
+
+export class PrismaReviewRepository implements ReviewRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async createSession(input: CreateReviewSessionInput): Promise<ReviewSessionRecord> {
+    const session = await this.prisma.reviewSession.create({
+      data: {
+        userId: input.userId,
+        startedAt: input.now,
+        status: "active",
+        itemCount: input.items.length,
+        currentSequence: 1,
+        expiresAt: input.expiresAt,
+        lastInteractionAt: input.now,
+        items: {
+          create: input.items.map((item, index) => ({
+            userId: input.userId,
+            vocabularyItemId: item.id,
+            sequence: index + 1,
+            termSnapshot: item.term,
+            meaningSnapshot: item.meaning,
+          })),
+        },
+      },
+      include: {
+        items: {
+          orderBy: { sequence: "asc" },
+        },
+      },
+    });
+
+    return mapSession(session);
+  }
+
+  async getSession(sessionId: string): Promise<ReviewSessionRecord | null> {
+    const session = await this.getSessionWithItems(sessionId);
+    return session ? mapSession(session) : null;
+  }
+
+  async setCurrentSequence(sessionId: string, sequence: number, now: Date): Promise<boolean> {
+    const updated = await this.prisma.reviewSession.updateMany({
+      where: { id: sessionId, status: "active" },
+      data: {
+        currentSequence: sequence,
+        lastInteractionAt: now,
+      },
+    });
+    return updated.count === 1;
+  }
+
+  async markHintUsed(sessionId: string, sequence: number, now: Date): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const sessionUpdated = await tx.reviewSession.updateMany({
+        where: {
+          id: sessionId,
+          status: "active",
+          currentSequence: sequence,
+        },
+        data: { lastInteractionAt: now },
+      });
+      if (sessionUpdated.count !== 1) {
+        return false;
+      }
+
+      const updated = await tx.reviewSessionItem.updateMany({
+        where: {
+          reviewSessionId: sessionId,
+          sequence,
+        },
+        data: {
+          hintUsed: true,
+        },
+      });
+      if (updated.count !== 1) {
+        return false;
+      }
+      await tx.reviewSessionItem.updateMany({
+        where: {
+          reviewSessionId: sessionId,
+          sequence,
+          firstInteractionAt: null,
+        },
+        data: {
+          firstInteractionAt: now,
+        },
+      });
+      return true;
+    });
+  }
+
+  async getFirstInteractionAt(sessionId: string, sequence: number): Promise<Date | null> {
+    const item = await this.prisma.reviewSessionItem.findUnique({
+      where: {
+        reviewSessionId_sequence: {
+          reviewSessionId: sessionId,
+          sequence,
+        },
+      },
+      select: {
+        firstInteractionAt: true,
+      },
+    });
+    return item?.firstInteractionAt ?? null;
+  }
+
+  async saveAnswer(input: SaveReviewAnswerInput): Promise<ReviewAnswerRecord | "duplicate" | "stale"> {
+    return this.prisma.$transaction(async (tx) => {
+      const session = await tx.reviewSession.findFirst({
+        where: {
+          id: input.sessionId,
+          status: "active",
+          currentSequence: input.sequence,
+        },
+        include: {
+          items: {
+            where: { sequence: input.sequence },
+          },
+        },
+      });
+      const item = session?.items[0];
+      if (!session || !item) {
+        return "stale";
+      }
+
+      try {
+        await tx.reviewSessionItem.updateMany({
+          where: {
+            reviewSessionId: input.sessionId,
+            sequence: input.sequence,
+          },
+          data: {
+            hintUsed: input.hintUsed,
+          },
+        });
+        await tx.reviewSessionItem.updateMany({
+          where: {
+            reviewSessionId: input.sessionId,
+            sequence: input.sequence,
+            firstInteractionAt: null,
+          },
+          data: {
+            firstInteractionAt: input.answeredAt,
+          },
+        });
+        const answer = await tx.reviewAnswer.create({
+          data: {
+            reviewSessionId: input.sessionId,
+            vocabularyItemId: item.vocabularyItemId,
+            sequence: input.sequence,
+            result: input.result,
+            responseTimeMs: input.responseTimeMs,
+            hintUsed: input.hintUsed,
+            answeredAt: input.answeredAt,
+          },
+        });
+        await tx.reviewSession.update({
+          where: { id: input.sessionId },
+          data: { lastInteractionAt: input.answeredAt },
+        });
+        await tx.vocabularyItem.update({
+          where: { id: item.vocabularyItemId },
+          data: {
+            lastReviewedAt: input.answeredAt,
+            reviewCount: { increment: 1 },
+            ...(input.result === "known" ? {} : { mistakeCount: { increment: 1 } }),
+          },
+        });
+        return mapAnswer(answer);
+      } catch (error) {
+        if (isUniqueConstraintError(error)) {
+          const existing = await tx.reviewAnswer.findUnique({
+            where: {
+              reviewSessionId_sequence: {
+                reviewSessionId: input.sessionId,
+                sequence: input.sequence,
+              },
+            },
+            select: { id: true },
+          });
+          if (existing) {
+            return "duplicate";
+          }
+        }
+        throw error;
+      }
+    });
+  }
+
+  async completeSession(sessionId: string, now: Date): Promise<boolean> {
+    const updated = await this.prisma.reviewSession.updateMany({
+      where: { id: sessionId, status: "active" },
+      data: {
+        status: "completed",
+        endedAt: now,
+        lastInteractionAt: now,
+      },
+    });
+    return updated.count === 1;
+  }
+
+  async setSessionStatus(sessionId: string, status: Extract<ReviewSessionStatus, "abandoned" | "expired">, now: Date): Promise<boolean> {
+    const updated = await this.prisma.reviewSession.updateMany({
+      where: { id: sessionId, status: "active" },
+      data: {
+        status,
+        endedAt: now,
+        lastInteractionAt: now,
+      },
+    });
+    return updated.count === 1;
+  }
+
+  async listAnswers(sessionId: string): Promise<ReviewAnswerRecord[]> {
+    const answers = await this.getAnswers(sessionId);
+    return answers.map(mapAnswer);
+  }
+
+  async wasHintUsed(sessionId: string, sequence: number): Promise<boolean> {
+    const item = await this.prisma.reviewSessionItem.findUnique({
+      where: {
+        reviewSessionId_sequence: {
+          reviewSessionId: sessionId,
+          sequence,
+        },
+      },
+      select: {
+        hintUsed: true,
+      },
+    });
+    return item?.hintUsed ?? false;
+  }
+
+  async getSessionWithItems(sessionId: string) {
+    return this.prisma.reviewSession.findUnique({
+      where: { id: sessionId },
+      include: {
+        items: {
+          orderBy: { sequence: "asc" },
+        },
+      },
+    });
+  }
+
+  async getAnswers(sessionId: string) {
+    return this.prisma.reviewAnswer.findMany({
+      where: { reviewSessionId: sessionId },
+      orderBy: { sequence: "asc" },
+    });
+  }
+}
+
+function mapSession(session: NonNullable<PrismaReviewSession>): ReviewSessionRecord {
+  return {
+    id: session.id,
+    userId: session.userId,
+    status: session.status,
+    items: session.items.map(mapReviewItem),
+    currentSequence: session.currentSequence,
+    startedAt: session.startedAt,
+    expiresAt: session.expiresAt,
+    lastInteractionAt: session.lastInteractionAt,
+  };
+}
+
+function mapReviewItem(item: { vocabularyItemId: string; termSnapshot: string; meaningSnapshot: string }): ReviewItem {
+  return {
+    id: item.vocabularyItemId,
+    term: item.termSnapshot,
+    meaning: item.meaningSnapshot,
+  };
+}
+
+function mapAnswer(answer: PrismaReviewAnswer): ReviewAnswerRecord {
+  return {
+    sessionId: answer.reviewSessionId,
+    vocabularyItemId: answer.vocabularyItemId,
+    sequence: answer.sequence,
+    result: answer.result,
+    responseTimeMs: answer.responseTimeMs,
+    hintUsed: answer.hintUsed,
+    answeredAt: answer.answeredAt,
+  };
+}
+
+function isUniqueConstraintError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
+}
