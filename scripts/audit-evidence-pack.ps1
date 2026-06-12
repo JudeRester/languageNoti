@@ -322,6 +322,9 @@ $checks += Test-File "git status metadata" "git-status.txt"
 $checks += Test-File "git diff metadata" "git-diff-stat.txt"
 $checks += Test-File "evidence README" "README.md"
 $checks += Test-File "evidence checklist" "CHECKLIST.md" $false
+$checks += Test-File "runtime evidence precheck text" "00-runtime-evidence-precheck.txt" $false
+$checks += Test-File "runtime evidence precheck json" "00-runtime-evidence-precheck.json" $false
+$checks += Test-File "runtime evidence precheck exit codes" "00-runtime-evidence-precheck-exit-codes.txt" $false
 
 $runtimeFiles = @(
   @("npm install", "01-npm-install.txt"),

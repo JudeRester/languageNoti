@@ -894,6 +894,21 @@ Record any M20 no-go criteria that are true:
 Write-TextFile (Join-Path $evidence "M20-DECISION.md") $decisionRecord
 
 if (!$SkipDiagnostics) {
+  $precheck = Join-Path "scripts" "runtime-evidence-precheck.ps1"
+  if (Test-Path -LiteralPath $precheck) {
+    $precheckTextExitCode = Invoke-Capture (Join-Path $evidence "00-runtime-evidence-precheck.txt") {
+      powershell -NoProfile -ExecutionPolicy Bypass -File $precheck
+    }
+    $precheckJsonExitCode = Invoke-Capture (Join-Path $evidence "00-runtime-evidence-precheck.json") {
+      powershell -NoProfile -ExecutionPolicy Bypass -File $precheck -Json
+    }
+    Write-TextFile (Join-Path $evidence "00-runtime-evidence-precheck-exit-codes.txt") "text=$precheckTextExitCode`njson=$precheckJsonExitCode"
+  } else {
+    Write-TextFile (Join-Path $evidence "00-runtime-evidence-precheck.txt") "scripts/runtime-evidence-precheck.ps1 not found."
+    Write-TextFile (Join-Path $evidence "00-runtime-evidence-precheck.json") '{"ok":false,"error":"scripts/runtime-evidence-precheck.ps1 not found"}'
+    Write-TextFile (Join-Path $evidence "00-runtime-evidence-precheck-exit-codes.txt") "text=missing`njson=missing"
+  }
+
   $diagnostics = Join-Path "scripts" "preflight-diagnostics.ps1"
   if (Test-Path -LiteralPath $diagnostics) {
     $textExitCode = Invoke-Capture (Join-Path $evidence "00-preflight-diagnostics.txt") {

@@ -30,6 +30,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Review repository contract trim: [docs/m58-review-repository-contract-trim.md](./docs/m58-review-repository-contract-trim.md)
 - Runtime capture clean worktree: [docs/m59-runtime-capture-clean-worktree.md](./docs/m59-runtime-capture-clean-worktree.md)
 - Runtime evidence precheck: [docs/m60-runtime-evidence-precheck.md](./docs/m60-runtime-evidence-precheck.md)
+- Evidence precheck capture: [docs/m61-evidence-precheck-capture.md](./docs/m61-evidence-precheck-capture.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 

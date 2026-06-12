@@ -20,6 +20,7 @@ The card includes:
 
 - the evidence folder assignment command
 - stop rules
+- runtime evidence precheck command
 - runtime capture command
 - Telegram command smoke checklist
 - send capture commands for host `psql` and Docker Compose paths

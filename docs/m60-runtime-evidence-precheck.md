@@ -32,6 +32,12 @@ The precheck verifies:
 
 If all required checks pass, it prints the next `new-evidence-run.ps1` and `capture-runtime-evidence.ps1` commands.
 
+Evidence folders created after M61 also keep a copy of the precheck output:
+
+- `00-runtime-evidence-precheck.txt`
+- `00-runtime-evidence-precheck.json`
+- `00-runtime-evidence-precheck-exit-codes.txt`
+
 ## Boundary
 
 This is blocker triage only.

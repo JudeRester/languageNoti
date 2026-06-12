@@ -58,6 +58,7 @@ Always checks:
 
 - commit/status/diff metadata
 - README and checklist presence
+- runtime evidence precheck files as optional triage records
 - runtime command files `01` through `07`
 - `runtime-capture-manifest.json`
 - stopped capture failure state from `runtime-capture-manifest.json`

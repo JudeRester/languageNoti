@@ -823,3 +823,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added `scripts/runtime-evidence-precheck.ps1` as a short blocker triage command before runtime capture.
 - The precheck combines clean git state, evidence script presence, evidence gitignore, and preflight diagnostics.
 - The precheck is not runtime evidence; M36 capture, M18 smoke, M37 audit, M42 matrix, and M20 decision remain required.
+
+## M61 Implementation Alignment Note
+
+- Generated evidence folders now include M60 precheck text, JSON, and exit-code files.
+- Evidence audit reports those files as optional triage records.
+- Precheck capture is context only and does not replace runtime gate evidence.
