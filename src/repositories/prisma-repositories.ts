@@ -17,7 +17,7 @@ import type {
 } from "../domain/types.js";
 import type { LocalDate } from "../time/local-date.js";
 import type { EnsureUserResult, UpdateUserSettingsInput, UserRepository } from "./user-repository.js";
-import type { AddVocabularyResult, VocabularyRepository } from "./vocabulary-repository.js";
+import type { AddVocabularyResult, ArchiveVocabularyResult, VocabularyRepository } from "./vocabulary-repository.js";
 
 type PrismaUser = Awaited<ReturnType<PrismaClient["user"]["findUniqueOrThrow"]>>;
 type PrismaSettings = Awaited<ReturnType<PrismaClient["userSettings"]["findUniqueOrThrow"]>>;
@@ -182,8 +182,41 @@ export class PrismaVocabularyRepository implements VocabularyRepository {
           },
         },
       });
+      if (existing.status === "archived") {
+        const reactivated = await this.prisma.vocabularyItem.update({
+          where: { id: existing.id },
+          data: {
+            term: input.term.trim(),
+            meaning: input.meaning.trim(),
+            status: "active",
+          },
+        });
+        return { status: "reactivated", item: mapVocabularyItem(reactivated) };
+      }
       return { status: "duplicate", item: mapVocabularyItem(existing) };
     }
+  }
+
+  async archiveVocabulary(input: { userId: string; term: string }): Promise<ArchiveVocabularyResult> {
+    const normalizedTerm = normalizeTerm(input.term);
+    const existing = await this.prisma.vocabularyItem.findUnique({
+      where: {
+        userId_normalizedTerm: {
+          userId: input.userId,
+          normalizedTerm,
+        },
+      },
+    });
+
+    if (!existing || existing.status !== "active") {
+      return { status: "not_found" };
+    }
+
+    const archived = await this.prisma.vocabularyItem.update({
+      where: { id: existing.id },
+      data: { status: "archived" },
+    });
+    return { status: "archived", item: mapVocabularyItem(archived) };
   }
 
   async listActiveVocabulary(userId: string, limit: number): Promise<VocabularyItemRecord[]> {

@@ -10,6 +10,8 @@ export function formatStartMessage(result: EnsureUserResult): string {
       "/add inevitable - impossible to avoid",
       "",
       "Commands:",
+      "/add word - meaning",
+      "/remove word",
       "/list",
       "/today",
       "/settings",
@@ -22,6 +24,7 @@ export function formatStartMessage(result: EnsureUserResult): string {
     "",
     "See today's state with /today.",
     "Add a word with /add word - meaning.",
+    "Remove a word with /remove word.",
     "Change learning settings with /settings.",
   ].join("\n");
 }
@@ -31,6 +34,7 @@ export function formatHelpMessage(): string {
     "Commands",
     "",
     "/add word - meaning : add a word",
+    "/remove word : remove a word from active planning",
     "/list : show active words",
     "/today : show today's learning state",
     "/settings : show or change learning settings",

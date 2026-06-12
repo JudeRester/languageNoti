@@ -17,7 +17,7 @@ import type {
 import type { LocalDate } from "../time/local-date.js";
 import type { EnsureUserResult, UserRepository } from "./user-repository.js";
 import type { UpdateUserSettingsInput } from "./user-repository.js";
-import type { AddVocabularyResult, VocabularyRepository } from "./vocabulary-repository.js";
+import type { AddVocabularyResult, ArchiveVocabularyResult, VocabularyRepository } from "./vocabulary-repository.js";
 
 export class InMemoryUserRepository implements UserRepository {
   private usersByTelegramId = new Map<string, UserRecord>();
@@ -106,6 +106,20 @@ export class InMemoryVocabularyRepository implements VocabularyRepository {
     const existing = items.find((item) => normalizeTerm(item.term) === normalizedTerm);
 
     if (existing) {
+      if (existing.status === "archived") {
+        const updated = {
+          ...existing,
+          term: input.term.trim(),
+          normalizedTerm,
+          meaning: input.meaning.trim(),
+          status: "active" as const,
+        };
+        this.itemsByUserId.set(
+          input.userId,
+          items.map((item) => (item.id === existing.id ? updated : item)),
+        );
+        return { status: "reactivated", item: updated };
+      }
       return { status: "duplicate", item: existing };
     }
 
@@ -120,6 +134,23 @@ export class InMemoryVocabularyRepository implements VocabularyRepository {
 
     this.itemsByUserId.set(input.userId, [...items, item]);
     return { status: "created", item };
+  }
+
+  async archiveVocabulary(input: { userId: string; term: string }): Promise<ArchiveVocabularyResult> {
+    const normalizedTerm = normalizeTerm(input.term);
+    const items = this.itemsByUserId.get(input.userId) ?? [];
+    const existing = items.find((item) => normalizeTerm(item.term) === normalizedTerm && item.status === "active");
+
+    if (!existing) {
+      return { status: "not_found" };
+    }
+
+    const updated = { ...existing, status: "archived" as const };
+    this.itemsByUserId.set(
+      input.userId,
+      items.map((item) => (item.id === existing.id ? updated : item)),
+    );
+    return { status: "archived", item: updated };
   }
 
   async listActiveVocabulary(userId: string, limit: number): Promise<VocabularyItemRecord[]> {

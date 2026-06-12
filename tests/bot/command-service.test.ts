@@ -40,6 +40,28 @@ describe("CommandService", () => {
     expect(duplicate.text).toContain("inevitable - impossible to avoid");
   });
 
+  it("removes active vocabulary and can add it back", async () => {
+    const service = createService();
+    await service.add(context, "/add inevitable - impossible to avoid");
+
+    const removed = await service.remove(context, "/remove inevitable");
+    expect(removed.text).toContain("Removed from active words.");
+    expect((await service.list(context)).text).not.toContain("inevitable - impossible to avoid");
+    expect((await service.today(context)).text).toContain("Active words: 0");
+
+    const readded = await service.add(context, "/add inevitable - unavoidable");
+    expect(readded.text).toContain("Added back.");
+    expect((await service.list(context)).text).toContain("inevitable - unavoidable");
+    expect((await service.today(context)).text).toContain("Active words: 1");
+  });
+
+  it("reports missing active vocabulary when removing", async () => {
+    const service = createService();
+
+    expect((await service.remove(context, "/remove missing")).text).toContain("I could not find that active word.");
+    expect((await service.remove(context, "/remove")).text).toContain("Send a word to remove like this:");
+  });
+
   it("shows today skeleton without a daily state", async () => {
     const service = createService();
     await service.start(context);

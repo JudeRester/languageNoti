@@ -38,6 +38,7 @@ Out of scope for M26:
 - `/start`: create or reopen the user profile and show the first steps.
 - `/help`: show available commands.
 - `/add word - meaning`: add a vocabulary item.
+- `/remove word`: remove a vocabulary item from active planning.
 - `/list`: show active vocabulary.
 - `/today`: show today's learning state.
 - `/settings`: show or change the three MVP learning settings.
@@ -71,6 +72,23 @@ Rules:
 - The same normalized term is not duplicated for the same user.
 - Missing or malformed meaning returns an input example.
 - Duplicate input shows the existing item.
+- If the same term was previously removed, `/add` restores it as active and updates the meaning.
+
+## /remove
+
+Input format:
+
+```text
+/remove inevitable
+```
+
+Rules:
+
+- The command archives the active vocabulary item; it does not hard-delete learning history.
+- Matching uses the same normalized term rule as `/add`.
+- Removed words disappear from `/list` and future planning.
+- Existing scheduled messages or review snapshots may still include the word.
+- Re-adding the same term restores it to active planning.
 
 ## /settings
 

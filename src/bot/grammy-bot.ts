@@ -26,6 +26,14 @@ export function createBot(
     await ctx.reply((await commands.add({ profile: profileFromContext(ctx), now: new Date() }, ctx.message?.text ?? "")).text);
   });
 
+  bot.command("remove", async (ctx) => {
+    await ctx.reply((await commands.remove({ profile: profileFromContext(ctx), now: new Date() }, ctx.message?.text ?? "")).text);
+  });
+
+  bot.command("archive", async (ctx) => {
+    await ctx.reply((await commands.remove({ profile: profileFromContext(ctx), now: new Date() }, ctx.message?.text ?? "")).text);
+  });
+
   bot.command("list", async (ctx) => {
     await ctx.reply((await commands.list({ profile: profileFromContext(ctx), now: new Date() })).text);
   });

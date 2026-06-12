@@ -594,3 +594,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Diagnostics check Node.js, npm, Docker, Docker Compose, optional psql, `.env`, token shape, database port reachability, repo files, and package lockfile presence without printing secrets.
 - M23 and M21 now route users through diagnostics before runtime evidence commands.
 - `npm run preflight` remains the authoritative app/runtime gate; M27 does not replace migrations, build, tests, or Telegram sandbox smoke.
+
+## M28 Implementation Alignment Note
+
+- Added `/remove <term>` to archive vocabulary without deleting learning history.
+- Added `/archive <term>` as an alias and repository-level `archiveVocabulary`.
+- Archived vocabulary disappears from `/list`, `/today` active counts, and future planning.
+- `/add` reactivates an archived duplicate term and updates its meaning.
+- Existing scheduled exposure/review snapshots are not rewritten by M28.

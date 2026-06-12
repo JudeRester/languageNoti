@@ -4,6 +4,7 @@ import type { VocabularyRepository } from "../repositories/vocabulary-repository
 import { getLocalDate } from "../time/local-date.js";
 import { formatHelpMessage, formatStartMessage, formatTodaySummary, formatVocabularyList } from "./messages.js";
 import { parseAddCommand } from "./parse-add-command.js";
+import { parseRemoveCommand } from "./parse-remove-command.js";
 import { formatSettings, formatSettingsError, parseSettingsCommand } from "./settings-command.js";
 
 export type CommandContext = {
@@ -56,8 +57,40 @@ export class CommandService {
       };
     }
 
+    if (result.status === "reactivated") {
+      return {
+        text: ["Added back.", "", `${result.item.term} - ${result.item.meaning}`, "", "Use /list to see active words."].join("\n"),
+      };
+    }
+
     return {
       text: ["Added.", "", `${result.item.term} - ${result.item.meaning}`, "", "Use /list to see active words."].join("\n"),
+    };
+  }
+
+  async remove(context: CommandContext, input: string): Promise<CommandResult> {
+    const user = await this.dependencies.users.ensureUserWithSettings(context.profile);
+    const parsed = parseRemoveCommand(input);
+
+    if (!parsed.ok) {
+      return {
+        text: ["Send a word to remove like this:", "", "/remove inevitable", "", "This hides it from future planning."].join("\n"),
+      };
+    }
+
+    const result = await this.dependencies.vocabulary.archiveVocabulary({
+      userId: user.user.id,
+      term: parsed.term,
+    });
+
+    if (result.status === "not_found") {
+      return {
+        text: ["I could not find that active word.", "", "Use /list to see active words."].join("\n"),
+      };
+    }
+
+    return {
+      text: ["Removed from active words.", "", `${result.item.term} - ${result.item.meaning}`, "", "Existing scheduled messages may still include it."].join("\n"),
     };
   }
 

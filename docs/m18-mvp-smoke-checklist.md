@@ -54,10 +54,12 @@ Expected evidence:
 1. Start the bot with `npm run dev`.
 2. Send `/start` from the sandbox Telegram account.
 3. Add at least 12 words with `/add term - meaning`.
-4. Send `/list` and confirm active words are shown.
-5. Send `/settings` and confirm defaults are shown.
-6. Send `/settings n 12`, `/settings window 09:00 21:00`, and `/settings pings 2`.
-7. Send `/today` before planning.
+4. Send `/remove <one-added-term>`.
+5. Send `/list` and confirm the removed word is hidden from active words.
+6. Re-add the removed word with `/add term - meaning` and confirm it returns to `/list`.
+7. Send `/settings` and confirm defaults are shown.
+8. Send `/settings n 12`, `/settings window 09:00 21:00`, and `/settings pings 2`.
+9. Send `/today` before planning.
 
 Expected DB evidence:
 
@@ -65,6 +67,7 @@ Expected DB evidence:
 - `user_settings` has one row for the user.
 - `user_settings.daily_target_count`, `allowed_window_start`, `allowed_window_end`, and `max_pings_per_day` reflect `/settings`.
 - `vocabulary_items` has active rows for the added words.
+- Removed vocabulary rows use `status = 'archived'`; re-added terms return to `status = 'active'`.
 - `/today` returns target count from settings and zero exposure/review counts if no daily state exists yet.
 
 ## Plan Once Smoke
