@@ -140,6 +140,7 @@ Pass conditions:
 - Repeated read-only callback does not overwrite existing opened timestamps in a harmful way.
 - Read-only callback does not create a review session.
 - Review CTA marks exposure events as opened before starting or resuming review.
+- Review CTA does not start review if exposure-open recording fails.
 - Repeated review CTA for the same sent batch does not create duplicate source review sessions.
 - Wrong-user exposure callbacks are rejected or stale-handled.
 
@@ -247,6 +248,7 @@ Use these documents as the authoritative collection flow:
 - `docs/m51-unrecorded-send-outcome.md`: sender unrecorded outcome handling
 - `docs/m52-exposure-once-unrecorded-exit.md`: shared sender exit semantics for `send:once` and `exposure:once`
 - `docs/m53-capture-manifest-on-failure.md`: runtime capture manifest preservation on failure
+- `docs/m55-review-cta-opened-gate.md`: review CTA opened-state gate
 - `docs/m18-mvp-smoke-checklist.md`: end-to-end smoke path
 - `docs/m20-pilot-readiness-gate.md`: go/no-go gate
 - `docs/m6-pilot-runbook.md`: 7-day pilot routine

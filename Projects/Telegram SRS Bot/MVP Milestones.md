@@ -787,3 +787,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Runtime stop-rule docs now mention both `send:once` and `exposure:once` for unrecorded sender outcomes.
 - Generated evidence `NEXT-STEPS.md` cards now use the same wording.
 - Command behavior is unchanged from M51/M52.
+
+## M55 Implementation Alignment Note
+
+- Review CTA callbacks now require exposure-open recording before starting review.
+- If `markBatchOpened` fails, the exposure callback returns a stale notification response and does not call `startSession`.
+- This aligns review CTA behavior with M18 expected `exposure_events.opened_at` evidence.

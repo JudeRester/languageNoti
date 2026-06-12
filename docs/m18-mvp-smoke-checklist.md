@@ -128,6 +128,7 @@ Review CTA path:
 Expected DB evidence:
 
 - `exposure_events.opened_at` is set.
+- If opened state cannot be recorded, review does not start.
 - One `review_sessions` row exists with `source_exposure_batch_id`.
 - Repeated CTA taps reuse or stale-handle the same source batch and do not create duplicate source sessions.
 

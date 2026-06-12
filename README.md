@@ -24,6 +24,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Exposure once unrecorded exit: [docs/m52-exposure-once-unrecorded-exit.md](./docs/m52-exposure-once-unrecorded-exit.md)
 - Capture manifest on failure: [docs/m53-capture-manifest-on-failure.md](./docs/m53-capture-manifest-on-failure.md)
 - Unrecorded stop rule sync: [docs/m54-unrecorded-stop-rule-sync.md](./docs/m54-unrecorded-stop-rule-sync.md)
+- Review CTA opened gate: [docs/m55-review-cta-opened-gate.md](./docs/m55-review-cta-opened-gate.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 

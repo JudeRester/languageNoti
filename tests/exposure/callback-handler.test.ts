@@ -150,6 +150,34 @@ describe("handleExposureCallback", () => {
       callbackText: "This notification is stale.",
     });
   });
+
+  it("does not start review when marking the exposure opened fails", async () => {
+    const serviceCalls: unknown[] = [];
+    const result = await handleExposureCallback({
+      data: "ex:r:batch_1",
+      telegramUserId: "123",
+      now: () => sentAt,
+      reviewSource: fakeReviewSource({
+        getReviewItemsForBatch: async () => ({
+          userId: "user_1",
+          items: [{ id: "vocab_1", term: "word1", meaning: "meaning1" }],
+        }),
+        markBatchOpened: async () => false,
+      }),
+      reviewService: fakeReviewService({
+        startSession: async (input) => {
+          serviceCalls.push(input);
+          return questionResult();
+        },
+      }),
+    });
+
+    expect(serviceCalls).toHaveLength(0);
+    expect(result).toMatchObject({
+      handled: true,
+      callbackText: "This notification is stale.",
+    });
+  });
 });
 
 function fakeReviewSource(overrides: Partial<ExposureReviewSource> = {}): ExposureReviewSource {

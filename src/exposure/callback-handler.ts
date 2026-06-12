@@ -73,7 +73,10 @@ export async function handleExposureCallback(input: ExposureCallbackHandlerInput
     };
   }
 
-  await input.reviewSource.markBatchOpened(callback.batchId, input.telegramUserId, input.now());
+  const marked = await input.reviewSource.markBatchOpened(callback.batchId, input.telegramUserId, input.now());
+  if (!marked) {
+    return staleExposureResult();
+  }
 
   return formatReviewActionResult(
     await input.reviewService.startSession({
