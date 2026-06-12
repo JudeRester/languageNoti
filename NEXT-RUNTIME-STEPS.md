@@ -193,7 +193,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 
 If this fails, do not treat the pack as passing.
 
-## 11. Decide
+## 11. Apply Operator Decision Matrix
+
+Use the human-review matrix before final M20 go/no-go:
+
+- `docs/m42-pre-m20-operator-decision-matrix.md`
+
+If M42 is red or any immediate no-go is true, do not start the pilot.
+
+## 12. Decide
 
 Apply:
 

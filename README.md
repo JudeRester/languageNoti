@@ -14,6 +14,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 
 - Current runtime checklist: [NEXT-RUNTIME-STEPS.md](./NEXT-RUNTIME-STEPS.md)
 - MVP readiness snapshot: [docs/m38-mvp-readiness-snapshot.md](./docs/m38-mvp-readiness-snapshot.md)
+- Pre-M20 decision matrix: [docs/m42-pre-m20-operator-decision-matrix.md](./docs/m42-pre-m20-operator-decision-matrix.md)
 - Product overview: [Projects/Telegram SRS Bot/Overview.md](./Projects/Telegram%20SRS%20Bot/Overview.md)
 - Stack rationale: [Projects/Telegram SRS Bot/Technical Architecture.md](./Projects/Telegram%20SRS%20Bot/Technical%20Architecture.md)
 - Verification gates: [Projects/Telegram SRS Bot/Verification Gates.md](./Projects/Telegram%20SRS%20Bot/Verification%20Gates.md)
@@ -29,7 +30,7 @@ Do not enable recurring scheduling yet.
 The next real-world action is:
 
 ```text
-M23 -> M36 -> M18 -> M37 -> M20 -> M6
+M23 -> M36 -> M18 -> M37 -> M42 -> M20 -> M6
 ```
 
 Use [NEXT-RUNTIME-STEPS.md](./NEXT-RUNTIME-STEPS.md) for the copy-ready command path.

@@ -686,7 +686,7 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added `docs/m38-mvp-readiness-snapshot.md`.
 - Updated `Verification Gates.md` to reflect the current M37 evidence toolchain.
 - Current pilot decision remains no-go until real runtime, Telegram, DB, M20, and pilot evidence exist.
-- Recommended next execution order is M23 -> M36 -> M18 -> M37 -> M20 -> M6.
+- Recommended next execution order is M23 -> M36 -> M18 -> M37 -> M20 -> M6. M42 later inserts a pre-M20 operator decision matrix between M37 and M20.
 
 ## M39 Implementation Alignment Note
 
@@ -705,3 +705,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added root-level `README.md` as the project entrypoint.
 - Linked current runtime steps, MVP readiness, product overview, stack rationale, and verification gates.
 - Made the current no-go state and safety rules visible before runtime execution.
+
+## M42 Implementation Alignment Note
+
+- Added `docs/m42-pre-m20-operator-decision-matrix.md`.
+- Inserted M42 between M37 evidence audit and M20 final go/no-go.
+- Added immediate no-go checks and a compact human-review matrix for runtime, Telegram, planning, sending, callbacks, daily state, consent, and operator control evidence.

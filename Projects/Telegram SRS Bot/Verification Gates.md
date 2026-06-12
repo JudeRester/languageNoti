@@ -227,6 +227,7 @@ Use these documents as the authoritative collection flow:
 - `docs/m36-runtime-evidence-capture.md`: capture wrapper instructions
 - `docs/m37-evidence-pack-audit.md`: evidence audit instructions
 - `docs/m38-mvp-readiness-snapshot.md`: current readiness snapshot
+- `docs/m42-pre-m20-operator-decision-matrix.md`: pre-M20 human risk classification
 - `docs/m18-mvp-smoke-checklist.md`: end-to-end smoke path
 - `docs/m20-pilot-readiness-gate.md`: go/no-go gate
 - `docs/m6-pilot-runbook.md`: 7-day pilot routine

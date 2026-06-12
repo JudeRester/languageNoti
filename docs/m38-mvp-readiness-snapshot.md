@@ -11,7 +11,7 @@ Current recommendation:
 ```text
 Do not start the 1-user pilot yet.
 Do not enable recurring scheduling.
-Next action: run M23 -> M36 -> M18 -> M37 -> M20 on a real runtime machine.
+Next action: run M23 -> M36 -> M18 -> M37 -> M42 -> M20 on a real runtime machine.
 ```
 
 For the shortest copy-ready command path, use [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md).
@@ -82,9 +82,10 @@ On a real runtime machine:
 8. Exercise exposure read and review CTA callbacks.
 9. Capture SQL snapshots from M21.
 10. Run M37 evidence pack audit.
-11. Fill `DATA-NOTICE.md` and `M20-DECISION.md`.
-12. Apply M20 go/no-go.
-13. Only after M20 passes, start the 1-user 7-day pilot.
+11. Apply the M42 pre-M20 operator decision matrix.
+12. Fill `DATA-NOTICE.md` and `M20-DECISION.md`.
+13. Apply M20 go/no-go.
+14. Only after M20 passes, start the 1-user 7-day pilot.
 
 ## Recurring Scheduler Position
 
@@ -105,9 +106,10 @@ Use these tools in order:
 - M23: local runtime bootstrap
 - M30: evidence folder initializer
 - M36: runtime evidence capture
+- M18: smoke checklist
 - M34/M35: sender state diagnostic
 - M37: evidence pack audit
-- M18: smoke checklist
+- M42: pre-M20 operator decision matrix
 - M20: pilot go/no-go gate
 - M6: 7-day pilot runbook
 

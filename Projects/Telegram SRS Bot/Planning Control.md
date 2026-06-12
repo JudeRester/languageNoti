@@ -198,6 +198,7 @@ v0.1은 Exposure가 실제로 매일 발송되고, 선택적 Review와 carryover
 - [[M39 Implementation Log]]
 - [[M40 Implementation Log]]
 - [[M41 Implementation Log]]
+- [[M42 Implementation Log]]
 - [[Agent Work Plan]]
 - [[Product Requirements]]
 - [[Technical Architecture]]

@@ -204,6 +204,8 @@ Create one folder or note for the pilot with:
 
 Before using the folder for go/no-go review, run [M37 Evidence Pack Audit](./m37-evidence-pack-audit.md) to catch missing command output and obvious evidence gaps.
 
+After M37 passes, apply [M42 Pre-M20 Operator Decision Matrix](./m42-pre-m20-operator-decision-matrix.md) to classify remaining human-review risk before finalizing `M20-DECISION.md`.
+
 ## Minimum Metrics
 
 Compute these after 7 days:
@@ -282,6 +284,8 @@ Data cleanup:
 ## Decision Record
 
 The evidence initializer creates `M20-DECISION.md` and `DATA-NOTICE.md` templates. Fill them before treating M20 as passed.
+
+Before filling the final decision, apply [M42 Pre-M20 Operator Decision Matrix](./m42-pre-m20-operator-decision-matrix.md).
 
 Before pilot:
 
