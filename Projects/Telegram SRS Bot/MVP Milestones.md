@@ -841,3 +841,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Runtime diagnostics now include optional `action` hints for failed or warning checks.
 - Runtime evidence precheck preserves those hints in JSON and prints `Next:` lines in text output.
 - These hints help clear runtime blockers but do not count as runtime, Telegram, M20, or pilot evidence.
+
+## M64 Implementation Alignment Note
+
+- `scripts/new-evidence-run.ps1` now generates `RUNTIME-BLOCKERS.md` from the runtime precheck JSON.
+- The card lists required failures, warnings, and `Next:` actions for runtime handoff.
+- `scripts/audit-evidence-pack.ps1` checks the card as optional context, not pass evidence.

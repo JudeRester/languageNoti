@@ -24,6 +24,8 @@ If the precheck fails, the evidence folder is still created and the exit codes a
 
 After M62, the audit also summarizes the precheck JSON as optional blocker context. This summary is not pass evidence.
 
+After M64, new evidence folders also include `RUNTIME-BLOCKERS.md`, a generated handoff card derived from the precheck JSON.
+
 ## Boundary
 
 M61 does not make runtime evidence pass.

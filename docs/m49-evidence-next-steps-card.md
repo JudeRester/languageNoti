@@ -14,11 +14,13 @@ Each evidence run now includes:
 
 ```text
 NEXT-STEPS.md
+RUNTIME-BLOCKERS.md
 ```
 
 The card includes:
 
 - the evidence folder assignment command
+- runtime blocker handoff context
 - stop rules
 - runtime evidence precheck command
 - runtime capture command

@@ -366,6 +366,7 @@ $checks += Test-File "runtime evidence precheck text" "00-runtime-evidence-prech
 $checks += Test-File "runtime evidence precheck json" "00-runtime-evidence-precheck.json" $false
 $checks += Test-File "runtime evidence precheck exit codes" "00-runtime-evidence-precheck-exit-codes.txt" $false
 $checks += Test-PrecheckSummary
+$checks += Test-File "runtime blocker card" "RUNTIME-BLOCKERS.md" $false
 
 $runtimeFiles = @(
   @("npm install", "01-npm-install.txt"),

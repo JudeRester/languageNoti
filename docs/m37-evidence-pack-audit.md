@@ -60,6 +60,7 @@ Always checks:
 - README and checklist presence
 - runtime evidence precheck files as optional triage records
 - runtime evidence precheck JSON summary as optional blocker context
+- runtime blocker card as optional handoff context
 - runtime command files `01` through `07`
 - `runtime-capture-manifest.json`
 - stopped capture failure state from `runtime-capture-manifest.json`

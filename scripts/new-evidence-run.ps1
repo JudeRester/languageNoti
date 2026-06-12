@@ -68,6 +68,101 @@ function Get-GitText {
   }
 }
 
+function Write-PrecheckBlockerCard {
+  param(
+    [string]$EvidencePath,
+    [string]$PrecheckJsonPath
+  )
+
+  $cardPath = Join-Path $EvidencePath "RUNTIME-BLOCKERS.md"
+  if (!(Test-Path -LiteralPath $PrecheckJsonPath)) {
+    $missingLines = @(
+      "# Runtime Blockers",
+      "",
+      "Status: NOT PASSED",
+      "",
+      '`00-runtime-evidence-precheck.json` was not found.',
+      "",
+      "Do not treat this evidence folder as runtime-ready."
+    )
+    Write-TextFile $cardPath ($missingLines -join [Environment]::NewLine)
+    return
+  }
+
+  try {
+    $precheck = Get-Content -LiteralPath $PrecheckJsonPath -Raw | ConvertFrom-Json
+  } catch {
+    $invalidLines = @(
+      "# Runtime Blockers",
+      "",
+      "Status: NOT PASSED",
+      "",
+      '`00-runtime-evidence-precheck.json` could not be parsed.',
+      "",
+      "Do not treat this evidence folder as runtime-ready."
+    )
+    Write-TextFile $cardPath ($invalidLines -join [Environment]::NewLine)
+    return
+  }
+
+  $requiredFailures = @($precheck.checks | Where-Object { $_.required -eq $true -and $_.ok -ne $true })
+  $warnings = @($precheck.checks | Where-Object { $_.required -ne $true -and $_.ok -ne $true })
+  $status = if ($precheck.ok -eq $true -and $requiredFailures.Count -eq 0) { "PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED" } else { "NOT PASSED" }
+
+  $lines = New-Object System.Collections.Generic.List[string]
+  $lines.Add("# Runtime Blockers")
+  $lines.Add("")
+  $lines.Add("Status: $status")
+  $lines.Add("")
+  $lines.Add('This card is generated from `00-runtime-evidence-precheck.json`.')
+  $lines.Add("")
+  $lines.Add("It is blocker triage only. It does not prove runtime readiness, Telegram smoke, M20 approval, or pilot readiness.")
+  $lines.Add("")
+  $lines.Add("## Summary")
+  $lines.Add("")
+  $lines.Add("- Commit: $($precheck.commit)")
+  $lines.Add("- Precheck ok: $($precheck.ok)")
+  $lines.Add("- Required failures: $($requiredFailures.Count)")
+  $lines.Add("- Warnings: $($warnings.Count)")
+  $lines.Add("")
+
+  if ($requiredFailures.Count -gt 0) {
+    $lines.Add("## Required Failures")
+    $lines.Add("")
+    foreach ($check in $requiredFailures) {
+      $lines.Add("- $($check.name): $($check.status) - $($check.detail)")
+      if (![string]::IsNullOrWhiteSpace($check.action)) {
+        $lines.Add("  Next: $($check.action)")
+      }
+    }
+    $lines.Add("")
+  }
+
+  if ($warnings.Count -gt 0) {
+    $lines.Add("## Warnings")
+    $lines.Add("")
+    foreach ($check in $warnings) {
+      $lines.Add("- $($check.name): $($check.status) - $($check.detail)")
+      if (![string]::IsNullOrWhiteSpace($check.action)) {
+        $lines.Add("  Next: $($check.action)")
+      }
+    }
+    $lines.Add("")
+  }
+
+  $lines.Add("## Next Runtime Evidence Commands")
+  $lines.Add("")
+  $lines.Add("Run these only after required failures are fixed:")
+  $lines.Add("")
+  $lines.Add('```powershell')
+  $lines.Add("powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1")
+  $lines.Add("powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath `$evidence -Redact")
+  $lines.Add("powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath `$evidence -Profile pre-m20")
+  $lines.Add('```')
+
+  Write-TextFile $cardPath ($lines -join [Environment]::NewLine)
+}
+
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $safeName = Get-SafeName $Name
 $folderName = if ($safeName.Length -gt 0) { "mvp-$stamp-$safeName" } else { "mvp-$stamp" }
@@ -895,19 +990,21 @@ Write-TextFile (Join-Path $evidence "M20-DECISION.md") $decisionRecord
 
 if (!$SkipDiagnostics) {
   $precheck = Join-Path "scripts" "runtime-evidence-precheck.ps1"
+  $precheckJsonPath = Join-Path $evidence "00-runtime-evidence-precheck.json"
   if (Test-Path -LiteralPath $precheck) {
     $precheckTextExitCode = Invoke-Capture (Join-Path $evidence "00-runtime-evidence-precheck.txt") {
       powershell -NoProfile -ExecutionPolicy Bypass -File $precheck
     }
-    $precheckJsonExitCode = Invoke-Capture (Join-Path $evidence "00-runtime-evidence-precheck.json") {
+    $precheckJsonExitCode = Invoke-Capture $precheckJsonPath {
       powershell -NoProfile -ExecutionPolicy Bypass -File $precheck -Json
     }
     Write-TextFile (Join-Path $evidence "00-runtime-evidence-precheck-exit-codes.txt") "text=$precheckTextExitCode`njson=$precheckJsonExitCode"
   } else {
     Write-TextFile (Join-Path $evidence "00-runtime-evidence-precheck.txt") "scripts/runtime-evidence-precheck.ps1 not found."
-    Write-TextFile (Join-Path $evidence "00-runtime-evidence-precheck.json") '{"ok":false,"error":"scripts/runtime-evidence-precheck.ps1 not found"}'
+    Write-TextFile $precheckJsonPath '{"ok":false,"error":"scripts/runtime-evidence-precheck.ps1 not found"}'
     Write-TextFile (Join-Path $evidence "00-runtime-evidence-precheck-exit-codes.txt") "text=missing`njson=missing"
   }
+  Write-PrecheckBlockerCard $evidence $precheckJsonPath
 
   $diagnostics = Join-Path "scripts" "preflight-diagnostics.ps1"
   if (Test-Path -LiteralPath $diagnostics) {
