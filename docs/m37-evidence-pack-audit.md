@@ -20,10 +20,16 @@ Require send evidence:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend
 ```
 
-Require Telegram screenshots or logs and a pilot decision note:
+Require Telegram screenshots or logs before M42 review:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequireDataNotice
+```
+
+Final pre-M20 audit after M42 and M20 decision are filled:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice -RequireDecisionMatrix
 ```
 
 JSON output:
@@ -67,6 +73,10 @@ With `-RequirePilotDecision`:
 With `-RequireDataNotice`:
 
 - `DATA-NOTICE.md` or another data notice evidence file
+
+With `-RequireDecisionMatrix`:
+
+- `M42-OPERATOR-MATRIX.md` or another operator matrix file
 
 With `-Strict`, unchecked checklist items become failures.
 

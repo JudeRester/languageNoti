@@ -711,3 +711,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added `docs/m42-pre-m20-operator-decision-matrix.md`.
 - Inserted M42 between M37 evidence audit and M20 final go/no-go.
 - Added immediate no-go checks and a compact human-review matrix for runtime, Telegram, planning, sending, callbacks, daily state, consent, and operator control evidence.
+
+## M43 Implementation Alignment Note
+
+- `scripts/new-evidence-run.ps1` now generates `M42-OPERATOR-MATRIX.md`.
+- `scripts/audit-evidence-pack.ps1` now supports `-RequireDecisionMatrix`.
+- Final pre-M20 audit commands now require the M42 operator matrix without making it a default M37 requirement.

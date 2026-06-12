@@ -6,6 +6,7 @@ param(
   [switch]$RequireTelegramSmoke,
   [switch]$RequirePilotDecision,
   [switch]$RequireDataNotice,
+  [switch]$RequireDecisionMatrix,
   [switch]$AllowSkipInstall,
   [switch]$WarnOnly,
   [switch]$Json,
@@ -219,6 +220,10 @@ if ($RequirePilotDecision) {
 
 if ($RequireDataNotice) {
   $checks += Test-AnyFile "data notice evidence" @("DATA-NOTICE.md", "*data-notice*.md", "*data-notice*.txt", "*notice*.png") $true
+}
+
+if ($RequireDecisionMatrix) {
+  $checks += Test-AnyFile "operator decision matrix" @("M42-OPERATOR-MATRIX.md", "*operator-matrix*.md", "*operator-matrix*.txt") $true
 }
 
 $failures = @($checks | Where-Object { $_.required -and $_.status -eq "fail" })

@@ -115,8 +115,11 @@ Collect one runtime evidence pack for the Telegram SRS MVP.
 1. Run M23 local runtime bootstrap.
 2. Capture M21 runtime command output and SQL snapshots.
 3. Complete M18 smoke checklist.
-4. Apply M20 pilot go/no-go gate.
-5. If approved, collect M6 7-day pilot evidence.
+4. Run M37 evidence audit.
+5. Apply M42 operator matrix.
+6. Fill M20 pilot go/no-go decision.
+7. Run final pre-M20 audit with decision and matrix requirements.
+8. If approved, collect M6 7-day pilot evidence.
 
 ## Important
 
@@ -131,6 +134,7 @@ Collect one runtime evidence pack for the Telegram SRS MVP.
 - docs/m21-runtime-evidence-queries.md
 - docs/m36-runtime-evidence-capture.md
 - docs/m37-evidence-pack-audit.md
+- docs/m42-pre-m20-operator-decision-matrix.md
 - docs/m18-mvp-smoke-checklist.md
 - docs/m20-pilot-readiness-gate.md
 - docs/m6-pilot-runbook.md
@@ -233,6 +237,95 @@ After the 7-day pilot, we can delete or export your pilot data on request.
 
 Write-TextFile (Join-Path $evidence "DATA-NOTICE.md") $dataNotice
 
+$operatorMatrix = @"
+# M42 Operator Matrix
+
+Status: NOT REVIEWED
+
+Use this after M37 evidence audit passes and before finalizing M20.
+
+Source template: docs/m42-pre-m20-operator-decision-matrix.md
+
+## Inputs
+
+- Evidence folder path:
+- Commit hash:
+- Runtime machine:
+- Database target:
+- Telegram sandbox bot:
+- Pilot user:
+- Operator:
+- Review date/timezone:
+
+## Required Inputs
+
+- [ ] M37 audit output has no required failures.
+- [ ] M18 smoke evidence exists.
+- [ ] Telegram smoke screenshots or redacted logs exist.
+- [ ] DATA-NOTICE.md is filled.
+- [ ] M20-DECISION.md is drafted.
+- [ ] Sender state diagnostic output exists.
+- [ ] SQL snapshots exist for users, settings, vocabulary, batches, events, reviews, and daily state.
+
+## Immediate No-Go
+
+Mark M20 as no-go if any item is checked:
+
+- [ ] M37 has required failures.
+- [ ] npm run preflight did not report ok true.
+- [ ] Build, tests, Prisma validation, generation, or migration failed.
+- [ ] Evidence was not collected from the intended commit, database, or sandbox bot.
+- [ ] The pilot user has not received the data notice.
+- [ ] Telegram send succeeded but DB send status or message id was not recorded.
+- [ ] Duplicate send risk is unexplained.
+- [ ] Duplicate callback or duplicate review answer risk is unexplained.
+- [ ] /pause does not prevent later sends.
+- [ ] /today cannot be reconciled with DB rows.
+- [ ] Operator cannot stop sends and pause the user within 10 minutes.
+- [ ] Recurring scheduling is required for the pilot.
+
+## Area Review
+
+| Area | Rating | Notes |
+| --- | --- | --- |
+| Runtime | pass / caution / no-go | |
+| Telegram commands | pass / caution / no-go | |
+| Planning | pass / caution / no-go | |
+| Sending | pass / caution / no-go | |
+| Callbacks | pass / caution / no-go | |
+| Daily state | pass / caution / no-go | |
+| Consent | pass / caution / no-go | |
+| Operator control | pass / caution / no-go | |
+
+## Risk Rating
+
+- [ ] Green: all pass; no caution items affect pilot safety.
+- [ ] Yellow: only documented caution items remain; pilot may proceed manually with added monitoring.
+- [ ] Red: any immediate no-go or unresolved safety/data risk.
+
+## Required Operator Notes
+
+- Top reason to go or no-go:
+- Known limitations accepted for pilot:
+- Manual monitoring required during pilot:
+- Stop trigger most likely to occur:
+- Evidence gaps intentionally accepted:
+- Evidence gaps not accepted:
+
+## Final Recommendation
+
+Decision to carry into M20:
+
+- [ ] go
+- [ ] no-go
+
+Reason:
+
+Required follow-up before M6 pilot runbook:
+"@
+
+Write-TextFile (Join-Path $evidence "M42-OPERATOR-MATRIX.md") $operatorMatrix
+
 $decisionRecord = @"
 # M20 Go/No-Go Decision
 
@@ -251,6 +344,7 @@ Status: NOT DECIDED
 
 - [ ] M18 smoke checklist has dated evidence.
 - [ ] M37 audit has no required failures.
+- [ ] M42 operator matrix is completed.
 - [ ] Runtime preflight reports ok true.
 - [ ] Telegram command smoke evidence exists.
 - [ ] Sender state diagnostic was reviewed before send.

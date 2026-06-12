@@ -180,28 +180,57 @@ Then collect M21 SQL snapshots from:
 In the evidence folder:
 
 - fill `DATA-NOTICE.md`
-- fill `M20-DECISION.md`
 - update `CHECKLIST.md`
+- leave `M42-OPERATOR-MATRIX.md` as `NOT REVIEWED` until M37 has no required failures
+- leave `M20-DECISION.md` as `NOT DECIDED` until M42 is complete
 
-## 10. Audit Evidence
+## 10. Audit Evidence Before M42
 
-Before M20 review:
+Before M42 review:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequireDataNotice
 ```
 
 If this fails, do not treat the pack as passing.
 
 ## 11. Apply Operator Decision Matrix
 
-Use the human-review matrix before final M20 go/no-go:
+Fill:
+
+- `M42-OPERATOR-MATRIX.md`
+
+Use the source guide if needed:
 
 - `docs/m42-pre-m20-operator-decision-matrix.md`
 
-If M42 is red or any immediate no-go is true, do not start the pilot.
+If M42 is red or any immediate no-go is true, set M20 to no-go and do not start the pilot.
 
-## 12. Decide
+## 12. Fill M20 Decision
+
+Fill:
+
+- `M20-DECISION.md`
+
+Use:
+
+- `docs/m20-pilot-readiness-gate.md`
+
+Then update:
+
+- `CHECKLIST.md`
+
+## 13. Final Pre-M20 Audit
+
+Before treating M20 as passed:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice -RequireDecisionMatrix
+```
+
+If this fails, do not treat the pack as passing.
+
+## 14. Decide
 
 Apply:
 

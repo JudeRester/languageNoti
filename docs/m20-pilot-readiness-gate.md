@@ -283,7 +283,7 @@ Data cleanup:
 
 ## Decision Record
 
-The evidence initializer creates `M20-DECISION.md` and `DATA-NOTICE.md` templates. Fill them before treating M20 as passed.
+The evidence initializer creates `M20-DECISION.md`, `DATA-NOTICE.md`, and `M42-OPERATOR-MATRIX.md` templates. Fill them before treating M20 as passed.
 
 Before filling the final decision, apply [M42 Pre-M20 Operator Decision Matrix](./m42-pre-m20-operator-decision-matrix.md).
 

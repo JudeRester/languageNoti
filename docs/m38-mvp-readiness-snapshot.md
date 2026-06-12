@@ -82,10 +82,11 @@ On a real runtime machine:
 8. Exercise exposure read and review CTA callbacks.
 9. Capture SQL snapshots from M21.
 10. Run M37 evidence pack audit.
-11. Apply the M42 pre-M20 operator decision matrix.
-12. Fill `DATA-NOTICE.md` and `M20-DECISION.md`.
-13. Apply M20 go/no-go.
-14. Only after M20 passes, start the 1-user 7-day pilot.
+11. Fill `DATA-NOTICE.md` and apply `M42-OPERATOR-MATRIX.md`.
+12. Fill `M20-DECISION.md`.
+13. Run the final pre-M20 audit with data notice, decision, and matrix requirements.
+14. Apply M20 go/no-go.
+15. Only after M20 passes, start the 1-user 7-day pilot.
 
 ## Recurring Scheduler Position
 
