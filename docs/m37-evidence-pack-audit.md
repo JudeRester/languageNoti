@@ -53,7 +53,7 @@ With `-RequireSend`:
 
 With `-RequireExposureOnce`:
 
-- `14-exposure-once.txt`
+- `38-exposure-once.txt`
 
 With `-RequireTelegramSmoke`:
 

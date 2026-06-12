@@ -204,7 +204,7 @@ if ($RequireSend) {
 }
 
 if ($RequireExposureOnce) {
-  $checks += Test-File "exposure once" "14-exposure-once.txt"
+  $checks += Test-File "exposure once" "38-exposure-once.txt"
 }
 
 if ($RequireTelegramSmoke) {

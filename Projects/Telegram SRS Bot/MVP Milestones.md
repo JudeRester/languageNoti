@@ -680,3 +680,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added `docs/m37-evidence-pack-audit.md`.
 - The audit reports missing runtime files, failed capture manifest steps, optional send evidence gaps, optional Telegram smoke gaps, optional pilot decision gaps, and unchecked checklist items.
 - The audit remains read-only and does not replace human M18/M20 review.
+
+## M38 Implementation Alignment Note
+
+- Added `docs/m38-mvp-readiness-snapshot.md`.
+- Updated `Verification Gates.md` to reflect the current M37 evidence toolchain.
+- Current pilot decision remains no-go until real runtime, Telegram, DB, M20, and pilot evidence exist.
+- Recommended next execution order is M23 -> M36 -> M18 -> M37 -> M20 -> M6.

@@ -147,7 +147,7 @@ Recurring scheduling is not part of this evidence pack. Use [M33 Scheduler Readi
 Optional combined run:
 
 ```powershell
-npm run exposure:once *>&1 | Tee-Object "$evidence/14-exposure-once.txt"
+npm run exposure:once *>&1 | Tee-Object "$evidence/38-exposure-once.txt"
 ```
 
 Pass evidence:

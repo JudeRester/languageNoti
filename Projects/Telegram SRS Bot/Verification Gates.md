@@ -6,11 +6,12 @@ Status: draft
 
 Define the evidence required before calling the Telegram SRS bot MVP complete enough for a 1-user pilot.
 
-This document reflects the current implementation through M28:
+This document reflects the current implementation through M37:
 
 - User commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
 - Runtime verification is still pending because the current workspace does not expose Node.js/npm
+- Evidence tooling now includes M30, M34, M36, and M37 helpers, but these helpers do not replace real runtime or Telegram evidence
 
 ## Evidence Levels
 
@@ -219,7 +220,13 @@ Use these documents as the authoritative collection flow:
 - `docs/m23-local-runtime-bootstrap.md`: local runtime setup
 - `scripts/preflight-diagnostics.ps1`: prerequisite diagnostics only
 - `scripts/new-evidence-run.ps1`: local evidence folder initializer
+- `scripts/capture-runtime-evidence.ps1`: repeatable runtime command capture
+- `scripts/check-sender-state.ps1`: read-only pre-send sender state diagnostic
+- `scripts/audit-evidence-pack.ps1`: read-only evidence folder audit
 - `docs/m21-runtime-evidence-queries.md`: command and SQL evidence pack
+- `docs/m36-runtime-evidence-capture.md`: capture wrapper instructions
+- `docs/m37-evidence-pack-audit.md`: evidence audit instructions
+- `docs/m38-mvp-readiness-snapshot.md`: current readiness snapshot
 - `docs/m18-mvp-smoke-checklist.md`: end-to-end smoke path
 - `docs/m20-pilot-readiness-gate.md`: go/no-go gate
 - `docs/m6-pilot-runbook.md`: 7-day pilot routine
@@ -238,13 +245,14 @@ Implemented but not runtime-proven:
 - Daily state counters
 - Carryover and weak review priority
 - Runtime diagnostics and CI workflow
+- Evidence initializer, runtime capture, sender diagnostics, and evidence audit helpers
 
 Blocking evidence still missing:
 
 - Real Node/npm runtime command output
 - Prisma migration execution against a target database
 - `npm run preflight` output with `ok: true`
-- Build and unit test output after M28
+- Build and unit test output for the tested commit
 - Telegram sandbox smoke evidence
 - M20 go/no-go decision
 - 7-day pilot metrics

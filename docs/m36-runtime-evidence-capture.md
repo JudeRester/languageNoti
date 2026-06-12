@@ -57,7 +57,7 @@ With `-IncludeSend`:
 
 With `-IncludeExposureOnce`:
 
-- `14-exposure-once.txt`
+- `38-exposure-once.txt`
 
 ## Options
 

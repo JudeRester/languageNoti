@@ -134,6 +134,7 @@ Minimum evidence files:
 - `05-preflight.txt`
 - `06-build.txt`
 - `07-test.txt`
+- `runtime-capture-manifest.json`
 
 ## Run Bot Smoke
 

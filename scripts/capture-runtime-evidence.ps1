@@ -210,7 +210,7 @@ if ($IncludeSend -and $canRunSendSteps) {
 }
 
 if ($IncludeExposureOnce -and $canRunSendSteps) {
-  Invoke-CapturedStep "exposure once" "14-exposure-once.txt" { npm run exposure:once } $true
+  Invoke-CapturedStep "exposure once" "38-exposure-once.txt" { npm run exposure:once } $true
 }
 
 $manifest = [pscustomobject]@{
