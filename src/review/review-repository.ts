@@ -31,11 +31,9 @@ export type ReviewRepository = {
   createSession(input: CreateReviewSessionInput): Promise<ReviewSessionRecord>;
   getSession(sessionId: string): Promise<ReviewSessionRecord | null>;
   findSessionBySourceExposureBatch(sourceExposureBatchId: string): Promise<ReviewSessionRecord | null>;
-  setCurrentSequence(sessionId: string, sequence: number, now: Date): Promise<boolean>;
   markHintUsed(sessionId: string, sequence: number, now: Date): Promise<boolean>;
   getFirstInteractionAt(sessionId: string, sequence: number): Promise<Date | null>;
   saveAnswer(input: SaveReviewAnswerInput): Promise<ReviewAnswerRecord | "duplicate" | "stale">;
-  completeSession(sessionId: string, now: Date): Promise<boolean>;
   setSessionStatus(sessionId: string, status: Extract<ReviewSessionStatus, "abandoned" | "expired">, now: Date): Promise<boolean>;
   listAnswers(sessionId: string): Promise<ReviewAnswerRecord[]>;
   wasHintUsed(sessionId: string, sequence: number): Promise<boolean>;

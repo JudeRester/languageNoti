@@ -283,10 +283,6 @@ class RecordingReviewRepository implements ReviewRepository {
     return this.inner.findSessionBySourceExposureBatch(sourceExposureBatchId);
   }
 
-  setCurrentSequence(sessionId: string, sequence: number, now: Date) {
-    return this.inner.setCurrentSequence(sessionId, sequence, now);
-  }
-
   markHintUsed(sessionId: string, sequence: number, now: Date) {
     return this.inner.markHintUsed(sessionId, sequence, now);
   }
@@ -301,10 +297,6 @@ class RecordingReviewRepository implements ReviewRepository {
       return this.options.saveAnswerResult;
     }
     return this.inner.saveAnswer(input);
-  }
-
-  completeSession(sessionId: string, now: Date) {
-    return this.inner.completeSession(sessionId, now);
   }
 
   setSessionStatus(sessionId: string, status: Parameters<ReviewRepository["setSessionStatus"]>[1], now: Date) {

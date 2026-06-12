@@ -805,3 +805,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Review answer persistence now carries explicit advance or complete transition intent.
 - Prisma answer persistence records the answer and answer-driven session transition inside one transaction.
 - If the answer-driven transition updates no rows, the repository returns stale instead of committing vocabulary or daily reviewed-count effects.
+
+## M58 Implementation Alignment Note
+
+- The service-facing `ReviewRepository` contract no longer exposes separate answer-driven `setCurrentSequence` or `completeSession` calls.
+- Review answer progression now goes through the M57 `saveAnswer` transition intent.
+- Concrete adapter methods remain available for adapter-level tests and diagnostics.

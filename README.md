@@ -27,6 +27,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Review CTA opened gate: [docs/m55-review-cta-opened-gate.md](./docs/m55-review-cta-opened-gate.md)
 - Review transition guard: [docs/m56-review-transition-guard.md](./docs/m56-review-transition-guard.md)
 - Review answer atomic transition: [docs/m57-review-answer-atomic-transition.md](./docs/m57-review-answer-atomic-transition.md)
+- Review repository contract trim: [docs/m58-review-repository-contract-trim.md](./docs/m58-review-repository-contract-trim.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 
