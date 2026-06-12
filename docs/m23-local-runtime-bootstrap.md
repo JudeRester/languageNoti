@@ -8,6 +8,22 @@ Provide a reproducible local runtime path for executing M21 evidence commands, M
 
 This document is for a real machine with Node.js, npm, Docker, and network access. The current workspace does not expose those tools.
 
+## Quick Diagnostics
+
+Before running any npm command, run the dependency-free PowerShell diagnostic:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
+```
+
+Optional JSON output:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1 -Json
+```
+
+This is a blocker triage tool only. It does not replace `npm run preflight`, migrations, build, tests, or Telegram sandbox smoke evidence.
+
 ## Required Tools
 
 - Node.js 22 or newer
@@ -23,6 +39,8 @@ npm --version
 docker --version
 docker compose version
 ```
+
+The diagnostic script checks these versions, `.env` presence, token shape without printing the token, local PostgreSQL port reachability when possible, and required repo files.
 
 ## Environment
 

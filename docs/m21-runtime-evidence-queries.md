@@ -12,6 +12,14 @@ If local PostgreSQL is not ready yet, start with [M23 Local Runtime Bootstrap](.
 
 CI now runs the core non-Telegram runtime gates. Use CI output as supporting evidence, then still run the Telegram sandbox smoke checks manually.
 
+Before collecting evidence on a local machine, run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
+```
+
+This diagnostic only identifies missing local prerequisites. Do not treat it as M21 evidence that migrations, Prisma model checks, build, tests, or Telegram smoke have passed.
+
 ## Assumptions
 
 - PowerShell shell
