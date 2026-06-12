@@ -26,8 +26,7 @@ Let a user tap the exposure message review CTA and start a short, DB-backed revi
 
 - `ex:r` starts a 3-item review session, even though normal review sessions still default to 5 items.
 - `ex:read` currently acknowledges read-only intent but does not yet persist opened/read state.
-- Duplicate `ex:r` taps can still create multiple review sessions. This needs an idempotency slice, likely with a source exposure batch key on review sessions.
-- `rv:*` callbacks are still authorized by session id only. A follow-up slice should validate the callback sender against the session owner.
+- Duplicate `ex:r` taps and `rv:*` ownership checks were promoted to the next safety slice.
 
 ## Not Yet Verified
 
@@ -41,7 +40,5 @@ The local environment still does not expose `node`/`npm` on PATH, so these comma
 
 ## Next Work
 
-1. Add review callback ownership checks for `rv:*`.
-2. Add idempotency for `ex:r:<batchId>` so repeated taps reuse or reject an existing session.
-3. Persist read/open state for `ex:read:<batchId>`.
-4. Run the full Node/Prisma verification gate once runtime tools are available.
+1. Persist read/open state for `ex:read:<batchId>`.
+2. Run the full Node/Prisma verification gate once runtime tools are available.

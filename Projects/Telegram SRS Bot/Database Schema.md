@@ -97,6 +97,7 @@ Status: draft
 
 - id
 - user_id
+- source_exposure_batch_id
 - started_at
 - ended_at
 - status
@@ -192,6 +193,7 @@ Status: draft
 - exposure_batch_items batch_id + vocabulary_item_id unique
 - exposure_batch_items user_id + vocabulary_item_id
 - exposure_events user_id + sent_at
+- review_sessions source_exposure_batch_id unique
 - review_sessions user_id + started_at
 - review_session_items review_session_id + sequence unique
 - review_session_items review_session_id + vocabulary_item_id unique

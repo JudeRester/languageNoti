@@ -70,6 +70,7 @@ export async function handleExposureCallback(input: ExposureCallbackHandlerInput
   return formatReviewActionResult(
     await input.reviewService.startSession({
       userId: source.userId,
+      sourceExposureBatchId: callback.batchId,
       candidates: source.items,
       requestedCount: defaultExposureReviewCount,
     }),

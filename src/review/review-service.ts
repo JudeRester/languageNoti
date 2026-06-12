@@ -14,15 +14,29 @@ export type ReviewServiceDependencies = {
 export class ReviewService {
   constructor(private readonly dependencies: ReviewServiceDependencies) {}
 
-  async startSession(input: { userId: string; candidates: ReviewItem[]; requestedCount?: number }): Promise<ReviewActionResult> {
+  async startSession(input: { userId: string; candidates: ReviewItem[]; requestedCount?: number; sourceExposureBatchId?: string }): Promise<ReviewActionResult> {
     const items = input.candidates.slice(0, clamp(input.requestedCount ?? defaultReviewCount, 1, maxReviewCount));
     if (items.length === 0) {
       return { status: "stale", message: "There are no words to review right now. Add a few words first." };
     }
 
     const now = this.dependencies.now();
+    if (input.sourceExposureBatchId) {
+      const existing = await this.dependencies.repository.findSessionBySourceExposureBatch(input.sourceExposureBatchId);
+      if (existing && existing.status === "active" && existing.expiresAt.getTime() > now.getTime()) {
+        return { status: "question", question: questionView(existing.id, existing.currentSequence, existing.items, false, now) };
+      }
+      if (existing && existing.status === "active") {
+        await this.dependencies.repository.setSessionStatus(existing.id, "expired", now);
+      }
+      if (existing) {
+        return { status: "stale", message: "This exposure review was already started.\nKeep going from the active review message or the next notification." };
+      }
+    }
+
     const session = await this.dependencies.repository.createSession({
       userId: input.userId,
+      ...(input.sourceExposureBatchId ? { sourceExposureBatchId: input.sourceExposureBatchId } : {}),
       items,
       now,
       expiresAt: addMinutes(now, sessionTtlMinutes),

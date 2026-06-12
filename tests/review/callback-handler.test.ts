@@ -55,6 +55,86 @@ describe("handleReviewCallback", () => {
     });
   });
 
+  it("rejects review callbacks from a different Telegram user", async () => {
+    const calls: unknown[] = [];
+    const result = await handleReviewCallback({
+      data: "rv:h:review_1:1",
+      telegramUserId: "123",
+      messageDate: sentAt,
+      accessChecker: {
+        isSessionOwnedByTelegramUser: async (sessionId, telegramUserId) => {
+          calls.push({ sessionId, telegramUserId });
+          return false;
+        },
+      },
+      service: fakeReviewService({
+        showHint: async () => {
+          throw new Error("showHint should not be called");
+        },
+      }),
+    });
+
+    expect(calls).toEqual([{ sessionId: "review_1", telegramUserId: "123" }]);
+    expect(result).toMatchObject({
+      handled: true,
+      callbackText: "This review is stale.",
+      edit: {
+        text: expect.stringContaining("different Telegram user"),
+      },
+    });
+  });
+
+  it("does not answer when the callback user does not own the session", async () => {
+    const answerCalls: unknown[] = [];
+    const result = await handleReviewCallback({
+      data: "rv:a:review_1:1:known",
+      telegramUserId: "123",
+      messageDate: sentAt,
+      accessChecker: {
+        isSessionOwnedByTelegramUser: async () => false,
+      },
+      service: fakeReviewService({
+        answer: async (input) => {
+          answerCalls.push(input);
+          return questionResult({});
+        },
+      }),
+    });
+
+    expect(answerCalls).toHaveLength(0);
+    expect(result).toMatchObject({
+      handled: true,
+      callbackText: "This review is stale.",
+    });
+  });
+
+  it("does not abandon when the callback user does not own the session", async () => {
+    const abandonCalls: unknown[] = [];
+    const result = await handleReviewCallback({
+      data: "rv:e:review_1",
+      telegramUserId: "123",
+      messageDate: sentAt,
+      accessChecker: {
+        isSessionOwnedByTelegramUser: async () => false,
+      },
+      service: fakeReviewService({
+        abandon: async (input) => {
+          abandonCalls.push(input);
+          return {
+            status: "completed",
+            summary: { answeredCount: 0, knownCount: 0, unsureCount: 0, unknownCount: 0, weakCount: 0 },
+          };
+        },
+      }),
+    });
+
+    expect(abandonCalls).toHaveLength(0);
+    expect(result).toMatchObject({
+      handled: true,
+      callbackText: "This review is stale.",
+    });
+  });
+
   it("records answers using the Telegram message date as questionSentAt", async () => {
     const calls: unknown[] = [];
     const result = await handleReviewCallback({

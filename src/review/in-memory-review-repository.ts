@@ -11,6 +11,7 @@ export class InMemoryReviewRepository implements ReviewRepository {
     const session: ReviewSessionRecord = {
       id: `review_${this.sessions.size + 1}`,
       userId: input.userId,
+      sourceExposureBatchId: input.sourceExposureBatchId ?? null,
       status: "active",
       items: input.items,
       currentSequence: 1,
@@ -24,6 +25,10 @@ export class InMemoryReviewRepository implements ReviewRepository {
 
   async getSession(sessionId: string): Promise<ReviewSessionRecord | null> {
     return this.sessions.get(sessionId) ?? null;
+  }
+
+  async findSessionBySourceExposureBatch(sourceExposureBatchId: string): Promise<ReviewSessionRecord | null> {
+    return [...this.sessions.values()].find((session) => session.sourceExposureBatchId === sourceExposureBatchId) ?? null;
   }
 
   async setCurrentSequence(sessionId: string, sequence: number, now: Date): Promise<boolean> {

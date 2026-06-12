@@ -9,24 +9,55 @@ export class PrismaReviewRepository implements ReviewRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async createSession(input: CreateReviewSessionInput): Promise<ReviewSessionRecord> {
-    const session = await this.prisma.reviewSession.create({
-      data: {
-        userId: input.userId,
-        startedAt: input.now,
-        status: "active",
-        itemCount: input.items.length,
-        currentSequence: 1,
-        expiresAt: input.expiresAt,
-        lastInteractionAt: input.now,
-        items: {
-          create: input.items.map((item, index) => ({
-            userId: input.userId,
-            vocabularyItemId: item.id,
-            sequence: index + 1,
-            termSnapshot: item.term,
-            meaningSnapshot: item.meaning,
-          })),
+    try {
+      const session = await this.prisma.reviewSession.create({
+        data: {
+          userId: input.userId,
+          ...(input.sourceExposureBatchId ? { sourceExposureBatchId: input.sourceExposureBatchId } : {}),
+          startedAt: input.now,
+          status: "active",
+          itemCount: input.items.length,
+          currentSequence: 1,
+          expiresAt: input.expiresAt,
+          lastInteractionAt: input.now,
+          items: {
+            create: input.items.map((item, index) => ({
+              userId: input.userId,
+              vocabularyItemId: item.id,
+              sequence: index + 1,
+              termSnapshot: item.term,
+              meaningSnapshot: item.meaning,
+            })),
+          },
         },
+        include: {
+          items: {
+            orderBy: { sequence: "asc" },
+          },
+        },
+      });
+
+      return mapSession(session);
+    } catch (error) {
+      if (input.sourceExposureBatchId && isUniqueConstraintError(error)) {
+        const existing = await this.findSessionBySourceExposureBatch(input.sourceExposureBatchId);
+        if (existing) {
+          return existing;
+        }
+      }
+      throw error;
+    }
+  }
+
+  async getSession(sessionId: string): Promise<ReviewSessionRecord | null> {
+    const session = await this.getSessionWithItems(sessionId);
+    return session ? mapSession(session) : null;
+  }
+
+  async findSessionBySourceExposureBatch(sourceExposureBatchId: string): Promise<ReviewSessionRecord | null> {
+    const session = await this.prisma.reviewSession.findFirst({
+      where: {
+        sourceExposureBatchId,
       },
       include: {
         items: {
@@ -34,13 +65,22 @@ export class PrismaReviewRepository implements ReviewRepository {
         },
       },
     });
-
-    return mapSession(session);
+    return session ? mapSession(session) : null;
   }
 
-  async getSession(sessionId: string): Promise<ReviewSessionRecord | null> {
-    const session = await this.getSessionWithItems(sessionId);
-    return session ? mapSession(session) : null;
+  async isSessionOwnedByTelegramUser(sessionId: string, telegramUserId: string): Promise<boolean> {
+    const session = await this.prisma.reviewSession.findFirst({
+      where: {
+        id: sessionId,
+        user: {
+          telegramUserId,
+        },
+      },
+      select: {
+        id: true,
+      },
+    });
+    return Boolean(session);
   }
 
   async setCurrentSequence(sessionId: string, sequence: number, now: Date): Promise<boolean> {
@@ -259,6 +299,7 @@ function mapSession(session: NonNullable<PrismaReviewSession>): ReviewSessionRec
   return {
     id: session.id,
     userId: session.userId,
+    sourceExposureBatchId: session.sourceExposureBatchId,
     status: session.status,
     items: session.items.map(mapReviewItem),
     currentSequence: session.currentSequence,

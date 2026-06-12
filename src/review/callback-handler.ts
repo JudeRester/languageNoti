@@ -4,8 +4,14 @@ import type { ReviewService } from "./review-service.js";
 
 export type ReviewCallbackHandlerInput = {
   data: string | undefined;
+  telegramUserId?: string;
   messageDate: Date | null;
   service: ReviewService;
+  accessChecker?: ReviewSessionAccessChecker;
+};
+
+export type ReviewSessionAccessChecker = {
+  isSessionOwnedByTelegramUser(sessionId: string, telegramUserId: string): Promise<boolean>;
 };
 
 export type ReviewCallbackHandlerResult =
@@ -29,6 +35,12 @@ export async function handleReviewCallback(input: ReviewCallbackHandlerInput): P
       return staleResult("This review is no longer available.\nKeep going from the next notification.");
     }
     return { handled: false };
+  }
+
+  if (input.accessChecker) {
+    if (!input.telegramUserId || !(await input.accessChecker.isSessionOwnedByTelegramUser(callback.sessionId, input.telegramUserId))) {
+      return staleResult("This review belongs to a different Telegram user.\nKeep going from your own notification.");
+    }
   }
 
   if (callback.kind === "hint") {

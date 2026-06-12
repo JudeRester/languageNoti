@@ -16,6 +16,65 @@ describe("ReviewService", () => {
     }
   });
 
+  it("reuses an active exposure-sourced session", async () => {
+    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
+    const repository = new InMemoryReviewRepository();
+    const service = new ReviewService({ repository, now: () => now.value });
+    const first = await service.startSession({
+      userId: "user_1",
+      sourceExposureBatchId: "batch_1",
+      candidates: makeItems(3),
+      requestedCount: 3,
+    });
+    const second = await service.startSession({
+      userId: "user_1",
+      sourceExposureBatchId: "batch_1",
+      candidates: makeItems(3),
+      requestedCount: 3,
+    });
+
+    expect(first.status).toBe("question");
+    expect(second.status).toBe("question");
+    if (first.status === "question" && second.status === "question") {
+      expect(second.question.sessionId).toBe(first.question.sessionId);
+      expect(second.question.totalCount).toBe(3);
+    }
+    expect(await repository.findSessionBySourceExposureBatch("batch_1")).toMatchObject({
+      sourceExposureBatchId: "batch_1",
+    });
+  });
+
+  it("does not create a new session for a completed exposure-sourced session", async () => {
+    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
+    const repository = new InMemoryReviewRepository();
+    const service = new ReviewService({ repository, now: () => now.value });
+    const first = await service.startSession({
+      userId: "user_1",
+      sourceExposureBatchId: "batch_1",
+      candidates: makeItems(1),
+      requestedCount: 1,
+    });
+    if (first.status !== "question") throw new Error("Expected question");
+    await service.answer({
+      sessionId: first.question.sessionId,
+      sequence: 1,
+      result: "known",
+      questionSentAt: first.question.sentAt,
+    });
+
+    const second = await service.startSession({
+      userId: "user_1",
+      sourceExposureBatchId: "batch_1",
+      candidates: makeItems(1),
+      requestedCount: 1,
+    });
+
+    expect(second).toEqual({
+      status: "stale",
+      message: "This exposure review was already started.\nKeep going from the active review message or the next notification.",
+    });
+  });
+
   it("shows a hint and records an answer once", async () => {
     const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
     const repository = new InMemoryReviewRepository();

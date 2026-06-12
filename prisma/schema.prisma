@@ -145,6 +145,7 @@ model ExposureBatch {
   user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   events ExposureEvent[]
   items  ExposureBatchItem[]
+  reviewSession ReviewSession?
 
   @@index([userId, scheduledFor])
   @@index([status, scheduledFor])
@@ -200,6 +201,7 @@ model ExposureEvent {
 model ReviewSession {
   id                String              @id @default(cuid())
   userId            String              @map("user_id")
+  sourceExposureBatchId String?         @unique @map("source_exposure_batch_id")
   startedAt         DateTime            @default(now()) @map("started_at") @db.Timestamptz(3)
   endedAt           DateTime?           @map("ended_at") @db.Timestamptz(3)
   status            ReviewSessionStatus @default(active)
@@ -212,6 +214,7 @@ model ReviewSession {
   updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceExposureBatch ExposureBatch? @relation(fields: [sourceExposureBatchId], references: [id], onDelete: SetNull)
   items   ReviewSessionItem[]
   answers ReviewAnswer[]
 

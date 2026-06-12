@@ -37,23 +37,26 @@ export function parseReviewCallback(data: string): ReviewCallback | null {
 
   if (parts[1] === "h" && parts.length === 4) {
     const sequence = Number(parts[3]);
-    if (!Number.isInteger(sequence) || sequence < 1) {
+    const sessionId = parts[2];
+    if (!sessionId || !Number.isInteger(sequence) || sequence < 1) {
       return null;
     }
-    return { kind: "hint", sessionId: parts[2] ?? "", sequence };
+    return { kind: "hint", sessionId, sequence };
   }
 
   if (parts[1] === "a" && parts.length === 5) {
     const sequence = Number(parts[3]);
+    const sessionId = parts[2];
     const result = parts[4];
-    if (!Number.isInteger(sequence) || sequence < 1 || !isReviewResult(result)) {
+    if (!sessionId || !Number.isInteger(sequence) || sequence < 1 || !isReviewResult(result)) {
       return null;
     }
-    return { kind: "answer", sessionId: parts[2] ?? "", sequence, result };
+    return { kind: "answer", sessionId, sequence, result };
   }
 
   if (parts[1] === "e" && parts.length === 3) {
-    return { kind: "exit", sessionId: parts[2] ?? "" };
+    const sessionId = parts[2];
+    return sessionId ? { kind: "exit", sessionId } : null;
   }
 
   return null;

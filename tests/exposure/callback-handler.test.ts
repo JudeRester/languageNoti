@@ -69,6 +69,7 @@ describe("handleExposureCallback", () => {
     expect(serviceCalls).toEqual([
       {
         userId: "user_1",
+        sourceExposureBatchId: "batch_1",
         requestedCount: 3,
         candidates: [
           { id: "vocab_1", term: "word1", meaning: "meaning1" },

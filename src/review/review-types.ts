@@ -8,6 +8,7 @@ export type ReviewItem = Pick<VocabularyItemRecord, "id" | "term" | "meaning">;
 export type ReviewSessionRecord = {
   id: string;
   userId: string;
+  sourceExposureBatchId: string | null;
   status: ReviewSessionStatus;
   items: ReviewItem[];
   currentSequence: number;

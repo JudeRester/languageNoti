@@ -19,6 +19,7 @@ describe("PrismaReviewRepository", () => {
 
     const session = await repository.createSession({
       userId: "user_1",
+      sourceExposureBatchId: "batch_1",
       items: [
         { id: "vocab_1", term: "word1", meaning: "meaning1" },
         { id: "vocab_2", term: "word2", meaning: "meaning2" },
@@ -30,6 +31,7 @@ describe("PrismaReviewRepository", () => {
     expect(createCalls[0]).toMatchObject({
       data: {
         userId: "user_1",
+        sourceExposureBatchId: "batch_1",
         startedAt: now,
         status: "active",
         itemCount: 2,
@@ -53,6 +55,7 @@ describe("PrismaReviewRepository", () => {
       { id: "vocab_1", term: "word1", meaning: "meaning1" },
       { id: "vocab_2", term: "word2", meaning: "meaning2" },
     ]);
+    expect(session.sourceExposureBatchId).toBe("batch_1");
   });
 
   it("hydrates sessions with ordered items", async () => {
@@ -73,6 +76,52 @@ describe("PrismaReviewRepository", () => {
       include: { items: { orderBy: { sequence: "asc" } } },
     });
     expect(session?.currentSequence).toBe(1);
+  });
+
+  it("finds sessions by source exposure batch", async () => {
+    const calls: unknown[] = [];
+    const repository = new PrismaReviewRepository(
+      fakePrisma({
+        reviewSessionFindFirst: async (input) => {
+          calls.push(input);
+          return makeSession({ sourceExposureBatchId: "batch_1" });
+        },
+      }),
+    );
+
+    await expect(repository.findSessionBySourceExposureBatch("batch_1")).resolves.toMatchObject({
+      id: "review_1",
+      sourceExposureBatchId: "batch_1",
+    });
+    expect(calls[0]).toMatchObject({
+      where: {
+        sourceExposureBatchId: "batch_1",
+      },
+      include: { items: { orderBy: { sequence: "asc" } } },
+    });
+  });
+
+  it("checks review session ownership by Telegram user id", async () => {
+    const calls: unknown[] = [];
+    const repository = new PrismaReviewRepository(
+      fakePrisma({
+        reviewSessionFindFirst: async (input) => {
+          calls.push(input);
+          return { id: "review_1" };
+        },
+      }),
+    );
+
+    await expect(repository.isSessionOwnedByTelegramUser("review_1", "123")).resolves.toBe(true);
+    expect(calls[0]).toMatchObject({
+      where: {
+        id: "review_1",
+        user: {
+          telegramUserId: "123",
+        },
+      },
+      select: { id: true },
+    });
   });
 
   it("marks hints only for active current sequence and preserves first interaction with a null guard", async () => {
@@ -280,10 +329,11 @@ function fakePrisma(overrides: {
   return prisma as unknown as PrismaClient;
 }
 
-function makeSession(input: { items?: unknown[] } = {}) {
+function makeSession(input: { items?: unknown[]; sourceExposureBatchId?: string | null } = {}) {
   return {
     id: "review_1",
     userId: "user_1",
+    sourceExposureBatchId: input.sourceExposureBatchId ?? null,
     status: "active",
     currentSequence: 1,
     startedAt: now,

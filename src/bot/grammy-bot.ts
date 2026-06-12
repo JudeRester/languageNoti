@@ -2,7 +2,7 @@ import { Bot, type Context } from "grammy";
 import type { CommandService } from "./command-service.js";
 import { handleExposureCallback } from "../exposure/callback-handler.js";
 import type { ExposureReviewSource } from "../exposure/prisma-review-source.js";
-import { handleReviewCallback } from "../review/callback-handler.js";
+import { handleReviewCallback, type ReviewSessionAccessChecker } from "../review/callback-handler.js";
 import type { ReviewService } from "../review/review-service.js";
 
 export function createBot(
@@ -10,6 +10,7 @@ export function createBot(
   commands: CommandService,
   reviewService?: ReviewService,
   exposureReviewSource?: ExposureReviewSource,
+  reviewAccessChecker?: ReviewSessionAccessChecker,
 ): Bot {
   const bot = new Bot(token);
 
@@ -60,8 +61,10 @@ export function createBot(
 
       const result = await handleReviewCallback({
         data: ctx.callbackQuery.data,
+        telegramUserId: callbackTelegramUserId(ctx),
         messageDate: callbackMessageDate(ctx),
         service: reviewService,
+        accessChecker: reviewAccessChecker,
       });
       if (!result.handled) {
         return;

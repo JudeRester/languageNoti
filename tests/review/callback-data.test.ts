@@ -19,6 +19,9 @@ describe("review callback data", () => {
 
   it("rejects malformed callbacks", () => {
     expect(parseReviewCallback("rv:a:review_1:2:bad")).toBeNull();
+    expect(parseReviewCallback("rv:h::1")).toBeNull();
+    expect(parseReviewCallback("rv:a::1:known")).toBeNull();
+    expect(parseReviewCallback("rv:e:")).toBeNull();
     expect(parseReviewCallback("ex:r:batch_1")).toBeNull();
   });
 

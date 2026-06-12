@@ -488,4 +488,12 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Callback queries are acknowledged before DB-backed callback work starts.
 - `ex:read:<batchId>` acknowledges read-only intent without starting review.
 - malformed `ex:` callbacks return a stale acknowledgement.
-- Duplicate `ex:r` session idempotency and `rv:*` ownership checks remain follow-up slices.
+- Duplicate `ex:r` session idempotency and `rv:*` ownership checks are handled in M14.
+
+## M14 Implementation Alignment Note
+
+- Exposure-sourced review sessions carry a unique `sourceExposureBatchId`.
+- Repeated `ex:r:<batchId>` taps reuse an active non-expired review session.
+- Terminal or expired exposure-sourced sessions are not recreated for the same batch.
+- `rv:*` callbacks check that the Telegram callback sender owns the review session before hint, answer, or exit actions run.
+- Empty review session ids in callback data are rejected as malformed.
