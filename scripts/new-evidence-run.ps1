@@ -174,6 +174,7 @@ This file is a local operator card for the evidence folder. The canonical source
 
 Do not send Telegram messages if any item is true:
 
+- `git status --short` is not clean before runtime capture.
 - `npm run preflight` does not report `"ok": true`.
 - build or tests fail.
 - Prisma migration targets the wrong database.
@@ -186,6 +187,8 @@ Do not send Telegram messages if any item is true:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
 ```
+
+`capture-runtime-evidence.ps1` stops by default if the tracked worktree is dirty. Use `-AllowDirtyWorktree` only for debugging; dirty captures do not count as passing evidence.
 
 Required files:
 

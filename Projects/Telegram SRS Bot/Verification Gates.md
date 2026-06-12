@@ -6,12 +6,12 @@ Status: draft
 
 Define the evidence required before calling the Telegram SRS bot MVP complete enough for a 1-user pilot.
 
-This document reflects the current implementation through M58 and evidence tooling through M49:
+This document reflects the current implementation through M59 and evidence tooling through M59:
 
 - User commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
 - Runtime verification is still pending because the current workspace does not expose Node.js/npm, Docker/PostgreSQL, or a Telegram sandbox bot
-- Evidence tooling now includes M30, M34, M36, M37, and M42-M49 helpers, but these helpers do not replace real runtime or Telegram evidence
+- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59 helpers, but these helpers do not replace real runtime or Telegram evidence
 
 ## Evidence Levels
 
@@ -46,6 +46,7 @@ Required evidence:
 - `npm run build` exits 0.
 - `npm test` exits 0.
 - The commit hash is recorded with the evidence.
+- Runtime capture starts from a clean `git status --short`, unless explicitly marked as a non-passing dirty debug capture.
 
 Pass conditions:
 
@@ -56,6 +57,7 @@ Pass conditions:
 Current status:
 
 - Not proven in this workspace. Node.js/npm are not on PATH.
+- Runtime evidence capture now fails dirty worktrees before running runtime commands.
 
 ## Gate B: User Command Loop
 

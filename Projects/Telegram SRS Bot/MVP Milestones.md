@@ -811,3 +811,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - The service-facing `ReviewRepository` contract no longer exposes separate answer-driven `setCurrentSequence` or `completeSession` calls.
 - Review answer progression now goes through the M57 `saveAnswer` transition intent.
 - Concrete adapter methods remain available for adapter-level tests and diagnostics.
+
+## M59 Implementation Alignment Note
+
+- Runtime evidence capture now stops by default when `git status --short` is dirty.
+- Dirty capture attempts still write `runtime-capture-manifest.json` with worktree status.
+- Evidence audit fails runtime manifests where `worktreeDirty` is true.

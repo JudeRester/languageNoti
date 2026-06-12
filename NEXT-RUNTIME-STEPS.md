@@ -10,6 +10,7 @@ Do not use the current workspace as runtime evidence unless these tools are avai
 
 Stop and do not send Telegram messages if any item is true:
 
+- `git status --short` is not clean before runtime capture.
 - `npm run preflight` does not report `"ok": true`.
 - build or tests fail.
 - Prisma migration targets the wrong database.
@@ -79,6 +80,8 @@ Do not commit the `evidence/` folder.
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
 ```
+
+This command stops by default if the worktree is dirty. Runtime evidence should prove the recorded commit.
 
 Required outputs:
 

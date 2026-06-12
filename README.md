@@ -28,6 +28,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Review transition guard: [docs/m56-review-transition-guard.md](./docs/m56-review-transition-guard.md)
 - Review answer atomic transition: [docs/m57-review-answer-atomic-transition.md](./docs/m57-review-answer-atomic-transition.md)
 - Review repository contract trim: [docs/m58-review-repository-contract-trim.md](./docs/m58-review-repository-contract-trim.md)
+- Runtime capture clean worktree: [docs/m59-runtime-capture-clean-worktree.md](./docs/m59-runtime-capture-clean-worktree.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 
@@ -74,6 +75,7 @@ These commands are evidence only when they run against the intended commit, data
 
 - Never commit `.env`.
 - Never commit `evidence/`.
+- Keep `git status --short` clean before collecting runtime evidence.
 - Stop before any Telegram send if preflight, build, tests, migrations, sender diagnostics, or M37 audit fail.
 - Stop before any further Telegram send if `send:once` or `exposure:once` reports an unrecorded outcome.
 - Send a data notice to the pilot user before treating M20 as passed.

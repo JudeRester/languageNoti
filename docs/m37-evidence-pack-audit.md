@@ -62,6 +62,7 @@ Always checks:
 - `runtime-capture-manifest.json`
 - stopped capture failure state from `runtime-capture-manifest.json`
 - dry-run manifest status
+- dirty worktree status from `runtime-capture-manifest.json`
 - failed captured command exit codes
 - `"ok": true` in `05-preflight.txt`
 - unchecked checklist items as warnings by default

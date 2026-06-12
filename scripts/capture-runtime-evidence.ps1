@@ -10,6 +10,7 @@ param(
   [switch]$ContinueOnFailure,
   [switch]$SkipInstall,
   [switch]$SkipEvidenceDiagnostics,
+  [switch]$AllowDirtyWorktree,
   [switch]$Redact,
   [switch]$DryRun
 )
@@ -67,6 +68,23 @@ function Write-TextFile {
     New-Item -ItemType Directory -Path $parent | Out-Null
   }
   $Content | Set-Content -LiteralPath $Path -Encoding UTF8
+}
+
+function Get-GitStatusShort {
+  try {
+    $previousErrorActionPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    $output = git -c core.autocrlf=false status --porcelain 2>&1 | Out-String
+    $exitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousErrorActionPreference
+    if ($exitCode -ne 0) {
+      return "git status failed"
+    }
+    return $output.Trim()
+  } catch {
+    $ErrorActionPreference = "Stop"
+    return "git unavailable"
+  }
 }
 
 function Redact-Text {
@@ -169,6 +187,8 @@ function Invoke-CapturedStep {
   }
 }
 
+$script:InitialGitStatus = Get-GitStatusShort
+$script:WorktreeDirty = ($script:InitialGitStatus.Length -gt 0)
 $script:Secrets = Import-EnvFile $EnvPath
 $script:Evidence = New-EvidencePath
 $script:StepResults = @()
@@ -176,6 +196,10 @@ $script:CaptureFailureMessage = ""
 
 Write-Host "Capturing runtime evidence in: $script:Evidence"
 try {
+  if ($script:WorktreeDirty -and !$AllowDirtyWorktree) {
+    throw "Worktree has uncommitted changes. Commit or stash changes before runtime capture, or rerun with -AllowDirtyWorktree."
+  }
+
   if (!$IncludeSend) {
     Write-Host "Send steps are disabled. Use -IncludeSend to capture plan/send evidence."
   }
@@ -231,6 +255,9 @@ $manifest = [pscustomobject]@{
   failOnSenderRisk = [bool]$FailOnSenderRisk
   useDockerComposeForSenderState = [bool]$UseDockerComposeForSenderState
   skipInstall = [bool]$SkipInstall
+  allowDirtyWorktree = [bool]$AllowDirtyWorktree
+  worktreeDirty = [bool]$script:WorktreeDirty
+  gitStatusAtStart = $script:InitialGitStatus
   redacted = [bool]$Redact
   stoppedByFailure = ($script:CaptureFailureMessage.Length -gt 0)
   failureMessage = $script:CaptureFailureMessage

@@ -22,6 +22,10 @@ Send steps are opt-in:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -IncludeSend -FailOnSenderRisk
 ```
 
+The worktree must be clean by default. Runtime evidence should prove the recorded commit, not uncommitted local edits.
+
+If a deliberate dirty capture is needed for debugging, use `-AllowDirtyWorktree`. Dirty captures do not count as passing MVP evidence.
+
 ## Existing Evidence Folder
 
 Use an existing evidence folder:
@@ -71,6 +75,7 @@ With `-IncludeExposureOnce`:
 - `-FailOnSenderRisk`: pass `-FailOnRisk` to M34 before `send:once`.
 - `-SkipInstall`: skip `npm install`.
 - `-SkipEvidenceDiagnostics`: skip diagnostics when creating a new evidence folder.
+- `-AllowDirtyWorktree`: allow capture even when `git status --short` is not clean. This is for debugging only.
 - `-ContinueOnFailure`: keep capturing later steps after a command fails.
 - `-Redact`: redact `DATABASE_URL` and `TELEGRAM_BOT_TOKEN` values loaded from `.env`.
 - `-DryRun`: write the command manifest without executing commands.
@@ -83,12 +88,16 @@ When it stops early, the manifest records:
 
 - `stoppedByFailure`
 - `failureMessage`
+- `worktreeDirty`
+- `gitStatusAtStart`
 
 With `-ContinueOnFailure`, it keeps going and records all exit codes in `runtime-capture-manifest.json`.
 
 Even with `-ContinueOnFailure`, send steps are skipped when any runtime gate has failed.
 
 Any failed step means the runtime gate is not passed.
+
+If `worktreeDirty` is true, the evidence pack is not passing runtime evidence even if command exit codes are zero.
 
 ## Boundaries
 
