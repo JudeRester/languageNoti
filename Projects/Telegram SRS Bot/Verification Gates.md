@@ -218,6 +218,7 @@ Use these documents as the authoritative collection flow:
 
 - `docs/m23-local-runtime-bootstrap.md`: local runtime setup
 - `scripts/preflight-diagnostics.ps1`: prerequisite diagnostics only
+- `scripts/new-evidence-run.ps1`: local evidence folder initializer
 - `docs/m21-runtime-evidence-queries.md`: command and SQL evidence pack
 - `docs/m18-mvp-smoke-checklist.md`: end-to-end smoke path
 - `docs/m20-pilot-readiness-gate.md`: go/no-go gate

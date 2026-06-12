@@ -622,3 +622,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Current gates now include `/settings`, `/remove`, exposure CTA review, runtime diagnostics, M18 smoke, M20 go/no-go, and M21 evidence.
 - Removed the outdated standalone `/review` command requirement from the MVP completion gates.
 - Added a current completion status that separates implemented features from missing runtime, Telegram smoke, and pilot evidence.
+
+## M30 Implementation Alignment Note
+
+- Added `scripts/new-evidence-run.ps1` to create ignored local evidence folders.
+- Evidence runs capture commit hash, git status, git diff stat, prerequisite diagnostics, README, and a pending checklist.
+- M21 and M23 now recommend the initializer before collecting runtime command output.
+- Generated evidence remains local-only and does not count as M18/M20/M21 pass evidence by itself.

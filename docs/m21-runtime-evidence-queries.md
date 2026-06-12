@@ -33,13 +33,18 @@ This diagnostic only identifies missing local prerequisites. Do not treat it as 
 Create one local evidence folder per verification run:
 
 ```powershell
-$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$evidence = "evidence/mvp-$stamp"
-New-Item -ItemType Directory -Force $evidence
-git rev-parse HEAD | Tee-Object "$evidence/commit.txt"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1
+```
+
+The script prints the created folder path. Use that path as `$evidence` for the rest of this document:
+
+```powershell
+$evidence = "evidence/mvp-YYYYMMDD-HHMMSS"
 ```
 
 Do not commit evidence files if they contain Telegram ids, message ids, DB URLs, screenshots, or other pilot data.
+
+The initializer writes commit metadata, git status, diagnostics output, and a checklist template. Diagnostics are still prerequisite triage only; the runtime commands below remain required evidence.
 
 ## Runtime Gate Commands
 

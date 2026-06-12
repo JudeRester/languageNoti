@@ -24,6 +24,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnost
 
 This is a blocker triage tool only. It does not replace `npm run preflight`, migrations, build, tests, or Telegram sandbox smoke evidence.
 
+When you are ready to collect runtime evidence, create a local evidence run folder:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1
+```
+
+The generated folder is under `evidence/`, which is intentionally ignored by git.
+
 ## Required Tools
 
 - Node.js 22 or newer
