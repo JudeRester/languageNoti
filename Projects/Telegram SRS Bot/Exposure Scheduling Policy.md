@@ -11,12 +11,13 @@ Status: draft
 
 ## 기본값
 
-- Max pings/day: 3
+- Max pings/day: 2
 - Batch size: 자동 계산
 - Batch size 최소: 3개
 - Batch size 최대: 8개
 - 최소 알림 간격: 90분
 - 랜덤 발송 횟수: Max pings/day 안에서 자동
+- 기본 허용 시간대: 09:00~21:00
 
 ## Batch 계산
 
@@ -35,6 +36,7 @@ batch_size = ceil(today_target_count / max_pings_per_day)
 예시:
 
 - N/day 10, max pings/day 3 -> batch size 4, 총 3회 이내 발송
+- N/day 10, max pings/day 2 -> batch size 5, 총 2회 발송
 - N/day 24, max pings/day 3 -> batch size 8, 총 3회 발송
 - N/day 30, max pings/day 3 -> 24개까지 발송 가능, 6개 carryover 후보
 
@@ -81,3 +83,12 @@ batch_size = ceil(today_target_count / max_pings_per_day)
 - 오늘 max pings/day를 이미 채웠다.
 - 오늘 보낼 단어가 없다.
 - 같은 사용자에게 마지막 알림 후 90분이 지나지 않았다.
+
+## 구현 주의
+
+- node-cron은 due batch를 찾는 트리거로만 사용한다.
+- 발송 계획과 발송 결과는 DB에 저장한다.
+- 같은 batch가 여러 번 처리되어도 한 번만 sent 상태가 되어야 한다.
+- scheduled_for는 UTC timestamp로 저장한다.
+- learning_date는 사용자 timezone 기준 local date로 저장한다.
+- v0.1에서는 자정을 넘는 허용 시간대를 지원하지 않는다.

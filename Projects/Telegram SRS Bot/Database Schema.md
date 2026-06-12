@@ -51,9 +51,16 @@ Status: draft
 - id
 - user_id
 - scheduled_for
+- learning_date
+- idempotency_key
 - sent_at
 - status
 - item_count
+- locked_at
+- lock_owner
+- attempt_count
+- last_error
+- telegram_message_id
 - created_at
 - updated_at
 
@@ -66,6 +73,11 @@ Status: draft
 - opened_at
 - batch_id
 - source
+- sequence
+- status
+- telegram_message_id
+- created_at
+- updated_at
 
 ### review_sessions
 
@@ -75,6 +87,12 @@ Status: draft
 - ended_at
 - status
 - item_count
+- current_sequence
+- expires_at
+- last_interaction_at
+- telegram_message_id
+- created_at
+- updated_at
 
 ### review_answers
 
@@ -86,6 +104,9 @@ Status: draft
 - hint_used
 - mistake_count
 - answered_at
+- sequence
+- created_at
+- updated_at
 
 ### daily_learning_states
 
@@ -138,6 +159,8 @@ Status: draft
 - vocabulary_items user_id + term unique
 - vocabulary_items user_id + status
 - exposure_batches user_id + scheduled_for
+- exposure_batches idempotency_key unique
 - exposure_events user_id + sent_at
 - review_sessions user_id + started_at
+- review_answers review_session_id + sequence unique
 - daily_learning_states user_id + learning_date unique
