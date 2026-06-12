@@ -1,0 +1,30 @@
+import type { ReviewAnswerRecord, ReviewItem, ReviewSessionRecord, ReviewSessionStatus } from "./review-types.js";
+
+export type CreateReviewSessionInput = {
+  userId: string;
+  items: ReviewItem[];
+  now: Date;
+  expiresAt: Date;
+};
+
+export type SaveReviewAnswerInput = {
+  sessionId: string;
+  sequence: number;
+  result: ReviewAnswerRecord["result"];
+  responseTimeMs: number | null;
+  hintUsed: boolean;
+  answeredAt: Date;
+};
+
+export type ReviewRepository = {
+  createSession(input: CreateReviewSessionInput): Promise<ReviewSessionRecord>;
+  getSession(sessionId: string): Promise<ReviewSessionRecord | null>;
+  setCurrentSequence(sessionId: string, sequence: number, now: Date): Promise<boolean>;
+  markHintUsed(sessionId: string, sequence: number, now: Date): Promise<boolean>;
+  getFirstInteractionAt(sessionId: string, sequence: number): Promise<Date | null>;
+  saveAnswer(input: SaveReviewAnswerInput): Promise<ReviewAnswerRecord | "duplicate" | "stale">;
+  completeSession(sessionId: string, now: Date): Promise<boolean>;
+  setSessionStatus(sessionId: string, status: Extract<ReviewSessionStatus, "abandoned" | "expired">, now: Date): Promise<boolean>;
+  listAnswers(sessionId: string): Promise<ReviewAnswerRecord[]>;
+  wasHintUsed(sessionId: string, sequence: number): Promise<boolean>;
+};
