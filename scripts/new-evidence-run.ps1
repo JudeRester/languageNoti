@@ -184,6 +184,12 @@ Do not send Telegram messages if any item is true:
 
 ## 1. Runtime Gates
 
+Precheck before capture:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1
+```
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
 ```

@@ -10,6 +10,12 @@ This script is a convenience wrapper. It does not replace the manual Telegram co
 
 ## Safe Default
 
+Run the M60 precheck before capture:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1
+```
+
 By default, the script captures non-send runtime gates only:
 
 ```powershell

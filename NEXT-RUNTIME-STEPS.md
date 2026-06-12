@@ -41,6 +41,7 @@ Required `.env` intent:
 ## 2. Prerequisite Diagnostic
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1
 node --version
 npm --version
 docker --version
@@ -48,7 +49,7 @@ docker compose version
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
 ```
 
-This is blocker triage only. It is not MVP evidence.
+This is blocker triage only. It is not MVP evidence. If the precheck fails, fix the required failures before creating the evidence folder.
 
 ## 3. Start Local PostgreSQL
 

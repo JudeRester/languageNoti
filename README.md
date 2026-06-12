@@ -29,6 +29,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Review answer atomic transition: [docs/m57-review-answer-atomic-transition.md](./docs/m57-review-answer-atomic-transition.md)
 - Review repository contract trim: [docs/m58-review-repository-contract-trim.md](./docs/m58-review-repository-contract-trim.md)
 - Runtime capture clean worktree: [docs/m59-runtime-capture-clean-worktree.md](./docs/m59-runtime-capture-clean-worktree.md)
+- Runtime evidence precheck: [docs/m60-runtime-evidence-precheck.md](./docs/m60-runtime-evidence-precheck.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 
@@ -60,6 +61,7 @@ The current Codex workspace may not expose these tools. A real runtime machine n
 ## Common Commands
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
 npm run db:up
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime

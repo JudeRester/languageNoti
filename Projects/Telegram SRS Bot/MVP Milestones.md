@@ -817,3 +817,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Runtime evidence capture now stops by default when `git status --short` is dirty.
 - Dirty capture attempts still write `runtime-capture-manifest.json` with worktree status.
 - Evidence audit fails runtime manifests where `worktreeDirty` is true.
+
+## M60 Implementation Alignment Note
+
+- Added `scripts/runtime-evidence-precheck.ps1` as a short blocker triage command before runtime capture.
+- The precheck combines clean git state, evidence script presence, evidence gitignore, and preflight diagnostics.
+- The precheck is not runtime evidence; M36 capture, M18 smoke, M37 audit, M42 matrix, and M20 decision remain required.
