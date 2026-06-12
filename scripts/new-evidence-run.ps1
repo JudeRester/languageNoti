@@ -112,6 +112,8 @@ Collect one runtime evidence pack for the Telegram SRS MVP.
 
 ## Canonical Flow
 
+Use `NEXT-STEPS.md` in this evidence folder for the local operator command card.
+
 1. Run M23 local runtime bootstrap.
 2. Capture M21 runtime command output and SQL snapshots.
 3. Complete M18 smoke checklist.
@@ -140,13 +142,159 @@ Collect one runtime evidence pack for the Telegram SRS MVP.
 - docs/m46-pilot-daily-evidence.md
 - docs/m47-evidence-audit-profiles.md
 - docs/m48-audit-profile-discovery.md
+- docs/m49-evidence-next-steps-card.md
 - docs/m18-mvp-smoke-checklist.md
 - docs/m20-pilot-readiness-gate.md
 - docs/m6-pilot-runbook.md
+- NEXT-RUNTIME-STEPS.md
 - Projects/Telegram SRS Bot/Verification Gates.md
 "@
 
 Write-TextFile (Join-Path $evidence "README.md") $manifest
+
+$nextSteps = @'
+# Evidence Run Next Steps
+
+Status: NOT PASSED
+
+Evidence folder:
+
+```powershell
+$evidence = "__EVIDENCE_PATH__"
+```
+
+This file is a local operator card for the evidence folder. The canonical source remains `NEXT-RUNTIME-STEPS.md`.
+
+## Stop First
+
+Do not send Telegram messages if any item is true:
+
+- `npm run preflight` does not report `"ok": true`.
+- build or tests fail.
+- Prisma migration targets the wrong database.
+- sender state diagnostic reports unexplained risk rows.
+- the pilot user has not received the data notice.
+
+## 1. Runtime Gates
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
+```
+
+Required files:
+
+- `01-npm-install.txt`
+- `02-prisma-validate.txt`
+- `03-prisma-generate.txt`
+- `04-prisma-migrate-deploy.txt`
+- `05-preflight.txt`
+- `06-build.txt`
+- `07-test.txt`
+- `runtime-capture-manifest.json`
+
+## 2. Telegram Command Smoke
+
+Run the bot in a second terminal:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+. .\scripts\load-env.ps1 .env
+npm run dev
+```
+
+In Telegram sandbox chat:
+
+```text
+/start
+/add inevitable - impossible to avoid
+/add subtle - not obvious
+/add maintain - keep going
+/remove subtle
+/list
+/add subtle - not obvious
+/settings
+/settings n 12
+/settings window 09:00 21:00
+/settings pings 2
+/today
+/pause
+/resume
+```
+
+Save screenshots or redacted logs as:
+
+- `09-telegram-command-smoke.png`
+- `10-telegram-settings-remove-pause.png`
+
+## 3. Plan And Send
+
+Only continue after runtime gates and Telegram command smoke pass.
+
+Host `psql` path:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -FailOnSenderRisk -Redact
+```
+
+Docker Compose `psql` path:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
+```
+
+## 4. Callbacks And Templates
+
+In Telegram:
+
+- tap the exposure read/open button
+- tap the review CTA
+- answer at least one review item
+- try one duplicate tap or stale-looking callback if safe
+
+Then fill:
+
+- `DATA-NOTICE.md`
+- `CHECKLIST.md`
+- `STOP-DRILL.md`
+- `M42-OPERATOR-MATRIX.md`
+- `M20-DECISION.md`
+
+Fill `SENDER-RECOVERY-NOTE.md` only if sender risk appears.
+
+## 5. Audit
+
+List audit profiles:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
+```
+
+Before M42:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile pre-m42
+```
+
+Before treating M20 as passed:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile pre-m20
+```
+
+After the 7-day pilot:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile post-pilot -WarnOnly
+```
+
+## Boundaries
+
+Creating this file does not prove M18, M20, M21, or M6. Treat the evidence pack as passing only after real runtime, Telegram, database, audit, and human go/no-go evidence exist.
+'@
+
+$nextSteps = $nextSteps.Replace("__EVIDENCE_PATH__", $evidence)
+
+Write-TextFile (Join-Path $evidence "NEXT-STEPS.md") $nextSteps
 
 $checklist = @"
 # MVP Evidence Checklist
@@ -745,4 +893,4 @@ if (!$SkipDiagnostics) {
 }
 
 Write-Host "Created evidence run: $evidence"
-Write-Host "Next: follow docs/m21-runtime-evidence-queries.md and save command output into this folder."
+Write-Host "Next: open $evidence\NEXT-STEPS.md and follow the local operator card."

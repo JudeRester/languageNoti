@@ -63,6 +63,8 @@ Stop logs with `Ctrl+C` after the database is healthy.
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime
 ```
 
+The generated folder includes a local `NEXT-STEPS.md` operator card for the same evidence run.
+
 Set the printed folder path:
 
 ```powershell

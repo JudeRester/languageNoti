@@ -15,6 +15,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Current runtime checklist: [NEXT-RUNTIME-STEPS.md](./NEXT-RUNTIME-STEPS.md)
 - MVP readiness snapshot: [docs/m38-mvp-readiness-snapshot.md](./docs/m38-mvp-readiness-snapshot.md)
 - Pre-M20 decision matrix: [docs/m42-pre-m20-operator-decision-matrix.md](./docs/m42-pre-m20-operator-decision-matrix.md)
+- Evidence next-steps card: [docs/m49-evidence-next-steps-card.md](./docs/m49-evidence-next-steps-card.md)
 - Product overview: [Projects/Telegram SRS Bot/Overview.md](./Projects/Telegram%20SRS%20Bot/Overview.md)
 - Stack rationale: [Projects/Telegram SRS Bot/Technical Architecture.md](./Projects/Telegram%20SRS%20Bot/Technical%20Architecture.md)
 - Verification gates: [Projects/Telegram SRS Bot/Verification Gates.md](./Projects/Telegram%20SRS%20Bot/Verification%20Gates.md)
@@ -52,6 +53,7 @@ The current Codex workspace may not expose these tools. A real runtime machine n
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
 npm run db:up
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime
+# then follow evidence\mvp-YYYYMMDD-HHMMSS-runtime\NEXT-STEPS.md
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile pre-m20

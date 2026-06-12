@@ -750,3 +750,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/audit-evidence-pack.ps1` now supports `-ListProfiles`.
 - Profile discovery runs without `-EvidencePath` and prints profile names, aliases, requirements, and intended use.
 - Runtime docs now show the profile discovery command before common M42/M20 audit profile use.
+
+## M49 Implementation Alignment Note
+
+- `scripts/new-evidence-run.ps1` now generates `NEXT-STEPS.md` inside each evidence folder.
+- The generated card keeps the evidence run in `NOT PASSED` status while listing the immediate runtime, Telegram smoke, send, template, and audit commands.
+- The card points back to `NEXT-RUNTIME-STEPS.md` as canonical and includes M48 profile discovery before profile audit commands.
