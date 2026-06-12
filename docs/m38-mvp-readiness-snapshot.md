@@ -14,6 +14,8 @@ Do not enable recurring scheduling.
 Next action: run M23 -> M36 -> M18 -> M37 -> M20 on a real runtime machine.
 ```
 
+For the shortest copy-ready command path, use [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md).
+
 ## Implemented Surface
 
 The current repo includes:

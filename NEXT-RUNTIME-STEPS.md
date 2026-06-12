@@ -1,0 +1,217 @@
+# Next Runtime Steps
+
+Status: current
+
+Use this on a real machine with Node.js 22+, npm 10+, Docker Compose, network access, and a Telegram sandbox bot token.
+
+Do not use the current workspace as runtime evidence unless these tools are available there.
+
+## 0. Stop Rules
+
+Stop and do not send Telegram messages if any item is true:
+
+- `npm run preflight` does not report `"ok": true`.
+- build or tests fail.
+- Prisma migration targets the wrong database.
+- M37 audit has required failures.
+- sender state diagnostic reports unexplained stale, duplicate, window, max-pings, or paused-user risk rows.
+- the pilot user has not received the data notice.
+
+Recurring scheduling remains off.
+
+## 1. Prepare Env
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+. .\scripts\load-env.ps1 .env
+if (!$env:DATABASE_URL) { throw "DATABASE_URL missing" }
+if (!$env:TELEGRAM_BOT_TOKEN) { throw "TELEGRAM_BOT_TOKEN missing" }
+```
+
+Required `.env` intent:
+
+- `APP_ENV=development`
+- `DATABASE_URL` points to the local sandbox PostgreSQL database
+- `TELEGRAM_BOT_TOKEN` is a sandbox bot token
+
+## 2. Prerequisite Diagnostic
+
+```powershell
+node --version
+npm --version
+docker --version
+docker compose version
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
+```
+
+This is blocker triage only. It is not MVP evidence.
+
+## 3. Start Local PostgreSQL
+
+```powershell
+npm run db:up
+npm run db:logs
+```
+
+Stop logs with `Ctrl+C` after the database is healthy.
+
+## 4. Create Evidence Folder
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime
+```
+
+Set the printed folder path:
+
+```powershell
+$evidence = "evidence\mvp-YYYYMMDD-HHMMSS-runtime"
+```
+
+Do not commit the `evidence/` folder.
+
+## 5. Capture Runtime Gates
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
+```
+
+Required outputs:
+
+- `01-npm-install.txt`
+- `02-prisma-validate.txt`
+- `03-prisma-generate.txt`
+- `04-prisma-migrate-deploy.txt`
+- `05-preflight.txt`
+- `06-build.txt`
+- `07-test.txt`
+- `runtime-capture-manifest.json`
+
+## 6. Start Bot For Telegram Smoke
+
+Open a second PowerShell terminal:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+. .\scripts\load-env.ps1 .env
+npm run dev
+```
+
+In Telegram sandbox chat:
+
+```text
+/start
+/add inevitable - impossible to avoid
+/add subtle - not obvious
+/add maintain - keep going
+/remove subtle
+/list
+/add subtle - not obvious
+/settings
+/settings n 12
+/settings window 09:00 21:00
+/settings pings 2
+/today
+/pause
+/resume
+```
+
+Save screenshots or redacted logs as:
+
+- `09-telegram-command-smoke.png`
+- `10-telegram-settings-remove-pause.png`
+
+## 7. Capture Plan And Send
+
+Only continue if runtime gates passed and Telegram command smoke succeeded.
+
+Settings commands must be completed before `plan:once`. Existing planned batches are not rewritten by later settings changes.
+
+Host `psql` path:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -FailOnSenderRisk -Redact
+```
+
+Docker Compose `psql` path:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
+```
+
+Required send outputs:
+
+- `11-plan-once.txt`
+- `12-sender-state-before-send.txt`
+- `13-send-once.txt`
+
+Manual equivalent:
+
+```powershell
+npm run plan:once
+.\scripts\check-sender-state.ps1 -FailOnRisk
+npm run send:once
+```
+
+Docker Compose sender-state equivalent:
+
+```powershell
+npm run plan:once
+.\scripts\check-sender-state.ps1 -UseDockerCompose -FailOnRisk
+npm run send:once
+```
+
+## 8. Exercise Callbacks
+
+In Telegram:
+
+- tap the exposure read/open button
+- tap the review CTA
+- answer at least one review item
+- try one duplicate tap or stale-looking callback if safe
+
+Then collect M21 SQL snapshots from:
+
+- `docs/m21-runtime-evidence-queries.md`
+
+## 9. Fill Local Templates
+
+In the evidence folder:
+
+- fill `DATA-NOTICE.md`
+- fill `M20-DECISION.md`
+- update `CHECKLIST.md`
+
+## 10. Audit Evidence
+
+Before M20 review:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice
+```
+
+If this fails, do not treat the pack as passing.
+
+## 11. Decide
+
+Apply:
+
+- `docs/m18-mvp-smoke-checklist.md`
+- `docs/m20-pilot-readiness-gate.md`
+
+If M20 is go, run the 1-user pilot manually with `plan:once` and `send:once`.
+
+Do not enable recurring scheduling until M33 is accepted with evidence.
+
+## Out Of Scope
+
+This checklist does not:
+
+- create a Telegram bot token
+- prove production deployment readiness
+- enable recurring scheduling
+- replace M18, M20, or M6
+- treat dry-run manifests as passing evidence
+- verify screenshot contents automatically
+- run or evaluate AI content generation

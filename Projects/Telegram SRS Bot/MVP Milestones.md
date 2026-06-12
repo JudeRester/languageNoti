@@ -693,3 +693,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/new-evidence-run.ps1` now creates `DATA-NOTICE.md` and `M20-DECISION.md` templates.
 - `scripts/audit-evidence-pack.ps1` now supports `-RequireDataNotice`.
 - M20/M37/M38 docs now route operators to fill the generated data notice and go/no-go templates before treating M20 as passed.
+
+## M40 Implementation Alignment Note
+
+- Added root-level `NEXT-RUNTIME-STEPS.md`.
+- Condensed the real runtime execution path into copy-ready commands.
+- Kept recurring scheduling out of scope until M33 is accepted with evidence.

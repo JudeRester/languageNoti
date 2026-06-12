@@ -296,6 +296,7 @@ v0.1에서는 제외한다.
 - [[M37 Implementation Log]]
 - [[M38 Implementation Log]]
 - [[M39 Implementation Log]]
+- [[M40 Implementation Log]]
 - [[Agent Work Plan]]
 - [[Technical Architecture]]
 - [[UX Message Guide]]
