@@ -31,3 +31,5 @@ Use M37 JSON output on a synthetic evidence pack with a mismatched manifest comm
 
 - `runtime manifest commit`
 - `runtime manifest evidence path`
+
+After M86, those failures also produce targeted `nextActions` that tell the operator to keep manifests tied to the same evidence folder and commit.

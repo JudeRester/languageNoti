@@ -86,6 +86,12 @@ function Get-NextActionForFailure {
     "^runtime manifest required steps$" {
       return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 from a clean worktree with the required capture options, including -IncludeSend and/or -IncludeExposureOnce when those audit requirements are enabled, until runtime-capture-manifest.json contains matching non-skipped exitCode 0 step records for every required output. Do not manually backfill evidence files or manifest entries." "docs/m82-exposure-once-manifest-audit.md"
     }
+    "^runtime manifest commit$" {
+      return New-NextAction $Check.name "Recreate the evidence folder or re-run scripts/capture-runtime-evidence.ps1 from the same clean commit recorded in commit.txt; do not mix manifests or command files across commits." "docs/m85-runtime-manifest-provenance.md"
+    }
+    "^runtime manifest evidence path$" {
+      return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 with the exact evidence folder passed to this audit; do not copy runtime-capture-manifest.json between evidence folders." "docs/m85-runtime-manifest-provenance.md"
+    }
     "^runtime manifest" {
       return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 from a clean worktree; do not treat dry-run, dirty, stopped, or failed manifests as passing evidence." "docs/m36-runtime-evidence-capture.md"
     }

@@ -1004,3 +1004,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/audit-evidence-pack.ps1` now fails when manifest `evidencePath` does not match the audited folder.
 - Static audit verifies the runtime manifest provenance checks.
 - Added `docs/m85-runtime-manifest-provenance.md`.
+
+## M86 Implementation Alignment Note
+
+- `scripts/audit-evidence-pack.ps1` now gives targeted next actions for manifest commit and evidencePath mismatches.
+- Generated evidence-folder `NEXT-STEPS.md` cards now state that `runtime-capture-manifest.json` must match the evidence folder path and `commit.txt`.
+- Static audit verifies the provenance next-action and generated-card contracts.
+- Added `docs/m86-manifest-provenance-next-actions.md`.

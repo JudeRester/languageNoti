@@ -346,6 +346,8 @@ Required files:
 - `07-test.txt`
 - `runtime-capture-manifest.json`
 
+`runtime-capture-manifest.json` must record this evidence folder path and the same commit as `commit.txt`.
+
 ## 2. Telegram Command Smoke
 
 Run the bot in a second terminal:
