@@ -75,6 +75,13 @@ export class DailyExposurePlannerRunner {
           meaning: item.meaning,
         })),
       });
+      await this.upsertPlanningDailyState({
+        userId: user.id,
+        learningDate: plan.learningDate,
+        targetCount: settings.dailyTargetCount,
+        carryoverCount: prioritySelection.activeCarryoverCount + plan.carryoverCandidateCount,
+        backlogCount: prioritySelection.backlogCount + plan.backlogCandidates.length,
+      });
       if (plan.batches.length === 0) {
         continue;
       }
@@ -139,6 +146,37 @@ export class DailyExposurePlannerRunner {
 
     return [...latestByVocabularyId.values()];
   }
+
+  async upsertPlanningDailyState(input: {
+    userId: string;
+    learningDate: string;
+    targetCount: number;
+    carryoverCount: number;
+    backlogCount: number;
+  }): Promise<void> {
+    await this.dependencies.prisma.dailyLearningState.upsert({
+      where: {
+        userId_learningDate: {
+          userId: input.userId,
+          learningDate: localDateToDbDate(input.learningDate),
+        },
+      },
+      create: {
+        userId: input.userId,
+        learningDate: localDateToDbDate(input.learningDate),
+        targetCount: input.targetCount,
+        exposedCount: 0,
+        reviewedCount: 0,
+        carryoverCount: input.carryoverCount,
+        backlogCount: input.backlogCount,
+      },
+      update: {
+        targetCount: input.targetCount,
+        carryoverCount: input.carryoverCount,
+        backlogCount: input.backlogCount,
+      },
+    });
+  }
 }
 
 function mapSettings(user: PlanningUser): UserSettingsRecord {
@@ -151,4 +189,8 @@ function mapSettings(user: PlanningUser): UserSettingsRecord {
     minPingIntervalMinutes: user.settings?.minPingIntervalMinutes ?? defaultMinPingIntervalMinutes,
     carryoverEnabled: user.settings?.carryoverEnabled ?? true,
   };
+}
+
+function localDateToDbDate(date: string): Date {
+  return new Date(`${date}T00:00:00.000Z`);
 }

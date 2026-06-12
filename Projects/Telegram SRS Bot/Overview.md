@@ -273,6 +273,7 @@ v0.1에서는 제외한다.
 - [[M14 Implementation Log]]
 - [[M15 Implementation Log]]
 - [[M16 Implementation Log]]
+- [[M17 Implementation Log]]
 - [[Agent Work Plan]]
 - [[Technical Architecture]]
 - [[UX Message Guide]]

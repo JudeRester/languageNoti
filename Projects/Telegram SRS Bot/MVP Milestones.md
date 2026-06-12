@@ -512,4 +512,12 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `unknown` and `unsure` review answers are fed into `selectNextExposureCandidates`.
 - Weak review items are prioritized before ordinary new or long-unexposed items.
 - Duplicate weak answers for the same vocabulary item are collapsed to the latest signal.
-- Planning-time daily state carryover/backlog counts remain a follow-up slice.
+- Planning-time daily state carryover/backlog counts are handled in M17.
+
+## M17 Implementation Alignment Note
+
+- Daily planning upserts `daily_learning_states` for active users with vocabulary.
+- `target_count` is written from user settings.
+- `carryover_count` and `backlog_count` are written from priority/planner output.
+- Existing `exposed_count` and `reviewed_count` are preserved on update.
+- Sender still owns `exposed_count` increments after successful Telegram delivery.

@@ -40,6 +40,5 @@ The local environment still does not expose `node`/`npm` on PATH, so these comma
 
 ## Next Work
 
-1. Persist planning-time `daily_learning_states.target_count`, `carryover_count`, and `backlog_count`.
-2. Run full Node/Prisma verification when runtime tools are available.
-3. Continue toward an explicit carryover/backlog persistence model if the pilot needs historical backlog inspection.
+1. Run full Node/Prisma verification when runtime tools are available.
+2. Continue toward an explicit carryover/backlog persistence model if the pilot needs historical backlog inspection.

@@ -33,8 +33,9 @@ describe("DailyExposurePlannerRunner", () => {
 
   it("plans active users with vocabulary and persists exposure batches", async () => {
     const persistedPlans: ExposurePlan[] = [];
+    const dailyStateUpserts: unknown[] = [];
     const runner = new DailyExposurePlannerRunner({
-      prisma: fakePrisma({ users: [makeUser({ vocabularyCount: 10 })] }),
+      prisma: fakePrisma({ users: [makeUser({ vocabularyCount: 10 })], dailyStateUpserts }),
       repository: fakeRepository(async (plan) => {
         persistedPlans.push(plan);
         return {
@@ -52,6 +53,28 @@ describe("DailyExposurePlannerRunner", () => {
       userId: "user_1",
       learningDate: "2026-06-12",
       plannedCount: 10,
+    });
+    expect(dailyStateUpserts[0]).toMatchObject({
+      where: {
+        userId_learningDate: {
+          userId: "user_1",
+          learningDate: new Date("2026-06-12T00:00:00.000Z"),
+        },
+      },
+      create: {
+        userId: "user_1",
+        learningDate: new Date("2026-06-12T00:00:00.000Z"),
+        targetCount: 10,
+        exposedCount: 0,
+        reviewedCount: 0,
+        carryoverCount: 0,
+        backlogCount: 0,
+      },
+      update: {
+        targetCount: 10,
+        carryoverCount: 0,
+        backlogCount: 0,
+      },
     });
     expect(result).toEqual({
       checkedUserCount: 1,
@@ -110,6 +133,126 @@ describe("DailyExposurePlannerRunner", () => {
       },
       orderBy: [{ answeredAt: "desc" }, { vocabularyItemId: "asc" }],
       take: 20,
+    });
+  });
+
+  it("stores carryover and backlog counts without resetting exposed or reviewed counts", async () => {
+    const dailyStateUpserts: unknown[] = [];
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({
+        dailyStateUpserts,
+        users: [
+          makeUser({
+            settings: {
+              ...makeSettings("user_1"),
+              dailyTargetCount: 2,
+              maxPingsPerDay: 1,
+            },
+            vocabulary: Array.from({ length: 7 }, (_, index) => makeVocabulary(`v${index + 1}`)),
+          }),
+        ],
+      }),
+      repository: fakeRepository(async (plan) => ({ createdBatches: plan.batches, skippedExistingCount: 0 })),
+      now: () => new Date("2026-06-12T00:00:00.000Z"),
+    });
+
+    await runner.runOnce();
+
+    expect(dailyStateUpserts[0]).toMatchObject({
+      create: {
+        targetCount: 2,
+        exposedCount: 0,
+        reviewedCount: 0,
+        carryoverCount: 2,
+        backlogCount: 3,
+      },
+      update: {
+        targetCount: 2,
+        carryoverCount: 2,
+        backlogCount: 3,
+      },
+    });
+    const updateKeys = Object.keys((dailyStateUpserts[0] as { update: Record<string, unknown> }).update);
+    expect(updateKeys).not.toContain("exposedCount");
+    expect(updateKeys).not.toContain("reviewedCount");
+  });
+
+  it("stores planning state even when no batches can be scheduled", async () => {
+    const persistedPlans: ExposurePlan[] = [];
+    const dailyStateUpserts: unknown[] = [];
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({
+        dailyStateUpserts,
+        users: [
+          makeUser({
+            settings: {
+              ...makeSettings("user_1"),
+              maxPingsPerDay: 0,
+            },
+            vocabularyCount: 10,
+          }),
+        ],
+      }),
+      repository: fakeRepository(async (plan) => {
+        persistedPlans.push(plan);
+        return { createdBatches: plan.batches, skippedExistingCount: 0 };
+      }),
+      now: () => new Date("2026-06-12T00:00:00.000Z"),
+    });
+
+    await expect(runner.runOnce()).resolves.toMatchObject({
+      plannedUserCount: 0,
+      createdBatchCount: 0,
+      plannedWordCount: 0,
+    });
+    expect(persistedPlans).toHaveLength(0);
+    expect(dailyStateUpserts[0]).toMatchObject({
+      create: {
+        targetCount: 10,
+        carryoverCount: 10,
+        backlogCount: 0,
+      },
+      update: {
+        targetCount: 10,
+        carryoverCount: 10,
+        backlogCount: 0,
+      },
+    });
+  });
+
+  it("counts capacity-limited target candidates as carryover", async () => {
+    const dailyStateUpserts: unknown[] = [];
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({
+        dailyStateUpserts,
+        users: [
+          makeUser({
+            settings: {
+              ...makeSettings("user_1"),
+              dailyTargetCount: 10,
+              maxPingsPerDay: 1,
+            },
+            vocabularyCount: 10,
+          }),
+        ],
+      }),
+      repository: fakeRepository(async (plan) => ({ createdBatches: plan.batches, skippedExistingCount: 0 })),
+      now: () => new Date("2026-06-12T00:00:00.000Z"),
+    });
+
+    await runner.runOnce();
+
+    expect(dailyStateUpserts[0]).toMatchObject({
+      create: {
+        targetCount: 10,
+        carryoverCount: 2,
+        backlogCount: 0,
+      },
+      update: {
+        targetCount: 10,
+        carryoverCount: 2,
+        backlogCount: 0,
+      },
     });
   });
 
@@ -222,7 +365,7 @@ describe("DailyExposurePlannerRunner", () => {
   });
 });
 
-function fakePrisma(input: { users: unknown[]; calls?: unknown[]; reviewAnswers?: unknown[] }): PrismaClient {
+function fakePrisma(input: { users: unknown[]; calls?: unknown[]; reviewAnswers?: unknown[]; dailyStateUpserts?: unknown[] }): PrismaClient {
   return {
     user: {
       findMany: async (query: unknown) => {
@@ -234,6 +377,12 @@ function fakePrisma(input: { users: unknown[]; calls?: unknown[]; reviewAnswers?
       findMany: async (query: unknown) => {
         input.calls?.push(query);
         return input.reviewAnswers ?? [];
+      },
+    },
+    dailyLearningState: {
+      upsert: async (query: unknown) => {
+        input.dailyStateUpserts?.push(query);
+        return {};
       },
     },
   } as unknown as PrismaClient;
