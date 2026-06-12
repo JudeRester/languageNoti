@@ -78,6 +78,8 @@ After M81, the static audit also checks that evidence audit fails missing or fai
 
 After M82, the static audit also checks that required evidence files are tied to matching runtime capture manifest step records, and that `-RequireExposureOnce` is tied to both the `includeExposureOnce` manifest flag and the `exposure once -> 38-exposure-once.txt` manifest step.
 
+After M83, the static audit also checks that missing send and exposure-once manifest flags have specific audit next actions.
+
 ## Boundary
 
 Passing M66 means the repository still matches the expected static MVP contracts checked by this script.

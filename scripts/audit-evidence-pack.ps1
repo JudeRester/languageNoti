@@ -83,8 +83,17 @@ function Get-NextActionForFailure {
     "^test$" {
       return New-NextAction $Check.name "Run npm test and capture 07-test.txt." "docs/m36-runtime-evidence-capture.md"
     }
+    "^runtime manifest required steps$" {
+      return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 from a clean worktree with the required capture options, including -IncludeSend and/or -IncludeExposureOnce when those audit requirements are enabled, until runtime-capture-manifest.json contains matching non-skipped exitCode 0 step records for every required output. Do not manually backfill evidence files or manifest entries." "docs/m82-exposure-once-manifest-audit.md"
+    }
     "^runtime manifest" {
       return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 from a clean worktree; do not treat dry-run, dirty, stopped, or failed manifests as passing evidence." "docs/m36-runtime-evidence-capture.md"
+    }
+    "^send manifest flag$" {
+      return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 with -IncludeSend -FailOnSenderRisk so runtime-capture-manifest.json records send evidence." "docs/m36-runtime-evidence-capture.md"
+    }
+    "^exposure once manifest flag$" {
+      return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 with -IncludeExposureOnce so runtime-capture-manifest.json records exposure:once evidence." "docs/m82-exposure-once-manifest-audit.md"
     }
     "^runtime evidence precheck summary$|^runtime blocker card$|^runtime blocker status$" {
       return New-NextAction $Check.name "Run scripts/update-runtime-blockers.ps1 for this evidence folder until RUNTIME-BLOCKERS.md says PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED." "docs/m64-runtime-blocker-card.md"

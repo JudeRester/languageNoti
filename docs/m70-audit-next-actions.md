@@ -26,6 +26,11 @@ Next actions for required failures:
 
 JSON output includes the same information as `nextActions`.
 
+After M83, manifest flag failures also get specific next actions:
+
+- `send manifest flag`: rerun runtime capture with `-IncludeSend -FailOnSenderRisk`
+- `exposure once manifest flag`: rerun runtime capture with `-IncludeExposureOnce`
+
 ## Boundary
 
 The next-action summary is operator guidance only.

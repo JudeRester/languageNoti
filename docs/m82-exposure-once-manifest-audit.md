@@ -39,3 +39,5 @@ Use M37 with an exposure-required profile or switch:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireExposureOnce
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile exposure-callback
 ```
+
+After M83, missing manifest flags also produce targeted `nextActions` that tell the operator which capture option to rerun.

@@ -978,3 +978,12 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - This prevents `38-exposure-once.txt` from satisfying callback-readiness audits unless the runtime capture manifest also proves `-IncludeExposureOnce` was used and completed.
 - Static audit verifies the manifest flag and required-step contracts.
 - Added `docs/m82-exposure-once-manifest-audit.md`.
+
+## M83 Implementation Alignment Note
+
+- `scripts/audit-evidence-pack.ps1` now gives targeted next actions for M82 manifest failures.
+- `runtime manifest required steps` points operators to rerun capture until every required output has a matching non-skipped zero-exit manifest step.
+- `send manifest flag` points operators to rerun runtime capture with `-IncludeSend -FailOnSenderRisk`.
+- `exposure once manifest flag` points operators to rerun runtime capture with `-IncludeExposureOnce`.
+- Static audit verifies those next-action mappings.
+- Added `docs/m83-manifest-next-actions.md`.
