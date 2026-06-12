@@ -527,3 +527,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added an operational smoke checklist for the current MVP loop.
 - Checklist covers command, planning, sending, exposure callback, review callback, weak review priority, and `/today` state evidence.
 - Checklist records current runtime blocker: Node.js/npm are not available in this workspace.
+
+## M19 Implementation Alignment Note
+
+- Review answer persistence increments `daily_learning_states.reviewed_count`.
+- Duplicate or stale answer callbacks do not increment reviewed count.
+- Review learning date is computed from the session user's timezone.
+- Planning, sender, and review now own separate daily state counters: target/carryover/backlog, exposed, reviewed.

@@ -175,6 +175,7 @@ v0.1은 Exposure가 실제로 매일 발송되고, 선택적 Review와 carryover
 - [[M16 Implementation Log]]
 - [[M17 Implementation Log]]
 - [[M18 Implementation Log]]
+- [[M19 Implementation Log]]
 - [[Agent Work Plan]]
 - [[Product Requirements]]
 - [[Technical Architecture]]

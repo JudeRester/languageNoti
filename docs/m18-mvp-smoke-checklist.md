@@ -129,6 +129,7 @@ Expected evidence:
 - `review_session_items.first_interaction_at` is set once.
 - `review_answers` has one row per answered sequence.
 - Duplicate answer taps do not create duplicate answers.
+- Duplicate answer taps do not increment `daily_learning_states.reviewed_count`.
 - `response_time_ms` is recorded only from review message timing.
 - `vocabulary_items.last_reviewed_at`, `review_count`, and `mistake_count` update according to answer result.
 - `rv:*` callback from another Telegram user is rejected as stale.
@@ -158,12 +159,11 @@ Expected evidence:
 - Before planning: target comes from settings.
 - After planning: target, carryover, and backlog counts come from `daily_learning_states`.
 - After send: exposed count increases.
-- After review: reviewed count is still pending unless a later slice adds daily reviewed count updates.
+- After review: reviewed count increases when a new answer is recorded.
 
 ## Known Gaps
 
 - The current local workspace cannot run npm commands.
 - Prisma migration files are not generated yet.
-- `daily_learning_states.reviewed_count` is not incremented from review answers yet.
 - There is no separate carryover/backlog history table.
 - Recurring cron scheduling is not part of this runbook.

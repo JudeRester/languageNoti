@@ -23,6 +23,5 @@ The checklist itself cannot be executed in this workspace because `node` and `np
 
 ## Next Work
 
-1. Add `daily_learning_states.reviewed_count` updates from review answers.
-2. Run the M18 checklist in a real local runtime.
-3. Generate Prisma migration files once npm/Prisma are available.
+1. Run the M18 checklist in a real local runtime.
+2. Generate Prisma migration files once npm/Prisma are available.

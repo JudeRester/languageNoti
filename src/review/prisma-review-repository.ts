@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
+import { getLocalDate, type LocalDate } from "../time/local-date.js";
 import type { CreateReviewSessionInput, ReviewRepository, SaveReviewAnswerInput } from "./review-repository.js";
 import type { ReviewAnswerRecord, ReviewItem, ReviewSessionRecord, ReviewSessionStatus } from "./review-types.js";
 
@@ -161,6 +162,11 @@ export class PrismaReviewRepository implements ReviewRepository {
           items: {
             where: { sequence: input.sequence },
           },
+          user: {
+            include: {
+              settings: true,
+            },
+          },
         },
       });
       const item = session?.items[0];
@@ -209,6 +215,29 @@ export class PrismaReviewRepository implements ReviewRepository {
             lastReviewedAt: input.answeredAt,
             reviewCount: { increment: 1 },
             ...(input.result === "known" ? {} : { mistakeCount: { increment: 1 } }),
+          },
+        });
+        const learningDate = localDateToDbDate(getLocalDate(input.answeredAt, session.user.timezone));
+        await tx.dailyLearningState.upsert({
+          where: {
+            userId_learningDate: {
+              userId: session.userId,
+              learningDate,
+            },
+          },
+          create: {
+            userId: session.userId,
+            learningDate,
+            targetCount: session.user.settings?.dailyTargetCount ?? 0,
+            exposedCount: 0,
+            reviewedCount: 1,
+            carryoverCount: 0,
+            backlogCount: 0,
+          },
+          update: {
+            reviewedCount: {
+              increment: 1,
+            },
           },
         });
         return mapAnswer(answer);
@@ -331,4 +360,8 @@ function mapAnswer(answer: PrismaReviewAnswer): ReviewAnswerRecord {
 
 function isUniqueConstraintError(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
+}
+
+function localDateToDbDate(date: LocalDate): Date {
+  return new Date(`${date}T00:00:00.000Z`);
 }

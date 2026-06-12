@@ -158,6 +158,7 @@ describe("PrismaReviewRepository", () => {
 
   it("returns stale when saving an answer for a non-current session", async () => {
     const answerCreates: unknown[] = [];
+    const dailyUpserts: unknown[] = [];
     const repository = new PrismaReviewRepository(
       fakePrisma({
         reviewSessionFindFirst: async () => null,
@@ -165,16 +166,22 @@ describe("PrismaReviewRepository", () => {
           answerCreates.push(input);
           return makeAnswer();
         },
+        dailyLearningStateUpsert: async (input) => {
+          dailyUpserts.push(input);
+          return {};
+        },
       }),
     );
 
     await expect(repository.saveAnswer(makeSaveAnswerInput())).resolves.toBe("stale");
     expect(answerCreates).toHaveLength(0);
+    expect(dailyUpserts).toHaveLength(0);
   });
 
   it("creates answers and updates session item, session, and vocabulary state", async () => {
     const calls: Record<string, unknown[]> = {
       answerCreate: [],
+      dailyUpsert: [],
       itemUpdateMany: [],
       sessionUpdate: [],
       vocabularyUpdate: [],
@@ -196,6 +203,10 @@ describe("PrismaReviewRepository", () => {
         },
         vocabularyItemUpdate: async (input) => {
           calls.vocabularyUpdate.push(input);
+          return {};
+        },
+        dailyLearningStateUpsert: async (input) => {
+          calls.dailyUpsert.push(input);
           return {};
         },
       }),
@@ -231,9 +242,102 @@ describe("PrismaReviewRepository", () => {
         mistakeCount: { increment: 1 },
       },
     });
+    expect(calls.dailyUpsert[0]).toMatchObject({
+      where: {
+        userId_learningDate: {
+          userId: "user_1",
+          learningDate: new Date("2026-06-12T00:00:00.000Z"),
+        },
+      },
+      create: {
+        userId: "user_1",
+        learningDate: new Date("2026-06-12T00:00:00.000Z"),
+        targetCount: 10,
+        exposedCount: 0,
+        reviewedCount: 1,
+        carryoverCount: 0,
+        backlogCount: 0,
+      },
+      update: {
+        reviewedCount: { increment: 1 },
+      },
+    });
+  });
+
+  it("uses the session user's local date for review daily state", async () => {
+    const dailyUpserts: unknown[] = [];
+    const answeredAt = new Date("2026-06-11T15:30:00.000Z");
+    const repository = new PrismaReviewRepository(
+      fakePrisma({
+        reviewSessionFindFirst: async () =>
+          makeSession({
+            items: [makeSessionItem()],
+            timezone: "Asia/Seoul",
+          }),
+        reviewAnswerCreate: async () => ({ ...makeAnswer(), answeredAt }),
+        dailyLearningStateUpsert: async (input) => {
+          dailyUpserts.push(input);
+          return {};
+        },
+      }),
+    );
+
+    await expect(repository.saveAnswer(makeSaveAnswerInput({ answeredAt }))).resolves.toMatchObject({
+      answeredAt,
+    });
+
+    expect(dailyUpserts[0]).toMatchObject({
+      where: {
+        userId_learningDate: {
+          userId: "user_1",
+          learningDate: new Date("2026-06-12T00:00:00.000Z"),
+        },
+      },
+      create: {
+        learningDate: new Date("2026-06-12T00:00:00.000Z"),
+      },
+      update: {
+        reviewedCount: { increment: 1 },
+      },
+    });
+  });
+
+  it("falls back to target count zero when review creates daily state without settings", async () => {
+    const dailyUpserts: unknown[] = [];
+    const repository = new PrismaReviewRepository(
+      fakePrisma({
+        reviewSessionFindFirst: async () =>
+          makeSession({
+            items: [makeSessionItem()],
+            settings: null,
+          }),
+        dailyLearningStateUpsert: async (input) => {
+          dailyUpserts.push(input);
+          return {};
+        },
+      }),
+    );
+
+    await expect(repository.saveAnswer(makeSaveAnswerInput())).resolves.toMatchObject({
+      sessionId: "review_1",
+    });
+
+    expect(dailyUpserts[0]).toMatchObject({
+      create: {
+        targetCount: 0,
+        exposedCount: 0,
+        reviewedCount: 1,
+        carryoverCount: 0,
+        backlogCount: 0,
+      },
+      update: {
+        reviewedCount: { increment: 1 },
+      },
+    });
   });
 
   it("returns duplicate only when a P2002 answer already exists", async () => {
+    const dailyUpserts: unknown[] = [];
     const repository = new PrismaReviewRepository(
       fakePrisma({
         reviewSessionFindFirst: async () => makeSession({ items: [makeSessionItem()] }),
@@ -241,10 +345,15 @@ describe("PrismaReviewRepository", () => {
           throw { code: "P2002" };
         },
         reviewAnswerFindUnique: async () => ({ id: "answer_1" }),
+        dailyLearningStateUpsert: async (input) => {
+          dailyUpserts.push(input);
+          return {};
+        },
       }),
     );
 
     await expect(repository.saveAnswer(makeSaveAnswerInput())).resolves.toBe("duplicate");
+    expect(dailyUpserts).toHaveLength(0);
   });
 
   it("updates terminal session statuses only from active sessions", async () => {
@@ -302,6 +411,7 @@ function fakePrisma(overrides: {
   reviewAnswerFindUnique?: (input: unknown) => Promise<unknown>;
   reviewAnswerFindMany?: (input: unknown) => Promise<unknown[]>;
   vocabularyItemUpdate?: (input: unknown) => Promise<unknown>;
+  dailyLearningStateUpsert?: (input: unknown) => Promise<unknown>;
 }): PrismaClient {
   const prisma = {
     $transaction: async (fn: (tx: PrismaClient) => Promise<unknown>) => fn(prisma as unknown as PrismaClient),
@@ -324,12 +434,22 @@ function fakePrisma(overrides: {
     vocabularyItem: {
       update: overrides.vocabularyItemUpdate ?? (async () => ({})),
     },
+    dailyLearningState: {
+      upsert: overrides.dailyLearningStateUpsert ?? (async () => ({})),
+    },
   };
 
   return prisma as unknown as PrismaClient;
 }
 
-function makeSession(input: { items?: unknown[]; sourceExposureBatchId?: string | null } = {}) {
+function makeSession(
+  input: {
+    items?: unknown[];
+    sourceExposureBatchId?: string | null;
+    settings?: { dailyTargetCount: number } | null;
+    timezone?: string;
+  } = {},
+) {
   return {
     id: "review_1",
     userId: "user_1",
@@ -339,6 +459,10 @@ function makeSession(input: { items?: unknown[]; sourceExposureBatchId?: string 
     startedAt: now,
     expiresAt,
     lastInteractionAt: now,
+    user: {
+      timezone: input.timezone ?? "Asia/Seoul",
+      settings: input.settings === undefined ? { dailyTargetCount: 10 } : input.settings,
+    },
     items: input.items ?? [makeSessionItem(), makeSessionItem({ vocabularyItemId: "vocab_2", sequence: 2, termSnapshot: "word2", meaningSnapshot: "meaning2" })],
   };
 }
@@ -372,13 +496,13 @@ function makeAnswer() {
   };
 }
 
-function makeSaveAnswerInput() {
+function makeSaveAnswerInput(input: { answeredAt?: Date } = {}) {
   return {
     sessionId: "review_1",
     sequence: 1,
     result: "unsure" as const,
     responseTimeMs: 5000,
     hintUsed: true,
-    answeredAt: now,
+    answeredAt: input.answeredAt ?? now,
   };
 }
