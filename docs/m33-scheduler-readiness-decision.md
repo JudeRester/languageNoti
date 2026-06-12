@@ -1,0 +1,167 @@
+# M33 Scheduler Readiness Decision
+
+Status: draft
+
+## Goal
+
+Define when the MVP may move from manual `plan:once` / `send:once` operation to a recurring scheduler, and document the send failure boundaries that must be closed first.
+
+This decision exists because the scheduler is only a trigger. The correctness boundary is:
+
+```text
+claim due batch -> send Telegram message -> record sent/failed state -> produce evidence
+```
+
+## Current Decision
+
+Do not enable recurring scheduling for the 1-user pilot yet.
+
+Use manual operation:
+
+```powershell
+npm run plan:once
+npm run send:once
+```
+
+Manual run-once operation remains the MVP pilot default until this document is promoted from `draft` to `accepted`.
+
+## Current Implementation Boundary
+
+The sender currently supports:
+
+- Claiming one due `scheduled` batch with an atomic database update.
+- Moving the claimed batch to `sending`.
+- Recording `locked_at`, `lock_owner`, and incrementing `attempt_count`.
+- Sending one Telegram message for the claimed batch.
+- Marking the batch `sent` only when `id + status=sending + lock_owner` still match.
+- Recording exposure events and vocabulary exposure counts after a successful send.
+- Marking the batch `failed` only when `id + status=sending + lock_owner` still match.
+- Storing failure reason and optional `retry_after` metadata in `last_error`.
+- Skipping paused or blocked users during due batch claim.
+
+The sender currently does not support:
+
+- Automatically retrying `failed` batches.
+- Scheduling a future retry from Telegram `retry_after`.
+- Recovering stale `sending` locks after process crash.
+- Reconciling the case where Telegram send succeeded but the process died before `markBatchSent`.
+- Recomputing allowed-window or max-pings/day limits at send time independently from the planned batch.
+- Running a recurring loop with operator rate controls.
+
+## Recurring Scheduler Go Criteria
+
+Recurring scheduling can be considered only after all items are true:
+
+- M18 smoke checklist has passed in a real runtime.
+- M20 pilot readiness has a dated go decision.
+- `send:once` has evidence that re-running it does not resend already sent batches.
+- A stale `sending` lock policy is implemented or an explicit manual recovery procedure is accepted.
+- Telegram blocked, rate-limited, and network timeout paths have evidence from tests or sandbox-safe mocks.
+- The operator can pause all sends within 10 minutes.
+- There is a written max loop frequency and max batches per run.
+- There is evidence that allowed-window and max-pings/day gates are enforced by planning and remain valid at send time.
+- There is a stop procedure for repeated failures.
+
+## Required Recurring Trigger Contract
+
+Before any recurring trigger is enabled, write the exact contract for:
+
+- Trigger type: node-cron, VPS cron, GitHub Actions, hosted scheduler, or worker loop.
+- Loop frequency.
+- Timezone used by the trigger.
+- Whether the trigger runs `plan`, `send`, or `plan -> send`.
+- Maximum batches per send run.
+- Overlap prevention if a previous run is still active.
+- `lock_owner` naming convention.
+- Catch-up behavior after downtime.
+- Stop switch and operator command sequence.
+- Evidence location for every automatic run.
+
+Until this contract exists, recurring scheduling is no-go even if manual `send:once` works.
+
+## No-Go Criteria
+
+Do not enable recurring scheduling if any item is true:
+
+- Runtime build, tests, migration, or preflight are missing.
+- Telegram sandbox smoke has not been captured.
+- Any batch can be sent twice by repeated `send:once`.
+- Any `sending` batch can remain indefinitely without an operator-visible recovery path.
+- Failed batches are retried automatically without a cap.
+- Rate-limited sends can loop faster than Telegram's `retry_after`.
+- The operator cannot inspect `exposure_batches.status`, `attempt_count`, `last_error`, `locked_at`, and `lock_owner`.
+- The pilot user cannot pause sends.
+
+## Stale Sending Lock Policy
+
+Current policy for v0.1 pilot:
+
+- Treat stale `sending` batches as a stop condition, not as an automatic retry target.
+- Do not reset a `sending` batch to `scheduled` without operator review.
+- Before any manual recovery, inspect Telegram evidence for the batch's `telegram_message_id`, user-visible message, and DB `sent_at`.
+- If Telegram delivery is confirmed but DB is still `sending`, prefer a manual DB correction with evidence rather than resending.
+- If Telegram delivery is not confirmed, write a recovery note before deciding whether to mark `failed` or reschedule.
+
+Future implementation may add:
+
+- `next_attempt_at`
+- `max_attempts`
+- `failure_reason`
+- `last_failure_at`
+- an operator command or job to list stale locks
+- a recovery command that requires an explicit batch id
+
+## Failure Handling Policy
+
+For the current MVP:
+
+- `blocked`: mark failed, stop sending to that user until operator review.
+- `rate_limited`: mark failed with `retry_after` metadata; do not automatic-loop retry in v0.1.
+- `network`: mark failed; operator decides whether to reschedule after checking Telegram visibility.
+- `unknown`: mark failed and require operator review.
+
+Automatic retries are deferred because accidental duplicate Telegram messages are worse for the MVP pilot than a missed exposure.
+
+## Manual Pilot Procedure
+
+Daily pilot sending should remain:
+
+1. Run `npm run plan:once`.
+2. Inspect planned batches.
+3. Run `npm run send:once`.
+4. Inspect sent, failed, and still-scheduled batches.
+5. Record duplicate-send check.
+6. Stop if any batch is stuck in `sending`, repeatedly `failed`, or inconsistent with Telegram evidence.
+
+## Evidence Queries
+
+Use the M21 evidence pack and include this focused query before any recurring scheduler decision:
+
+```sql
+select
+  id,
+  user_id,
+  learning_date,
+  scheduled_for,
+  status,
+  sent_at,
+  telegram_message_id,
+  attempt_count,
+  locked_at,
+  lock_owner,
+  last_error
+from exposure_batches
+order by scheduled_for desc, created_at desc
+limit 50;
+```
+
+Decision evidence must include:
+
+- Runtime command output.
+- Telegram sandbox screenshots or redacted logs.
+- The focused `exposure_batches` query.
+- Duplicate-send query output.
+- Concurrent claim or repeated-run evidence showing duplicate count zero.
+- Stale `sending` lock simulation or accepted manual recovery evidence.
+- Rate-limit mock or sandbox-safe evidence.
+- Operator decision: keep manual / enable recurring / stop.

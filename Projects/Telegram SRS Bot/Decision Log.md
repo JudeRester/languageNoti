@@ -28,6 +28,21 @@ The scheduler trigger is intentionally not locked yet. `node-cron` remains a can
 
 The stack decision is implemented in code and docs, but not fully runtime-proven in this workspace because Node.js, npm, Docker, psql, and a Telegram sandbox token are not available here.
 
+## 2026-06-12 scheduler readiness addendum
+
+### Decision: keep recurring scheduling disabled for the 1-user pilot by default
+
+Manual `plan:once` and `send:once` remain the pilot operation path until M33 scheduler readiness is accepted with runtime evidence.
+
+Reason:
+
+- The sender can atomically claim due batches and record sent/failed outcomes.
+- The sender does not yet automatically retry failed batches.
+- The sender does not yet recover stale `sending` locks.
+- A missed exposure is safer for the pilot than an accidental duplicate Telegram notification.
+
+Recurring trigger selection remains deferred until the DB-backed `claim -> send -> record` path is proven and the operator accepts the remaining retry/stale-lock policy.
+
 ## 2026-06-12
 
 ### 결정: AI는 v0.1 범위에서 제외한다

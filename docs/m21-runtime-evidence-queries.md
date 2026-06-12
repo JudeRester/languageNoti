@@ -127,6 +127,8 @@ Run sending:
 npm run send:once *>&1 | Tee-Object "$evidence/12-send-once.txt"
 ```
 
+Recurring scheduling is not part of this evidence pack. Use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md) before enabling any recurring trigger.
+
 Optional combined run:
 
 ```powershell

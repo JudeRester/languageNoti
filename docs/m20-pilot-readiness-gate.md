@@ -37,6 +37,8 @@ Out of scope:
 - Payment, social features, leaderboard, or dashboard
 - Automated recurring cron beyond manually triggered `plan:once` and `send:once`, unless the operator explicitly accepts the extra risk
 
+For the recurring scheduler decision, use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md).
+
 ## Required Preflight
 
 Runtime:
@@ -167,7 +169,7 @@ Manual pilot launch:
 Manual daily operation:
 
 - Prefer one explicit `plan:once` and one explicit `send:once` operation per day.
-- Do not enable recurring cron for the pilot unless a separate scheduler readiness decision is written.
+- Do not enable recurring cron for the pilot unless M33 is accepted with dated evidence.
 - Keep command output and DB evidence for each send day.
 
 Safe stop:

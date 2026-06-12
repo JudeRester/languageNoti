@@ -644,3 +644,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Documented why Python, SQLite, web-first, hosted scheduler-first, and AI-first approaches are deferred.
 - Updated `Implementation Plan.md` so Telegraf is no longer presented as an active equal option.
 - Scheduler trigger remains undecided until DB-backed claim/send/record runtime evidence exists.
+
+## M33 Implementation Alignment Note
+
+- Added `docs/m33-scheduler-readiness-decision.md`.
+- Kept recurring scheduling deferred for the 1-user pilot.
+- Documented current sender support and missing automatic retry/stale `sending` recovery.
+- Added go/no-go criteria before enabling any recurring trigger.
+- Updated M10, M20, M21, and the risk register to point at the scheduler readiness decision.

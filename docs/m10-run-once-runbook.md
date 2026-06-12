@@ -39,3 +39,4 @@ The current workspace environment does not expose Node.js/npm, so these commands
 - This is not a recurring scheduler.
 - Carryover/backlog selection is not yet included in the runner input.
 - Failed batch retry and stale sending lock recovery are not included.
+- Use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md) before enabling any recurring trigger.
