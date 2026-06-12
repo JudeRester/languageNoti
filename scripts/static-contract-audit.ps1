@@ -392,6 +392,17 @@ if (Test-Path -LiteralPath "src/app.ts") {
 if (Test-Path -LiteralPath "scripts/audit-evidence-pack.ps1") {
   $evidenceAudit = Read-RequiredText "scripts/audit-evidence-pack.ps1"
 
+  $checks += Test-TextPattern "audit runtime precheck gate switch" $evidenceAudit '\[switch\]\$RequireRuntimePrecheckGate' "Evidence audit exposes RequireRuntimePrecheckGate."
+  $checks += Test-TextPattern "audit runtime-base requires precheck gate" $evidenceAudit 'name = "runtime-base"[\s\S]*RequireRuntimePrecheckGate' "runtime-base profile requires the runtime precheck gate."
+  $checks += Test-TextPattern "audit pre-m42 requires precheck gate" $evidenceAudit 'name = "pre-m42"[\s\S]*RequireRuntimePrecheckGate' "pre-m42 profile requires the runtime precheck gate."
+  $checks += Test-TextPattern "audit pre-m20 requires precheck gate" $evidenceAudit 'name = "pre-m20"[\s\S]*RequireRuntimePrecheckGate' "pre-m20 profile requires the runtime precheck gate."
+  $checks += Test-TextPattern "audit exposure callback requires precheck gate" $evidenceAudit 'name = "exposure-callback"[\s\S]*RequireRuntimePrecheckGate' "exposure-callback profile requires the runtime precheck gate."
+  $checks += Test-TextPattern "audit default requires precheck gate" $evidenceAudit 'Profile\.Trim\(\)\.Length -eq 0[\s\S]*RequireRuntimePrecheckGate = \$true' "Default evidence audit requires the runtime precheck gate."
+  $checks += Test-TextPattern "audit precheck summary gated failure" $evidenceAudit 'Test-PrecheckSummary[\s\S]*RequiredGate[\s\S]*"fail"' "Evidence audit can fail missing or failed runtime precheck summaries when the gate is required."
+  $checks += Test-TextPattern "audit blocker card required file" $evidenceAudit 'Test-File "runtime blocker card" "RUNTIME-BLOCKERS\.md"' "Evidence audit requires RUNTIME-BLOCKERS.md."
+  $checks += Test-TextPattern "audit blocker status function" $evidenceAudit 'function Test-RuntimeBlockerCardStatus' "Evidence audit checks RUNTIME-BLOCKERS.md status."
+  $checks += Test-TextPattern "audit blocker status exact gate" $evidenceAudit 'PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED' "Evidence audit requires the exact blocker-card passed status."
+  $checks += Test-TextPattern "audit blocker next action" $evidenceAudit 'update-runtime-blockers\.ps1' "Evidence audit next actions point operators to blocker refresh."
   $checks += Test-TextPattern "audit callback smoke switch" $evidenceAudit '\[switch\]\$RequireCallbackSmoke' "Evidence audit exposes RequireCallbackSmoke."
   $checks += Test-TextPattern "audit pre-m42 requires callback smoke" $evidenceAudit 'name = "pre-m42"[\s\S]*RequireCallbackSmoke' "pre-m42 profile requires callback smoke evidence."
   $checks += Test-TextPattern "audit pre-m20 requires callback smoke" $evidenceAudit 'name = "pre-m20"[\s\S]*RequireCallbackSmoke' "pre-m20 profile requires callback smoke evidence."

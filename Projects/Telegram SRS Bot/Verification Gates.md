@@ -12,7 +12,7 @@ This document reflects the current implementation and evidence tooling through M
 - Compatibility alias: `/archive` may behave like `/remove`, but it is not required MVP evidence
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
 - Runtime verification is still pending because the current workspace does not expose Node.js/npm, Docker/PostgreSQL, or a Telegram sandbox bot
-- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M80 helpers, but these helpers do not replace real runtime or Telegram evidence
+- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M81 helpers, but these helpers do not replace real runtime or Telegram evidence
 
 ## Evidence Levels
 
@@ -52,6 +52,7 @@ Required evidence:
 - Generated evidence folders preserve `00-runtime-evidence-precheck.*` triage outputs.
 - Existing evidence folders can refresh `00-runtime-evidence-precheck.*` and `RUNTIME-BLOCKERS.md` after blockers are fixed.
 - Runtime precheck next-step output includes blocker refresh before runtime capture.
+- Evidence audit fails if runtime precheck or `RUNTIME-BLOCKERS.md` still reports required blockers.
 - Evidence audit summarizes precheck blockers without treating them as runtime proof.
 - Runtime precheck and diagnostics can print action hints for clearing blockers.
 - Generated evidence folders include `RUNTIME-BLOCKERS.md` as optional handoff context.
@@ -293,6 +294,7 @@ Use these documents as the authoritative collection flow:
 - `docs/m78-operator-callback-evidence-alignment.md`: operator callback evidence alignment
 - `docs/m79-runtime-blocker-source-summary.md`: runtime blocker refresh and source summary
 - `docs/m80-precheck-refresh-handoff-alignment.md`: precheck refresh handoff alignment
+- `docs/m81-precheck-blocker-audit-gate.md`: precheck blocker audit gate
 - `docs/m51-unrecorded-send-outcome.md`: sender unrecorded outcome handling
 - `docs/m52-exposure-once-unrecorded-exit.md`: shared sender exit semantics for `send:once` and `exposure:once`
 - `docs/m53-capture-manifest-on-failure.md`: runtime capture manifest preservation on failure

@@ -15,6 +15,7 @@ param(
   [switch]$RequireDailyPilotLog,
   [switch]$RequireFinalMetrics,
   [switch]$RequirePilotMetrics,
+  [switch]$RequireRuntimePrecheckGate,
   [switch]$AllowSkipInstall,
   [switch]$WarnOnly,
   [switch]$Json,
@@ -84,6 +85,9 @@ function Get-NextActionForFailure {
     }
     "^runtime manifest" {
       return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 from a clean worktree; do not treat dry-run, dirty, stopped, or failed manifests as passing evidence." "docs/m36-runtime-evidence-capture.md"
+    }
+    "^runtime evidence precheck summary$|^runtime blocker card$|^runtime blocker status$" {
+      return New-NextAction $Check.name "Run scripts/update-runtime-blockers.ps1 for this evidence folder until RUNTIME-BLOCKERS.md says PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED." "docs/m64-runtime-blocker-card.md"
     }
     "^plan once$|^sender state before send$|^send once$" {
       return New-NextAction $Check.name "Collect send-path evidence with plan:once, sender-state diagnostic, and send:once; prefer capture-runtime-evidence.ps1 -IncludeSend -FailOnSenderRisk." "NEXT-RUNTIME-STEPS.md"
@@ -155,19 +159,19 @@ function Get-AuditProfiles {
     [pscustomobject]@{
       name = "runtime-base"
       aliases = @("RuntimeBase")
-      requiresSwitches = @()
+      requiresSwitches = @("RequireRuntimePrecheckGate")
       when = "Baseline runtime evidence audit."
     },
     [pscustomobject]@{
       name = "pre-m42"
       aliases = @("PreM42")
-      requiresSwitches = @("RequireSend", "RequireExposureOnce", "RequireTelegramSmoke", "RequireCallbackSmoke", "RequireDbEvidence", "RequireDataNotice", "RequireStopDrill")
+      requiresSwitches = @("RequireRuntimePrecheckGate", "RequireSend", "RequireExposureOnce", "RequireTelegramSmoke", "RequireCallbackSmoke", "RequireDbEvidence", "RequireDataNotice", "RequireStopDrill")
       when = "After runtime/send/Telegram evidence and before M42 review."
     },
     [pscustomobject]@{
       name = "pre-m20"
       aliases = @("PreM20")
-      requiresSwitches = @("RequireSend", "RequireExposureOnce", "RequireTelegramSmoke", "RequireCallbackSmoke", "RequireDbEvidence", "RequirePilotDecision", "RequireDataNotice", "RequireDecisionMatrix", "RequireStopDrill")
+      requiresSwitches = @("RequireRuntimePrecheckGate", "RequireSend", "RequireExposureOnce", "RequireTelegramSmoke", "RequireCallbackSmoke", "RequireDbEvidence", "RequirePilotDecision", "RequireDataNotice", "RequireDecisionMatrix", "RequireStopDrill")
       when = "After M42 matrix and M20 decision are filled."
     },
     [pscustomobject]@{
@@ -197,7 +201,7 @@ function Get-AuditProfiles {
     [pscustomobject]@{
       name = "exposure-callback"
       aliases = @("ExposureCallback")
-      requiresSwitches = @("RequireSend", "RequireExposureOnce", "RequireTelegramSmoke", "RequireCallbackSmoke")
+      requiresSwitches = @("RequireRuntimePrecheckGate", "RequireSend", "RequireExposureOnce", "RequireTelegramSmoke", "RequireCallbackSmoke")
       when = "Intermediate audit for exposure-once and callback evidence."
     }
   )
@@ -237,6 +241,7 @@ function Enable-ProfileRequirement {
     "RequireDailyPilotLog" { $script:RequireDailyPilotLog = $true }
     "RequireFinalMetrics" { $script:RequireFinalMetrics = $true }
     "RequirePilotMetrics" { $script:RequirePilotMetrics = $true }
+    "RequireRuntimePrecheckGate" { $script:RequireRuntimePrecheckGate = $true }
     default { throw "Unknown audit profile requirement: $Name" }
   }
 }
@@ -339,10 +344,13 @@ function Test-Manifest {
 }
 
 function Test-PrecheckSummary {
+  param([bool]$RequiredGate = $false)
+
   $precheck = Read-JsonFile "00-runtime-evidence-precheck.json"
   if ($null -eq $precheck) {
+    $status = if ($RequiredGate) { "fail" } else { "warn" }
     return @(
-      (New-Check "runtime evidence precheck summary" "warn" "00-runtime-evidence-precheck.json is missing or invalid." $false)
+      (New-Check "runtime evidence precheck summary" $status "00-runtime-evidence-precheck.json is missing or invalid." $RequiredGate)
     )
   }
 
@@ -358,7 +366,7 @@ function Test-PrecheckSummary {
 
   if ($precheck.ok -eq $true -and $requiredFailures -eq 0) {
     return @(
-      (New-Check "runtime evidence precheck summary" "pass" "Precheck reported ok=true; warnings=$warnings." $false)
+      (New-Check "runtime evidence precheck summary" "pass" "Precheck reported ok=true; warnings=$warnings." $RequiredGate)
     )
   }
 
@@ -373,9 +381,28 @@ function Test-PrecheckSummary {
     ""
   }
 
+  $status = if ($RequiredGate) { "fail" } else { "warn" }
   return @(
-    (New-Check "runtime evidence precheck summary" "warn" "Precheck did not pass at evidence-folder creation: requiredFailures=$requiredFailures; warnings=$warnings.$failureDetail" $false)
+    (New-Check "runtime evidence precheck summary" $status "Precheck did not pass: requiredFailures=$requiredFailures; warnings=$warnings.$failureDetail" $RequiredGate)
   )
+}
+
+function Test-RuntimeBlockerCardStatus {
+  param([bool]$RequiredGate = $false)
+
+  $path = Join-Path $EvidencePath "RUNTIME-BLOCKERS.md"
+  if (!(Test-Path -LiteralPath $path)) {
+    $status = if ($RequiredGate) { "fail" } else { "warn" }
+    return New-Check "runtime blocker status" $status "RUNTIME-BLOCKERS.md is missing." $RequiredGate
+  }
+
+  $content = Get-Content -LiteralPath $path -Raw
+  if ($content -match "Status:\s+PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED") {
+    return New-Check "runtime blocker status" "pass" "RUNTIME-BLOCKERS.md has the precheck-passed status." $RequiredGate
+  }
+
+  $status = if ($RequiredGate) { "fail" } else { "warn" }
+  return New-Check "runtime blocker status" $status "RUNTIME-BLOCKERS.md does not say PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED." $RequiredGate
 }
 
 function Test-StaticContractSummary {
@@ -523,6 +550,9 @@ if (!(Test-Path -LiteralPath $EvidencePath)) {
 }
 
 Enable-AuditProfile $Profile
+if ($Profile.Trim().Length -eq 0) {
+  $RequireRuntimePrecheckGate = $true
+}
 
 $checks = @()
 $checks += Test-File "commit metadata" "commit.txt"
@@ -537,8 +567,9 @@ $checks += Test-StaticContractSummary
 $checks += Test-File "runtime evidence precheck text" "00-runtime-evidence-precheck.txt" $false
 $checks += Test-File "runtime evidence precheck json" "00-runtime-evidence-precheck.json" $false
 $checks += Test-File "runtime evidence precheck exit codes" "00-runtime-evidence-precheck-exit-codes.txt" $false
-$checks += Test-PrecheckSummary
-$checks += Test-File "runtime blocker card" "RUNTIME-BLOCKERS.md" $false
+$checks += Test-PrecheckSummary $RequireRuntimePrecheckGate
+$checks += Test-File "runtime blocker card" "RUNTIME-BLOCKERS.md" $RequireRuntimePrecheckGate
+$checks += Test-RuntimeBlockerCardStatus $RequireRuntimePrecheckGate
 
 $runtimeFiles = @(
   @("npm install", "01-npm-install.txt"),

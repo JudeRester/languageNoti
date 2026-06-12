@@ -47,7 +47,7 @@ The card includes:
 - refresh command
 - next valid command, shown as runtime capture only when no required failures remain
 
-`scripts/audit-evidence-pack.ps1` checks the card as optional handoff context.
+After M81, the default audit, `runtime-base`, `pre-m42`, `pre-m20`, and `exposure-callback` profiles require the card and fail unless it says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`. Other sidecar profiles may still report the card as context.
 
 ## Boundary
 

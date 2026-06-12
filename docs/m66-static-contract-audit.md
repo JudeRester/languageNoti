@@ -25,7 +25,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-au
 The audit checks:
 
 - required evidence scripts and docs
-- M60-M80 evidence handoff docs
+- M60-M81 evidence handoff docs
 - `package.json` Node/npm engines
 - required npm scripts for preflight, planning, sending, build, tests, Docker database, and Prisma
 - MVP bot command surface and absence of standalone `/review`
@@ -36,6 +36,7 @@ The audit checks:
 - non-empty wildcard evidence files
 - runtime blocker refresh command and card source-summary requirements
 - runtime precheck refresh-before-capture next-step output
+- evidence audit requirements for passed runtime precheck and blocker-card status
 - required Prisma models and enums
 - required Prisma table mappings
 - key uniqueness contracts for vocabulary, daily state, exposure batches, batch items, review sessions, and review answers
@@ -72,6 +73,8 @@ After M78, the static audit also checks that M42/M20 source docs and generated t
 After M79, the static audit also checks that runtime blocker cards can be refreshed, that blocker source summaries are generated, and that runtime runbooks route operators through blocker refresh before capture.
 
 After M80, the static audit also checks that `runtime-evidence-precheck.ps1` requires the blocker refresh script and prints refresh-before-capture next commands.
+
+After M81, the static audit also checks that evidence audit fails missing or failed runtime prechecks and requires a passed `RUNTIME-BLOCKERS.md` status.
 
 ## Boundary
 

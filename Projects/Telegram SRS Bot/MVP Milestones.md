@@ -962,3 +962,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Runtime precheck text output and JSON `nextCommands` now include blocker refresh before runtime capture.
 - Static audit verifies the precheck refresh-before-capture handoff ordering.
 - Added `docs/m80-precheck-refresh-handoff-alignment.md`.
+
+## M81 Implementation Alignment Note
+
+- `scripts/audit-evidence-pack.ps1` now fails missing, invalid, or failed runtime precheck summaries.
+- Evidence audit now requires `RUNTIME-BLOCKERS.md` to say `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
+- Audit next actions route precheck/blocker failures to `scripts/update-runtime-blockers.ps1`.
+- Static audit verifies the precheck/blocker audit gate.
+- Added `docs/m81-precheck-blocker-audit-gate.md`.

@@ -50,6 +50,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Operator callback evidence alignment: [docs/m78-operator-callback-evidence-alignment.md](./docs/m78-operator-callback-evidence-alignment.md)
 - Runtime blocker source summary: [docs/m79-runtime-blocker-source-summary.md](./docs/m79-runtime-blocker-source-summary.md)
 - Precheck refresh handoff alignment: [docs/m80-precheck-refresh-handoff-alignment.md](./docs/m80-precheck-refresh-handoff-alignment.md)
+- Precheck blocker audit gate: [docs/m81-precheck-blocker-audit-gate.md](./docs/m81-precheck-blocker-audit-gate.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 

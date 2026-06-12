@@ -62,9 +62,9 @@ Always checks:
 - README and checklist presence
 - static contract audit files as optional triage records
 - static contract audit JSON summary as optional contract context
-- runtime evidence precheck files as optional triage records
-- runtime evidence precheck JSON summary as optional blocker context
-- runtime blocker card as optional handoff context
+- runtime evidence precheck files
+- runtime evidence precheck JSON summary
+- runtime blocker card status
 - runtime command files `01` through `07`
 - `runtime-capture-manifest.json`
 - stopped capture failure state from `runtime-capture-manifest.json`
@@ -76,6 +76,7 @@ Always checks:
 
 With `-Profile pre-m42`:
 
+- passed runtime precheck and blocker-card status
 - send evidence
 - Telegram smoke evidence
 - callback smoke evidence
@@ -85,6 +86,7 @@ With `-Profile pre-m42`:
 
 With `-Profile pre-m20`:
 
+- passed runtime precheck and blocker-card status
 - send evidence
 - Telegram smoke evidence
 - callback smoke evidence
@@ -117,10 +119,15 @@ With `-Profile post-pilot`:
 
 With `-Profile exposure-callback`:
 
+- passed runtime precheck and blocker-card status
 - send evidence
 - exposure once evidence
 - Telegram smoke evidence
 - callback smoke evidence
+
+With the default audit or `-Profile runtime-base`:
+
+- passed runtime precheck and blocker-card status
 
 With `-RequireSend`:
 
