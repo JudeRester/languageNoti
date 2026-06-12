@@ -4,6 +4,7 @@ import type { VocabularyRepository } from "../repositories/vocabulary-repository
 import { getLocalDate } from "../time/local-date.js";
 import { formatHelpMessage, formatStartMessage, formatTodaySummary, formatVocabularyList } from "./messages.js";
 import { parseAddCommand } from "./parse-add-command.js";
+import { formatSettings, formatSettingsError, parseSettingsCommand } from "./settings-command.js";
 
 export type CommandContext = {
   profile: TelegramProfile;
@@ -39,13 +40,7 @@ export class CommandService {
 
     if (!parsed.ok) {
       return {
-        text: [
-          "단어를 이렇게 보내주세요.",
-          "",
-          "/add inevitable - 피할 수 없는",
-          "",
-          "뜻은 짧게 적어도 괜찮아요.",
-        ].join("\n"),
+        text: ["Send a word like this:", "", "/add inevitable - impossible to avoid", "", "Short meanings are fine."].join("\n"),
       };
     }
 
@@ -57,12 +52,12 @@ export class CommandService {
 
     if (result.status === "duplicate") {
       return {
-        text: [`이미 등록된 단어예요.`, "", `${result.item.term} - ${result.item.meaning}`].join("\n"),
+        text: ["Already saved.", "", `${result.item.term} - ${result.item.meaning}`].join("\n"),
       };
     }
 
     return {
-      text: [`추가했어요.`, "", `${result.item.term} - ${result.item.meaning}`, "", "/list에서 등록한 단어를 볼 수 있어요."].join("\n"),
+      text: ["Added.", "", `${result.item.term} - ${result.item.meaning}`, "", "Use /list to see active words."].join("\n"),
     };
   }
 
@@ -79,11 +74,25 @@ export class CommandService {
     return { text: formatTodaySummary(summary) };
   }
 
+  async settings(context: CommandContext, input: string): Promise<CommandResult> {
+    const user = await this.dependencies.users.ensureUserWithSettings(context.profile);
+    const parsed = parseSettingsCommand(input);
+    if (!parsed.ok) {
+      if (parsed.reason === "empty_update") {
+        return { text: formatSettings(user.settings) };
+      }
+      return { text: formatSettingsError() };
+    }
+
+    const settings = await this.dependencies.users.updateSettings(user.user.id, parsed.update);
+    return { text: ["Settings updated.", "", formatSettings(settings)].join("\n") };
+  }
+
   async pause(context: CommandContext): Promise<CommandResult> {
     const user = await this.dependencies.users.ensureUserWithSettings(context.profile);
     await this.dependencies.users.setUserStatus(user.user.id, "paused");
     return {
-      text: "알림을 잠시 멈췄어요.\n\n원할 때 /resume으로 다시 받을 수 있어요.",
+      text: "Notifications paused.\n\nUse /resume when you want them again.",
     };
   }
 
@@ -91,7 +100,7 @@ export class CommandService {
     const user = await this.dependencies.users.ensureUserWithSettings(context.profile);
     await this.dependencies.users.setUserStatus(user.user.id, "active");
     return {
-      text: "알림을 다시 켰어요.\n\n오늘은 가능한 만큼만 가볍게 이어갈게요.",
+      text: "Notifications active again.\n\nI will keep it light.",
     };
   }
 }

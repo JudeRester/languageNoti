@@ -16,6 +16,7 @@ import type {
 } from "../domain/types.js";
 import type { LocalDate } from "../time/local-date.js";
 import type { EnsureUserResult, UserRepository } from "./user-repository.js";
+import type { UpdateUserSettingsInput } from "./user-repository.js";
 import type { AddVocabularyResult, VocabularyRepository } from "./vocabulary-repository.js";
 
 export class InMemoryUserRepository implements UserRepository {
@@ -61,6 +62,20 @@ export class InMemoryUserRepository implements UserRepository {
     return updated;
   }
 
+  async updateSettings(userId: string, input: UpdateUserSettingsInput): Promise<UserSettingsRecord> {
+    const settings = this.settingsByUserId.get(userId);
+    if (!settings) {
+      throw new Error(`User settings not found: ${userId}`);
+    }
+
+    const updated = {
+      ...settings,
+      ...input,
+    };
+    this.settingsByUserId.set(userId, updated);
+    return updated;
+  }
+
   async getTodaySummary(userId: string, learningDate: LocalDate): Promise<TodaySummary> {
     const user = [...this.usersByTelegramId.values()].find((candidate) => candidate.id === userId);
     if (!user) {
@@ -68,9 +83,10 @@ export class InMemoryUserRepository implements UserRepository {
     }
 
     const activeVocabularyCount = this.vocabularyRepository?.countActiveVocabulary(userId) ?? 0;
+    const settings = this.settingsByUserId.get(userId) ?? createDefaultSettings(userId);
     return {
       learningDate,
-      targetCount: defaultDailyTargetCount,
+      targetCount: settings.dailyTargetCount,
       activeVocabularyCount,
       exposedCount: 0,
       reviewedCount: 0,

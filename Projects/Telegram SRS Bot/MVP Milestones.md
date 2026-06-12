@@ -580,3 +580,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - CI runs install, Prisma validate/generate/migrate deploy, runtime preflight, TypeScript build, and unit tests.
 - CI uses a non-secret dummy Telegram token with valid shape and does not send Telegram messages.
 - CI remains supporting evidence; M18/M20 still require real sandbox smoke before pilot go/no-go.
+
+## M26 Implementation Alignment Note
+
+- Added `/settings` as the MVP user-facing settings command.
+- Users can view and change N/day, allowed time window, and max pings/day.
+- Settings changes affect the next planning run; existing scheduled batches are not replanned by M26.
+- Added Prisma/in-memory settings update support and command/parser tests.

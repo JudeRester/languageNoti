@@ -16,7 +16,7 @@ import type {
   VocabularyItemRecord,
 } from "../domain/types.js";
 import type { LocalDate } from "../time/local-date.js";
-import type { EnsureUserResult, UserRepository } from "./user-repository.js";
+import type { EnsureUserResult, UpdateUserSettingsInput, UserRepository } from "./user-repository.js";
 import type { AddVocabularyResult, VocabularyRepository } from "./vocabulary-repository.js";
 
 type PrismaUser = Awaited<ReturnType<PrismaClient["user"]["findUniqueOrThrow"]>>;
@@ -79,6 +79,30 @@ export class PrismaUserRepository implements UserRepository {
       data: { status },
     });
     return mapUser(user);
+  }
+
+  async updateSettings(userId: string, input: UpdateUserSettingsInput): Promise<UserSettingsRecord> {
+    const updateData = {
+      ...(input.dailyTargetCount !== undefined ? { dailyTargetCount: input.dailyTargetCount } : {}),
+      ...(input.allowedWindowStart !== undefined ? { allowedWindowStart: input.allowedWindowStart } : {}),
+      ...(input.allowedWindowEnd !== undefined ? { allowedWindowEnd: input.allowedWindowEnd } : {}),
+      ...(input.maxPingsPerDay !== undefined ? { maxPingsPerDay: input.maxPingsPerDay } : {}),
+    };
+
+    const settings = await this.prisma.userSettings.upsert({
+      where: { userId },
+      create: {
+        userId,
+        dailyTargetCount: input.dailyTargetCount ?? defaultDailyTargetCount,
+        allowedWindowStart: input.allowedWindowStart ?? defaultAllowedWindowStart,
+        allowedWindowEnd: input.allowedWindowEnd ?? defaultAllowedWindowEnd,
+        maxPingsPerDay: input.maxPingsPerDay ?? defaultMaxPingsPerDay,
+        minPingIntervalMinutes: defaultMinPingIntervalMinutes,
+        carryoverEnabled: true,
+      },
+      update: updateData,
+    });
+    return mapSettings(settings);
   }
 
   async getTodaySummary(userId: string, learningDate: LocalDate): Promise<TodaySummary> {

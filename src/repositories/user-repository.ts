@@ -7,8 +7,13 @@ export type EnsureUserResult = {
   created: boolean;
 };
 
+export type UpdateUserSettingsInput = Partial<
+  Pick<UserSettingsRecord, "dailyTargetCount" | "allowedWindowStart" | "allowedWindowEnd" | "maxPingsPerDay">
+>;
+
 export type UserRepository = {
   ensureUserWithSettings(profile: TelegramProfile): Promise<EnsureUserResult>;
+  updateSettings(userId: string, input: UpdateUserSettingsInput): Promise<UserSettingsRecord>;
   setUserStatus(userId: string, status: Extract<UserStatus, "active" | "paused">): Promise<UserRecord>;
   getTodaySummary(userId: string, learningDate: LocalDate): Promise<TodaySummary>;
 };

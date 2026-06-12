@@ -34,6 +34,10 @@ export function createBot(
     await ctx.reply((await commands.today({ profile: profileFromContext(ctx), now: new Date() })).text);
   });
 
+  bot.command("settings", async (ctx) => {
+    await ctx.reply((await commands.settings({ profile: profileFromContext(ctx), now: new Date() }, ctx.message?.text ?? "")).text);
+  });
+
   bot.command("pause", async (ctx) => {
     await ctx.reply((await commands.pause({ profile: profileFromContext(ctx), now: new Date() })).text);
   });
