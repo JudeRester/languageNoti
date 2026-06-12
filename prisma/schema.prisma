@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  active
+  paused
+  blocked
+}
+
+enum VocabularyStatus {
+  active
+  archived
+}
+
+enum BatchStatus {
+  scheduled
+  sending
+  sent
+  skipped
+  failed
+}
+
+enum BatchSizeMode {
+  auto
+  manual
+}
+
+enum ExposureEventStatus {
+  sent
+  failed
+  skipped
+}
+
+enum ExposureEventSource {
+  scheduled
+  manual
+  carryover
+}
+
+enum ReviewSessionStatus {
+  active
+  completed
+  abandoned
+  expired
+}
+
+enum ReviewResult {
+  known
+  unsure
+  unknown
+}
+
+model User {
+  id             String               @id @default(cuid())
+  telegramUserId String               @unique @map("telegram_user_id") @db.VarChar(64)
+  username       String?              @db.VarChar(255)
+  firstName      String?              @map("first_name") @db.VarChar(255)
+  timezone       String               @default("Asia/Seoul") @db.VarChar(64)
+  status         UserStatus           @default(active)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  settings       UserSettings?
+  vocabulary     VocabularyItem[]
+  exposureBatches ExposureBatch[]
+  exposureEvents ExposureEvent[]
+  reviewSessions ReviewSession[]
+  dailyStates    DailyLearningState[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  userId                    String  @id @map("user_id")
+  dailyTargetCount          Int     @default(10) @map("daily_target_count")
+  allowedWindowStart        String  @default("09:00") @map("allowed_window_start") @db.VarChar(5)
+  allowedWindowEnd          String  @default("21:00") @map("allowed_window_end") @db.VarChar(5)
+  maxPingsPerDay            Int     @default(2) @map("max_pings_per_day")
+  batchSizeMode             BatchSizeMode @default(auto) @map("batch_size_mode")
+  batchSizeOverride         Int?    @map("batch_size_override")
+  minPingIntervalMinutes    Int     @default(90) @map("min_ping_interval_minutes")
+  carryoverEnabled          Boolean @default(true) @map("carryover_enabled")
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+model VocabularyItem {
+  id             String           @id @default(cuid())
+  userId         String           @map("user_id")
+  term           String           @db.VarChar(255)
+  meaning        String
+  note           String?
+  level          String?          @db.VarChar(64)
+  status         VocabularyStatus @default(active)
+  lastExposedAt  DateTime?        @map("last_exposed_at") @db.Timestamptz(3)
+  lastReviewedAt DateTime?        @map("last_reviewed_at") @db.Timestamptz(3)
+  exposureCount  Int              @default(0) @map("exposure_count")
+  reviewCount    Int              @default(0) @map("review_count")
+  mistakeCount   Int              @default(0) @map("mistake_count")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exposureEvents  ExposureEvent[]
+  reviewAnswers   ReviewAnswer[]
+
+  @@unique([userId, term])
+  @@index([userId, status])
+  @@map("vocabulary_items")
+}
+
+model ExposureBatch {
+  id                String      @id @default(cuid())
+  userId            String      @map("user_id")
+  learningDate      DateTime    @map("learning_date") @db.Date
+  scheduledFor      DateTime    @map("scheduled_for") @db.Timestamptz(3)
+  idempotencyKey    String      @unique @map("idempotency_key") @db.VarChar(255)
+  sentAt            DateTime?   @map("sent_at") @db.Timestamptz(3)
+  status            BatchStatus @default(scheduled)
+  itemCount         Int         @default(0) @map("item_count")
+  lockedAt          DateTime?   @map("locked_at") @db.Timestamptz(3)
+  lockOwner         String?     @map("lock_owner") @db.VarChar(255)
+  attemptCount      Int         @default(0) @map("attempt_count")
+  lastError         String?     @map("last_error")
+  telegramMessageId String?     @map("telegram_message_id") @db.VarChar(255)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events ExposureEvent[]
+
+  @@index([userId, scheduledFor])
+  @@index([status, scheduledFor])
+  @@map("exposure_batches")
+}
+
+model ExposureEvent {
+  id                String              @id @default(cuid())
+  userId            String              @map("user_id")
+  vocabularyItemId  String              @map("vocabulary_item_id")
+  batchId           String              @map("batch_id")
+  sequence          Int
+  source            ExposureEventSource @default(scheduled)
+  status            ExposureEventStatus @default(sent)
+  sentAt            DateTime?           @map("sent_at") @db.Timestamptz(3)
+  openedAt          DateTime?           @map("opened_at") @db.Timestamptz(3)
+  telegramMessageId String?             @map("telegram_message_id") @db.VarChar(255)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabularyItem VocabularyItem @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+  batch          ExposureBatch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, sequence])
+  @@index([userId, sentAt])
+  @@map("exposure_events")
+}
+
+model ReviewSession {
+  id                String              @id @default(cuid())
+  userId            String              @map("user_id")
+  startedAt         DateTime            @default(now()) @map("started_at") @db.Timestamptz(3)
+  endedAt           DateTime?           @map("ended_at") @db.Timestamptz(3)
+  status            ReviewSessionStatus @default(active)
+  itemCount         Int                 @default(0) @map("item_count")
+  currentSequence   Int                 @default(0) @map("current_sequence")
+  expiresAt         DateTime            @map("expires_at") @db.Timestamptz(3)
+  lastInteractionAt DateTime            @default(now()) @map("last_interaction_at") @db.Timestamptz(3)
+  telegramMessageId String?             @map("telegram_message_id") @db.VarChar(255)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers ReviewAnswer[]
+
+  @@index([userId, startedAt])
+  @@index([status, expiresAt])
+  @@map("review_sessions")
+}
+
+model ReviewAnswer {
+  id               String       @id @default(cuid())
+  reviewSessionId  String       @map("review_session_id")
+  vocabularyItemId String       @map("vocabulary_item_id")
+  sequence         Int
+  result           ReviewResult
+  responseTimeMs   Int?         @map("response_time_ms")
+  hintUsed         Boolean      @default(false) @map("hint_used")
+  mistakeCount     Int          @default(0) @map("mistake_count")
+  answeredAt       DateTime     @default(now()) @map("answered_at") @db.Timestamptz(3)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  reviewSession ReviewSession @relation(fields: [reviewSessionId], references: [id], onDelete: Cascade)
+  vocabularyItem VocabularyItem @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewSessionId, sequence])
+  @@unique([reviewSessionId, vocabularyItemId])
+  @@index([vocabularyItemId, answeredAt])
+  @@map("review_answers")
+}
+
+model DailyLearningState {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  learningDate   DateTime @map("learning_date") @db.Date
+  targetCount    Int      @default(0) @map("target_count")
+  exposedCount   Int      @default(0) @map("exposed_count")
+  reviewedCount  Int      @default(0) @map("reviewed_count")
+  carryoverCount Int      @default(0) @map("carryover_count")
+  backlogCount   Int      @default(0) @map("backlog_count")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, learningDate])
+  @@map("daily_learning_states")
+}
