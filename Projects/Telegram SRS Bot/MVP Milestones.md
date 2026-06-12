@@ -775,3 +775,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added a shared sender run exit helper for unrecorded sender outcomes.
 - `send:once` and `exposure:once` now share the same nonzero exit behavior when `unrecordedCount` is greater than 0.
 - This keeps the combined plan-and-send command aligned with M51 stop semantics.
+
+## M53 Implementation Alignment Note
+
+- `scripts/capture-runtime-evidence.ps1` now writes `runtime-capture-manifest.json` even when stopping on the first failed command.
+- The manifest records `stoppedByFailure` and `failureMessage`.
+- Failed captures still exit nonzero and do not count as passing runtime evidence.

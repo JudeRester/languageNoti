@@ -60,6 +60,7 @@ Always checks:
 - README and checklist presence
 - runtime command files `01` through `07`
 - `runtime-capture-manifest.json`
+- stopped capture failure state from `runtime-capture-manifest.json`
 - dry-run manifest status
 - failed captured command exit codes
 - `"ok": true` in `05-preflight.txt`

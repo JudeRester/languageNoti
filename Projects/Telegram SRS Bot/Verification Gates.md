@@ -246,6 +246,7 @@ Use these documents as the authoritative collection flow:
 - `docs/m49-evidence-next-steps-card.md`: generated evidence-folder operator card
 - `docs/m51-unrecorded-send-outcome.md`: sender unrecorded outcome handling
 - `docs/m52-exposure-once-unrecorded-exit.md`: shared sender exit semantics for `send:once` and `exposure:once`
+- `docs/m53-capture-manifest-on-failure.md`: runtime capture manifest preservation on failure
 - `docs/m18-mvp-smoke-checklist.md`: end-to-end smoke path
 - `docs/m20-pilot-readiness-gate.md`: go/no-go gate
 - `docs/m6-pilot-runbook.md`: 7-day pilot routine

@@ -77,7 +77,12 @@ With `-IncludeExposureOnce`:
 
 ## Failure Behavior
 
-By default, the script stops on the first failed step and writes the step output.
+By default, the script stops on the first failed step, writes the step output, writes `runtime-capture-manifest.json`, and exits nonzero.
+
+When it stops early, the manifest records:
+
+- `stoppedByFailure`
+- `failureMessage`
 
 With `-ContinueOnFailure`, it keeps going and records all exit codes in `runtime-capture-manifest.json`.
 

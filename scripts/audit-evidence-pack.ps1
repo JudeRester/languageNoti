@@ -185,6 +185,10 @@ function Test-Manifest {
     $checks += New-Check "runtime manifest dry run" "fail" "Manifest was produced by -DryRun and is not runtime evidence."
   }
 
+  if ($manifest.stoppedByFailure -eq $true) {
+    $checks += New-Check "runtime manifest stopped by failure" "fail" "Capture stopped early: $($manifest.failureMessage)"
+  }
+
   $failedSteps = @($manifest.steps | Where-Object { $null -ne $_.exitCode -and $_.exitCode -ne 0 })
   $skippedSteps = @($manifest.steps | Where-Object { $_.skipped -eq $true })
 

@@ -172,47 +172,53 @@ function Invoke-CapturedStep {
 $script:Secrets = Import-EnvFile $EnvPath
 $script:Evidence = New-EvidencePath
 $script:StepResults = @()
+$script:CaptureFailureMessage = ""
 
 Write-Host "Capturing runtime evidence in: $script:Evidence"
-if (!$IncludeSend) {
-  Write-Host "Send steps are disabled. Use -IncludeSend to capture plan/send evidence."
-}
+try {
+  if (!$IncludeSend) {
+    Write-Host "Send steps are disabled. Use -IncludeSend to capture plan/send evidence."
+  }
 
-if (!$SkipInstall) {
-  Invoke-CapturedStep "npm install" "01-npm-install.txt" { npm install }
-}
+  if (!$SkipInstall) {
+    Invoke-CapturedStep "npm install" "01-npm-install.txt" { npm install }
+  }
 
-Invoke-CapturedStep "prisma validate" "02-prisma-validate.txt" { npm run prisma:validate }
-Invoke-CapturedStep "prisma generate" "03-prisma-generate.txt" { npm run prisma:generate }
-Invoke-CapturedStep "prisma migrate deploy" "04-prisma-migrate-deploy.txt" { npm run prisma:migrate:deploy }
-Invoke-CapturedStep "preflight" "05-preflight.txt" { npm run preflight }
-Invoke-CapturedStep "build" "06-build.txt" { npm run build }
-Invoke-CapturedStep "test" "07-test.txt" { npm test }
+  Invoke-CapturedStep "prisma validate" "02-prisma-validate.txt" { npm run prisma:validate }
+  Invoke-CapturedStep "prisma generate" "03-prisma-generate.txt" { npm run prisma:generate }
+  Invoke-CapturedStep "prisma migrate deploy" "04-prisma-migrate-deploy.txt" { npm run prisma:migrate:deploy }
+  Invoke-CapturedStep "preflight" "05-preflight.txt" { npm run preflight }
+  Invoke-CapturedStep "build" "06-build.txt" { npm run build }
+  Invoke-CapturedStep "test" "07-test.txt" { npm test }
 
-$runtimeFailures = @($script:StepResults | Where-Object { !$_.sendStep -and $_.exitCode -ne $null -and $_.exitCode -ne 0 })
-$canRunSendSteps = $runtimeFailures.Count -eq 0
+  $runtimeFailures = @($script:StepResults | Where-Object { !$_.sendStep -and $_.exitCode -ne $null -and $_.exitCode -ne 0 })
+  $canRunSendSteps = $runtimeFailures.Count -eq 0
 
-if (($IncludeSend -or $IncludeExposureOnce) -and !$canRunSendSteps) {
-  Write-Host "Skipping send steps because runtime gates have failures."
-}
+  if (($IncludeSend -or $IncludeExposureOnce) -and !$canRunSendSteps) {
+    Write-Host "Skipping send steps because runtime gates have failures."
+  }
 
-if ($IncludeSend -and $canRunSendSteps) {
-  Invoke-CapturedStep "plan once" "11-plan-once.txt" { npm run plan:once } $true
-  Invoke-CapturedStep "sender state before send" "12-sender-state-before-send.txt" {
-    $args = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ".\scripts\check-sender-state.ps1")
-    if ($UseDockerComposeForSenderState) {
-      $args += "-UseDockerCompose"
-    }
-    if ($FailOnSenderRisk) {
-      $args += "-FailOnRisk"
-    }
-    powershell @args
-  } $true
-  Invoke-CapturedStep "send once" "13-send-once.txt" { npm run send:once } $true
-}
+  if ($IncludeSend -and $canRunSendSteps) {
+    Invoke-CapturedStep "plan once" "11-plan-once.txt" { npm run plan:once } $true
+    Invoke-CapturedStep "sender state before send" "12-sender-state-before-send.txt" {
+      $args = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ".\scripts\check-sender-state.ps1")
+      if ($UseDockerComposeForSenderState) {
+        $args += "-UseDockerCompose"
+      }
+      if ($FailOnSenderRisk) {
+        $args += "-FailOnRisk"
+      }
+      powershell @args
+    } $true
+    Invoke-CapturedStep "send once" "13-send-once.txt" { npm run send:once } $true
+  }
 
-if ($IncludeExposureOnce -and $canRunSendSteps) {
-  Invoke-CapturedStep "exposure once" "38-exposure-once.txt" { npm run exposure:once } $true
+  if ($IncludeExposureOnce -and $canRunSendSteps) {
+    Invoke-CapturedStep "exposure once" "38-exposure-once.txt" { npm run exposure:once } $true
+  }
+} catch {
+  $script:CaptureFailureMessage = $_.Exception.Message
+  Write-Host "Runtime evidence capture stopped: $script:CaptureFailureMessage"
 }
 
 $manifest = [pscustomobject]@{
@@ -226,13 +232,15 @@ $manifest = [pscustomobject]@{
   useDockerComposeForSenderState = [bool]$UseDockerComposeForSenderState
   skipInstall = [bool]$SkipInstall
   redacted = [bool]$Redact
+  stoppedByFailure = ($script:CaptureFailureMessage.Length -gt 0)
+  failureMessage = $script:CaptureFailureMessage
   steps = $script:StepResults
 }
 
 Write-TextFile (Join-Path $script:Evidence "runtime-capture-manifest.json") ($manifest | ConvertTo-Json -Depth 5)
 
 $failed = @($script:StepResults | Where-Object { $_.exitCode -ne $null -and $_.exitCode -ne 0 })
-if ($failed.Count -gt 0) {
+if ($failed.Count -gt 0 -or $script:CaptureFailureMessage.Length -gt 0) {
   Write-Host "Runtime evidence capture finished with failures. See runtime-capture-manifest.json."
   exit 1
 }

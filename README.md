@@ -22,6 +22,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Verification refresh: [docs/m50-verification-gates-refresh.md](./docs/m50-verification-gates-refresh.md)
 - Unrecorded send outcomes: [docs/m51-unrecorded-send-outcome.md](./docs/m51-unrecorded-send-outcome.md)
 - Exposure once unrecorded exit: [docs/m52-exposure-once-unrecorded-exit.md](./docs/m52-exposure-once-unrecorded-exit.md)
+- Capture manifest on failure: [docs/m53-capture-manifest-on-failure.md](./docs/m53-capture-manifest-on-failure.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 

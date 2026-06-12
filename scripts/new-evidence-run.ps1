@@ -145,6 +145,7 @@ Use `NEXT-STEPS.md` in this evidence folder for the local operator command card.
 - docs/m49-evidence-next-steps-card.md
 - docs/m51-unrecorded-send-outcome.md
 - docs/m52-exposure-once-unrecorded-exit.md
+- docs/m53-capture-manifest-on-failure.md
 - docs/m18-mvp-smoke-checklist.md
 - docs/m20-pilot-readiness-gate.md
 - docs/m6-pilot-runbook.md
