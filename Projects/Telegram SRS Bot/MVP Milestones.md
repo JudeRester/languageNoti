@@ -724,3 +724,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/new-evidence-run.ps1` now generates `STOP-DRILL.md`.
 - `scripts/audit-evidence-pack.ps1` now supports `-RequireStopDrill`.
 - M20 readiness now requires explicit stop drill evidence or dry review before pilot go.
+
+## M45 Implementation Alignment Note
+
+- Added `docs/m45-sender-recovery-note.md`.
+- `scripts/new-evidence-run.ps1` now generates `SENDER-RECOVERY-NOTE.md`.
+- `scripts/audit-evidence-pack.ps1` now supports `-RequireSenderRecoveryNote`.
+- Sender recovery remains manual and evidence-first for v0.1; no automatic retry or stale-lock recovery was added.

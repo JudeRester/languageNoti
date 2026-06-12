@@ -182,6 +182,7 @@ In the evidence folder:
 - fill `DATA-NOTICE.md`
 - update `CHECKLIST.md`
 - dry-review or fill `STOP-DRILL.md`
+- fill `SENDER-RECOVERY-NOTE.md` only if sender risk is observed
 - leave `M42-OPERATOR-MATRIX.md` as `NOT REVIEWED` until M37 has no required failures
 - leave `M20-DECISION.md` as `NOT DECIDED` until M42 is complete
 
@@ -207,6 +208,14 @@ Use the source guide if needed:
 - `docs/m44-operator-stop-drill.md`
 
 If M42 is red or any immediate no-go is true, set M20 to no-go and do not start the pilot.
+
+If stale `sending`, failed, blocked, rate-limited, network, unknown, or duplicate-send risk appears, fill:
+
+- `SENDER-RECOVERY-NOTE.md`
+
+Use:
+
+- `docs/m45-sender-recovery-note.md`
 
 ## 12. Fill M20 Decision
 

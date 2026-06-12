@@ -83,10 +83,11 @@ On a real runtime machine:
 9. Capture SQL snapshots from M21.
 10. Run M37 evidence pack audit.
 11. Fill `DATA-NOTICE.md`, dry-review or run `STOP-DRILL.md`, and apply `M42-OPERATOR-MATRIX.md`.
-12. Fill `M20-DECISION.md`.
-13. Run the final pre-M20 audit with data notice, decision, and matrix requirements.
-14. Apply M20 go/no-go.
-15. Only after M20 passes, start the 1-user 7-day pilot.
+12. Fill `SENDER-RECOVERY-NOTE.md` if sender risk was observed.
+13. Fill `M20-DECISION.md`.
+14. Run the final pre-M20 audit with data notice, decision, and matrix requirements.
+15. Apply M20 go/no-go.
+16. Only after M20 passes, start the 1-user 7-day pilot.
 
 ## Recurring Scheduler Position
 
@@ -112,6 +113,7 @@ Use these tools in order:
 - M37: evidence pack audit
 - M42: pre-M20 operator decision matrix
 - M44: operator stop drill
+- M45: sender recovery note when needed
 - M20: pilot go/no-go gate
 - M6: 7-day pilot runbook
 

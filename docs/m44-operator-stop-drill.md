@@ -85,3 +85,5 @@ Mark M20 as `no-go` if any item is true:
 Stale `sending` batches are a stop condition, not an automatic retry target.
 
 If M34 reports stale `sending`, run this stop drill first. After evidence is preserved, use M33 to decide whether manual DB correction, failed marking, or rescheduling is acceptable.
+
+If any manual recovery decision is needed, fill [M45 Sender Recovery Note](./m45-sender-recovery-note.md) before changing DB state or sending again.

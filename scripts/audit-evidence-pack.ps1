@@ -8,6 +8,7 @@ param(
   [switch]$RequireDataNotice,
   [switch]$RequireDecisionMatrix,
   [switch]$RequireStopDrill,
+  [switch]$RequireSenderRecoveryNote,
   [switch]$AllowSkipInstall,
   [switch]$WarnOnly,
   [switch]$Json,
@@ -229,6 +230,10 @@ if ($RequireDecisionMatrix) {
 
 if ($RequireStopDrill) {
   $checks += Test-AnyFile "operator stop drill" @("STOP-DRILL.md", "*stop-drill*.md", "*stop-drill*.txt") $true
+}
+
+if ($RequireSenderRecoveryNote) {
+  $checks += Test-AnyFile "sender recovery note" @("SENDER-RECOVERY-NOTE.md", "*sender-recovery-note*.md", "*sender-recovery-note*.txt", "*recovery-note*.md", "*recovery-note*.txt") $true
 }
 
 $failures = @($checks | Where-Object { $_.required -and $_.status -eq "fail" })

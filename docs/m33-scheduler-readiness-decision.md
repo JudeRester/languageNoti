@@ -101,7 +101,7 @@ Current policy for v0.1 pilot:
 - Do not reset a `sending` batch to `scheduled` without operator review.
 - Before any manual recovery, inspect Telegram evidence for the batch's `telegram_message_id`, user-visible message, and DB `sent_at`.
 - If Telegram delivery is confirmed but DB is still `sending`, prefer a manual DB correction with evidence rather than resending.
-- If Telegram delivery is not confirmed, write a recovery note before deciding whether to mark `failed` or reschedule.
+- If Telegram delivery is not confirmed, write [M45 Sender Recovery Note](./m45-sender-recovery-note.md) before deciding whether to mark `failed` or reschedule.
 
 Future implementation may add:
 
@@ -166,5 +166,6 @@ Decision evidence must include:
 - Duplicate-send query output.
 - Concurrent claim or repeated-run evidence showing duplicate count zero.
 - Stale `sending` lock simulation or accepted manual recovery evidence.
+- Sender recovery note if any stale, failed, rate-limited, or unknown send state was observed.
 - Rate-limit mock or sandbox-safe evidence.
 - Operator decision: keep manual / enable recurring / stop.

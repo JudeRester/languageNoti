@@ -82,6 +82,10 @@ With `-RequireStopDrill`:
 
 - `STOP-DRILL.md` or another stop drill file
 
+With `-RequireSenderRecoveryNote`:
+
+- `SENDER-RECOVERY-NOTE.md` or another sender recovery note file
+
 With `-Strict`, unchecked checklist items become failures.
 
 With `-AllowSkipInstall`, a missing `01-npm-install.txt` is reported as a warning instead of a required failure.

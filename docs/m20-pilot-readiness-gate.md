@@ -146,6 +146,7 @@ After user interaction:
 - Check `review_answers` count and response times.
 - Check `daily_learning_states.exposed_count` and `reviewed_count`.
 - Check failed batches and Telegram error samples.
+- Fill `SENDER-RECOVERY-NOTE.md` if any stale, failed, blocked, rate-limited, network, unknown, or duplicate-send risk appears.
 
 End of day:
 
@@ -284,7 +285,7 @@ Data cleanup:
 
 ## Decision Record
 
-The evidence initializer creates `M20-DECISION.md`, `DATA-NOTICE.md`, `M42-OPERATOR-MATRIX.md`, and `STOP-DRILL.md` templates. Fill them before treating M20 as passed.
+The evidence initializer creates `M20-DECISION.md`, `DATA-NOTICE.md`, `M42-OPERATOR-MATRIX.md`, `STOP-DRILL.md`, and `SENDER-RECOVERY-NOTE.md` templates. Fill the recovery note only if sender risk appears.
 
 Before filling the final decision, apply [M42 Pre-M20 Operator Decision Matrix](./m42-pre-m20-operator-decision-matrix.md).
 

@@ -136,6 +136,7 @@ Collect one runtime evidence pack for the Telegram SRS MVP.
 - docs/m37-evidence-pack-audit.md
 - docs/m42-pre-m20-operator-decision-matrix.md
 - docs/m44-operator-stop-drill.md
+- docs/m45-sender-recovery-note.md
 - docs/m18-mvp-smoke-checklist.md
 - docs/m20-pilot-readiness-gate.md
 - docs/m6-pilot-runbook.md
@@ -299,6 +300,71 @@ Mark M20 as no-go if any item is checked:
 
 Write-TextFile (Join-Path $evidence "STOP-DRILL.md") $stopDrill
 
+$senderRecoveryNote = @"
+# Sender Recovery Note
+
+Status: NOT NEEDED
+
+Use docs/m45-sender-recovery-note.md if a sender risk is found.
+
+This note is not required for a clean evidence run. Fill it when M34, M37, M42, M44, or runtime evidence shows stale sending, failed, blocked, rate-limited, network, unknown, or duplicate-send risk.
+
+## Trigger
+
+- Batch id:
+- User id:
+- Learning date:
+- Current DB status:
+- Failure type: stale_sending / failed / blocked / rate_limited / network / unknown / duplicate_send / db_telegram_mismatch
+- Detected at:
+- Detected by:
+- Evidence files:
+
+## Required Checks
+
+- [ ] STOP-DRILL.md completed first if send risk is active.
+- [ ] M34 sender diagnostics captured.
+- [ ] exposure_batches row inspected.
+- [ ] exposure_events rows inspected if any delivery may have happened.
+- [ ] Telegram screenshot or redacted log checked.
+- [ ] Duplicate-send risk reviewed.
+- [ ] M33 policy reviewed.
+
+## Delivery Review
+
+- Telegram delivery confirmed: yes / no / unknown
+- DB sent_at:
+- DB telegram_message_id:
+- Telegram screenshot/log reference:
+- Duplicate-send risk: low / medium / high
+
+## Decision
+
+Choose one:
+
+- [ ] no action; keep evidence only
+- [ ] keep stopped and mark M20 no-go
+- [ ] mark batch failed manually after DB backup/evidence
+- [ ] manually correct DB to sent after delivery is proven
+- [ ] reschedule only after confirming no Telegram delivery happened
+- [ ] defer to code change before any further send
+
+Reason:
+
+Operator:
+
+Time:
+
+Follow-up:
+
+## M20 Impact
+
+- [ ] M20 can continue because risk is resolved with evidence.
+- [ ] M20 is no-go because risk remains unresolved.
+"@
+
+Write-TextFile (Join-Path $evidence "SENDER-RECOVERY-NOTE.md") $senderRecoveryNote
+
 $operatorMatrix = @"
 # M42 Operator Matrix
 
@@ -327,6 +393,7 @@ Source template: docs/m42-pre-m20-operator-decision-matrix.md
 - [ ] DATA-NOTICE.md is filled.
 - [ ] M20-DECISION.md is drafted.
 - [ ] Sender state diagnostic output exists.
+- [ ] SENDER-RECOVERY-NOTE.md is filled if sender risk was observed.
 - [ ] SQL snapshots exist for users, settings, vocabulary, batches, events, reviews, and daily state.
 
 ## Immediate No-Go
