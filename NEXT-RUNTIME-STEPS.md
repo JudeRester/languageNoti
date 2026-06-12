@@ -191,7 +191,7 @@ In the evidence folder:
 Before M42 review:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequireDataNotice -RequireStopDrill
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile pre-m42
 ```
 
 If this fails, do not treat the pack as passing.
@@ -236,7 +236,7 @@ Then update:
 Before treating M20 as passed:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice -RequireDecisionMatrix -RequireStopDrill
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile pre-m20
 ```
 
 If this fails, do not treat the pack as passing.
@@ -261,7 +261,7 @@ After the pilot, fill:
 Then audit pilot evidence:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireDailyPilotLog -RequireFinalMetrics -WarnOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile post-pilot -WarnOnly
 ```
 
 Do not enable recurring scheduling until M33 is accepted with evidence.

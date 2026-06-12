@@ -38,6 +38,18 @@ JSON output:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Json
 ```
 
+Named profiles:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pre-m42
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pre-m20
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile sender-risk
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pilot-daily -WarnOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile post-pilot -WarnOnly
+```
+
+See [M47 Evidence Audit Profiles](./m47-evidence-audit-profiles.md).
+
 ## What It Checks
 
 Always checks:
@@ -50,6 +62,44 @@ Always checks:
 - failed captured command exit codes
 - `"ok": true` in `05-preflight.txt`
 - unchecked checklist items as warnings by default
+
+With `-Profile pre-m42`:
+
+- send evidence
+- Telegram smoke evidence
+- data notice evidence
+- stop drill evidence
+
+With `-Profile pre-m20`:
+
+- send evidence
+- Telegram smoke evidence
+- pilot decision record
+- data notice evidence
+- operator decision matrix
+- stop drill evidence
+
+With `-Profile sender-risk`:
+
+- stop drill evidence
+- sender recovery note
+
+With `-Profile pilot-daily`:
+
+- daily pilot log
+- final pilot metrics
+
+With `-Profile post-pilot`:
+
+- pilot decision record
+- daily pilot log
+- final pilot metrics
+
+With `-Profile exposure-callback`:
+
+- send evidence
+- exposure once evidence
+- Telegram smoke evidence
 
 With `-RequireSend`:
 

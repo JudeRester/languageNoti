@@ -138,6 +138,7 @@ Collect one runtime evidence pack for the Telegram SRS MVP.
 - docs/m44-operator-stop-drill.md
 - docs/m45-sender-recovery-note.md
 - docs/m46-pilot-daily-evidence.md
+- docs/m47-evidence-audit-profiles.md
 - docs/m18-mvp-smoke-checklist.md
 - docs/m20-pilot-readiness-gate.md
 - docs/m6-pilot-runbook.md

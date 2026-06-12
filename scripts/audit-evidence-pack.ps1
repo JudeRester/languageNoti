@@ -1,6 +1,7 @@
 param(
   [Parameter(Mandatory = $true)]
   [string]$EvidencePath,
+  [string]$Profile = "",
   [switch]$RequireSend,
   [switch]$RequireExposureOnce,
   [switch]$RequireTelegramSmoke,
@@ -172,6 +173,79 @@ function Test-AnyFile {
 
 if (!(Test-Path -LiteralPath $EvidencePath)) {
   throw "EvidencePath not found: $EvidencePath"
+}
+
+switch ($Profile) {
+  "" {}
+  "runtime-base" {}
+  "RuntimeBase" {}
+  "pre-m42" {
+    $RequireSend = $true
+    $RequireTelegramSmoke = $true
+    $RequireDataNotice = $true
+    $RequireStopDrill = $true
+  }
+  "PreM42" {
+    $RequireSend = $true
+    $RequireTelegramSmoke = $true
+    $RequireDataNotice = $true
+    $RequireStopDrill = $true
+  }
+  "pre-m20" {
+    $RequireSend = $true
+    $RequireTelegramSmoke = $true
+    $RequirePilotDecision = $true
+    $RequireDataNotice = $true
+    $RequireDecisionMatrix = $true
+    $RequireStopDrill = $true
+  }
+  "PreM20" {
+    $RequireSend = $true
+    $RequireTelegramSmoke = $true
+    $RequirePilotDecision = $true
+    $RequireDataNotice = $true
+    $RequireDecisionMatrix = $true
+    $RequireStopDrill = $true
+  }
+  "sender-risk" {
+    $RequireStopDrill = $true
+    $RequireSenderRecoveryNote = $true
+  }
+  "SenderRisk" {
+    $RequireStopDrill = $true
+    $RequireSenderRecoveryNote = $true
+  }
+  "pilot-daily" {
+    $RequireDailyPilotLog = $true
+    $RequireFinalMetrics = $true
+  }
+  "PilotDaily" {
+    $RequireDailyPilotLog = $true
+    $RequireFinalMetrics = $true
+  }
+  "post-pilot" {
+    $RequirePilotDecision = $true
+    $RequireDailyPilotLog = $true
+    $RequireFinalMetrics = $true
+  }
+  "PilotFinal" {
+    $RequirePilotDecision = $true
+    $RequireDailyPilotLog = $true
+    $RequireFinalMetrics = $true
+  }
+  "exposure-callback" {
+    $RequireSend = $true
+    $RequireExposureOnce = $true
+    $RequireTelegramSmoke = $true
+  }
+  "ExposureCallback" {
+    $RequireSend = $true
+    $RequireExposureOnce = $true
+    $RequireTelegramSmoke = $true
+  }
+  default {
+    throw "Unknown audit profile: $Profile. Use runtime-base, pre-m42, pre-m20, sender-risk, pilot-daily, post-pilot, exposure-callback, or omit -Profile."
+  }
 }
 
 $checks = @()
