@@ -1,10 +1,10 @@
 # M38 MVP Readiness Snapshot
 
-Status: updated through M71
+Status: updated through M72
 
 ## Snapshot
 
-As of M71, the MVP is implementation-heavy but not runtime-proven.
+As of M72, the MVP is implementation-heavy but not runtime-proven.
 
 Current recommendation:
 
@@ -37,7 +37,7 @@ The current repo includes:
 - generated runtime blocker handoff card
 - sender state diagnostic
 - runtime evidence capture wrapper
-- evidence pack audit, named profiles, precheck summaries, blocker-card checks, required-failure next actions, and DB evidence file checks
+- evidence pack audit, named profiles, precheck summaries, blocker-card checks, required-failure next actions, DB evidence file checks, and post-pilot metric file checks
 
 ## Not Proven Yet
 
@@ -134,6 +134,7 @@ Triage and handoff helpers do not prove runtime readiness.
 - M69: static audit summary in evidence audit
 - M70: evidence audit next actions for required failures
 - M71: DB evidence audit checks for M21 snapshots
+- M72: post-pilot metrics audit checks for M21 metric files
 - M20: pilot go/no-go gate
 - M46: daily pilot log and final metrics after M20 go
 - M6: 7-day pilot runbook

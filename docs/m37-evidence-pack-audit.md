@@ -110,6 +110,7 @@ With `-Profile post-pilot`:
 - pilot decision record
 - daily pilot log
 - final pilot metrics
+- M21 pilot metric files `34` through `37`
 
 With `-Profile exposure-callback`:
 
@@ -184,6 +185,13 @@ With `-RequireDailyPilotLog`:
 With `-RequireFinalMetrics`:
 
 - `M46-FINAL-METRICS.md` or another final pilot metrics file
+
+With `-RequirePilotMetrics`:
+
+- `34-active-days.txt`
+- `35-delivery-reliability.txt`
+- `36-review-completion.txt`
+- `37-backlog-trend.txt`
 
 With `-Strict`, unchecked checklist items become failures.
 

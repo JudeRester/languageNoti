@@ -893,3 +893,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `pre-m42` and `pre-m20` profiles now require M21 DB files `14` through `33`.
 - Pilot metric files `34` through `37` remain post-pilot inputs and are not required by the pre-M20 DB evidence switch.
 - Added `docs/m71-db-evidence-audit.md`.
+
+## M72 Implementation Alignment Note
+
+- `scripts/audit-evidence-pack.ps1` now supports `-RequirePilotMetrics`.
+- The `post-pilot` profile now requires M21 pilot metric files `34` through `37`.
+- The `pilot-daily`, `pre-m42`, `pre-m20`, and `db-evidence` profiles do not require pilot metric files.
+- Added `docs/m72-post-pilot-metrics-audit.md`.

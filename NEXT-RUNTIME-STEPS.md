@@ -280,6 +280,8 @@ Then audit pilot evidence:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile post-pilot -WarnOnly
 ```
 
+This profile requires the M21 pilot metric files `34` through `37`.
+
 Do not enable recurring scheduling until M33 is accepted with evidence.
 
 ## Out Of Scope

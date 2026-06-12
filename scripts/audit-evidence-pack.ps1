@@ -13,6 +13,7 @@ param(
   [switch]$RequireSenderRecoveryNote,
   [switch]$RequireDailyPilotLog,
   [switch]$RequireFinalMetrics,
+  [switch]$RequirePilotMetrics,
   [switch]$AllowSkipInstall,
   [switch]$WarnOnly,
   [switch]$Json,
@@ -119,6 +120,9 @@ function Get-NextActionForFailure {
     "^final pilot metrics$" {
       return New-NextAction $Check.name "Fill M46-FINAL-METRICS.md after the 7-day pilot." "docs/m46-pilot-daily-evidence.md"
     }
+    "^pilot metric " {
+      return New-NextAction $Check.name "Collect the matching M21 pilot metric query output after the 7-day pilot." "docs/m21-runtime-evidence-queries.md"
+    }
     "^evidence checklist$" {
       return New-NextAction $Check.name "Complete or deliberately leave unchecked checklist items before using -Strict as a gate." "docs/m37-evidence-pack-audit.md"
     }
@@ -183,7 +187,7 @@ function Get-AuditProfiles {
     [pscustomobject]@{
       name = "post-pilot"
       aliases = @("PilotFinal")
-      requiresSwitches = @("RequirePilotDecision", "RequireDailyPilotLog", "RequireFinalMetrics")
+      requiresSwitches = @("RequirePilotDecision", "RequireDailyPilotLog", "RequireFinalMetrics", "RequirePilotMetrics")
       when = "After the 7-day pilot before final pilot review."
     },
     [pscustomobject]@{
@@ -227,6 +231,7 @@ function Enable-ProfileRequirement {
     "RequireSenderRecoveryNote" { $script:RequireSenderRecoveryNote = $true }
     "RequireDailyPilotLog" { $script:RequireDailyPilotLog = $true }
     "RequireFinalMetrics" { $script:RequireFinalMetrics = $true }
+    "RequirePilotMetrics" { $script:RequirePilotMetrics = $true }
     default { throw "Unknown audit profile requirement: $Name" }
   }
 }
@@ -618,6 +623,19 @@ if ($RequireDailyPilotLog) {
 
 if ($RequireFinalMetrics) {
   $checks += Test-AnyFile "final pilot metrics" @("M46-FINAL-METRICS.md", "*final-metrics*.md", "*pilot-metrics*.md") $true
+}
+
+if ($RequirePilotMetrics) {
+  $pilotMetricFiles = @(
+    @("pilot metric active days", "34-active-days.txt"),
+    @("pilot metric delivery reliability", "35-delivery-reliability.txt"),
+    @("pilot metric review completion", "36-review-completion.txt"),
+    @("pilot metric backlog trend", "37-backlog-trend.txt")
+  )
+
+  foreach ($file in $pilotMetricFiles) {
+    $checks += Test-File $file[0] $file[1]
+  }
 }
 
 $failures = @($checks | Where-Object { $_.required -and $_.status -eq "fail" })

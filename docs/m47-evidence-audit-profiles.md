@@ -123,6 +123,7 @@ Equivalent requirements:
 - `-RequirePilotDecision`
 - `-RequireDailyPilotLog`
 - `-RequireFinalMetrics`
+- `-RequirePilotMetrics`
 
 Command:
 

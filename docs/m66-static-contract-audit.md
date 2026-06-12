@@ -25,7 +25,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-au
 The audit checks:
 
 - required evidence scripts and docs
-- M60-M71 evidence handoff docs
+- M60-M72 evidence handoff docs
 - `package.json` Node/npm engines
 - required npm scripts for preflight, planning, sending, build, tests, Docker database, and Prisma
 - required Prisma models and enums
@@ -48,6 +48,8 @@ After M69, the evidence audit also summarizes `00-static-contract-audit.json` as
 After M70, the evidence audit also prints next actions for required failures.
 
 After M71, the evidence audit can require M21 DB snapshot and duplicate-check files.
+
+After M72, the post-pilot evidence audit can require M21 pilot metric files.
 
 ## Boundary
 
