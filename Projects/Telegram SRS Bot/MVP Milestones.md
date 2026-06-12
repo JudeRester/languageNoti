@@ -521,3 +521,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `carryover_count` and `backlog_count` are written from priority/planner output.
 - Existing `exposed_count` and `reviewed_count` are preserved on update.
 - Sender still owns `exposed_count` increments after successful Telegram delivery.
+
+## M18 Implementation Alignment Note
+
+- Added an operational smoke checklist for the current MVP loop.
+- Checklist covers command, planning, sending, exposure callback, review callback, weak review priority, and `/today` state evidence.
+- Checklist records current runtime blocker: Node.js/npm are not available in this workspace.

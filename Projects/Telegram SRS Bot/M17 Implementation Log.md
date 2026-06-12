@@ -39,5 +39,5 @@ The local environment still does not expose `node`/`npm` on PATH, so these comma
 ## Next Work
 
 1. Run full Node/Prisma verification when runtime tools are available.
-2. Add an operational smoke checklist for `/today` before and after plan/send/review.
+2. Add `daily_learning_states.reviewed_count` updates from review answers.
 3. Continue toward pilot readiness cleanup and documentation.

@@ -1,0 +1,169 @@
+# M18 MVP Smoke Checklist
+
+Status: draft
+
+## Goal
+
+Verify the current MVP loop end to end after Node.js, npm, PostgreSQL, and a Telegram sandbox bot are available:
+
+```text
+/start -> /add -> plan once -> send once -> exposure callback -> review answer -> next plan priority -> /today
+```
+
+## Required Runtime
+
+The current workspace environment does not expose `node` or `npm`.
+Run this checklist after installing or exposing:
+
+- Node.js and npm
+- PostgreSQL
+- Telegram sandbox bot token
+
+## Environment
+
+```text
+APP_ENV=development
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/language_noti?schema=public
+TELEGRAM_BOT_TOKEN=<sandbox-bot-token>
+```
+
+## Build And DB Gate
+
+```powershell
+npm install
+npm run prisma:generate
+npm run prisma:migrate
+npm run build
+npm test
+```
+
+Expected evidence:
+
+- Prisma client generation succeeds.
+- Prisma migration succeeds against an empty database.
+- TypeScript build succeeds.
+- Unit tests pass.
+
+## Seed And Command Smoke
+
+1. Start the bot with `npm run dev`.
+2. Send `/start` from the sandbox Telegram account.
+3. Add at least 12 words with `/add term - meaning`.
+4. Send `/list` and confirm active words are shown.
+5. Send `/today` before planning.
+
+Expected DB evidence:
+
+- `users` has one row for the Telegram user.
+- `user_settings` has one row for the user.
+- `vocabulary_items` has active rows for the added words.
+- `/today` returns target count from settings and zero exposure/review counts if no daily state exists yet.
+
+## Plan Once Smoke
+
+```powershell
+npm run plan:once
+```
+
+Expected evidence:
+
+- Output reports checked users, planned users, created batches, skipped existing batches, and planned words.
+- `exposure_batches` rows exist for the user's local learning date.
+- `exposure_batch_items` rows preserve sequence and term/meaning snapshots.
+- `daily_learning_states.target_count` equals the user's daily target.
+- `daily_learning_states.carryover_count` and `backlog_count` reflect planning pressure.
+- Running `npm run plan:once` again for the same date does not create duplicate batches.
+
+## Send Once Smoke
+
+```powershell
+npm run send:once
+```
+
+Expected evidence:
+
+- Telegram receives one exposure message for each due batch.
+- No batch is sent twice.
+- Sent batches move to `sent`.
+- `telegram_message_id` is stored on sent batches.
+- `exposure_events` rows are created for each sent item.
+- `vocabulary_items.last_exposed_at` and `exposure_count` are updated.
+- `daily_learning_states.exposed_count` increments only after successful send.
+
+## Exposure Callback Smoke
+
+Use the Telegram exposure message buttons.
+
+Read-only path:
+
+1. Tap the read-only button.
+2. Confirm the message changes to a read-only acknowledgement.
+
+Expected DB evidence:
+
+- `exposure_events.opened_at` is set for unopened rows in that batch.
+- Tapping again does not overwrite existing `opened_at`.
+- No `review_sessions` row is created.
+
+Review CTA path:
+
+1. Tap the quick review CTA.
+2. Confirm the bot sends a new review question message.
+3. Confirm the old exposure message is not used as the review question.
+
+Expected DB evidence:
+
+- `exposure_events.opened_at` is set.
+- One `review_sessions` row exists with `source_exposure_batch_id`.
+- Repeated CTA taps reuse or stale-handle the same source batch and do not create duplicate source sessions.
+
+## Review Callback Smoke
+
+1. Tap `Hint`.
+2. Tap one answer button: `I knew it`, `Not sure`, or `Show again`.
+3. Continue until summary or stop the session.
+
+Expected evidence:
+
+- Hint updates only the active current sequence.
+- `review_session_items.first_interaction_at` is set once.
+- `review_answers` has one row per answered sequence.
+- Duplicate answer taps do not create duplicate answers.
+- `response_time_ms` is recorded only from review message timing.
+- `vocabulary_items.last_reviewed_at`, `review_count`, and `mistake_count` update according to answer result.
+- `rv:*` callback from another Telegram user is rejected as stale.
+
+## Weak Review Priority Smoke
+
+1. Mark at least one word as `Show again` or `Not sure`.
+2. Run `npm run plan:once` for the next local learning date or with test data adjusted to the next date.
+
+Expected evidence:
+
+- Recent `unknown` words appear before `unsure` words in the next exposure candidate order.
+- Weak review words appear before ordinary new or long-unexposed words.
+- Multiple weak answers for the same vocabulary item are treated as one latest signal.
+
+## `/today` State Smoke
+
+Check `/today` at these points:
+
+- before planning
+- after `plan:once`
+- after `send:once`
+- after review answers
+
+Expected evidence:
+
+- Before planning: target comes from settings.
+- After planning: target, carryover, and backlog counts come from `daily_learning_states`.
+- After send: exposed count increases.
+- After review: reviewed count is still pending unless a later slice adds daily reviewed count updates.
+
+## Known Gaps
+
+- The current local workspace cannot run npm commands.
+- Prisma migration files are not generated yet.
+- `daily_learning_states.reviewed_count` is not incremented from review answers yet.
+- There is no separate carryover/backlog history table.
+- Recurring cron scheduling is not part of this runbook.
