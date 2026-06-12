@@ -152,6 +152,7 @@ End of day:
 
 - Capture `/today`.
 - Record planned, sent, opened, reviewed, carryover, and backlog counts.
+- Fill the matching day section in `M46-DAILY-PILOT-LOG.md`.
 - Record user qualitative feedback in one or two sentences.
 - Decide whether to continue, pause, lower target, or stop.
 
@@ -203,6 +204,7 @@ Create one folder or note for the pilot with:
 - Stop-condition audit for each day.
 - Pilot user's final feedback.
 - Final go-forward decision: continue, revise, or stop.
+- `M46-DAILY-PILOT-LOG.md` and `M46-FINAL-METRICS.md` after the pilot.
 
 Before using the folder for go/no-go review, run [M37 Evidence Pack Audit](./m37-evidence-pack-audit.md) to catch missing command output and obvious evidence gaps.
 

@@ -30,7 +30,7 @@ Do not enable recurring scheduling yet.
 The next real-world action is:
 
 ```text
-M23 -> M36 -> M18 -> M37 -> M42 -> M20 -> M6
+M23 -> M36 -> M18 -> M37 -> M42 -> M20 -> M46 -> M6
 ```
 
 Use [NEXT-RUNTIME-STEPS.md](./NEXT-RUNTIME-STEPS.md) for the copy-ready command path.

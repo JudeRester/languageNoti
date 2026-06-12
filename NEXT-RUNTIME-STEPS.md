@@ -250,6 +250,20 @@ Apply:
 
 If M20 is go, run the 1-user pilot manually with `plan:once` and `send:once`.
 
+During the pilot, fill:
+
+- `M46-DAILY-PILOT-LOG.md`
+
+After the pilot, fill:
+
+- `M46-FINAL-METRICS.md`
+
+Then audit pilot evidence:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireDailyPilotLog -RequireFinalMetrics -WarnOnly
+```
+
 Do not enable recurring scheduling until M33 is accepted with evidence.
 
 ## Out Of Scope

@@ -115,6 +115,7 @@ Use these tools in order:
 - M44: operator stop drill
 - M45: sender recovery note when needed
 - M20: pilot go/no-go gate
+- M46: daily pilot log and final metrics after M20 go
 - M6: 7-day pilot runbook
 
 ## Go/No-Go Summary

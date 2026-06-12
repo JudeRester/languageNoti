@@ -302,6 +302,7 @@ v0.1에서는 제외한다.
 - [[M43 Implementation Log]]
 - [[M44 Implementation Log]]
 - [[M45 Implementation Log]]
+- [[M46 Implementation Log]]
 - [[Agent Work Plan]]
 - [[Technical Architecture]]
 - [[UX Message Guide]]

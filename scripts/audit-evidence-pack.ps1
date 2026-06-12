@@ -9,6 +9,8 @@ param(
   [switch]$RequireDecisionMatrix,
   [switch]$RequireStopDrill,
   [switch]$RequireSenderRecoveryNote,
+  [switch]$RequireDailyPilotLog,
+  [switch]$RequireFinalMetrics,
   [switch]$AllowSkipInstall,
   [switch]$WarnOnly,
   [switch]$Json,
@@ -234,6 +236,14 @@ if ($RequireStopDrill) {
 
 if ($RequireSenderRecoveryNote) {
   $checks += Test-AnyFile "sender recovery note" @("SENDER-RECOVERY-NOTE.md", "*sender-recovery-note*.md", "*sender-recovery-note*.txt", "*recovery-note*.md", "*recovery-note*.txt") $true
+}
+
+if ($RequireDailyPilotLog) {
+  $checks += Test-AnyFile "daily pilot log" @("M46-DAILY-PILOT-LOG.md", "*daily-pilot-log*.md", "*pilot-log*.md") $true
+}
+
+if ($RequireFinalMetrics) {
+  $checks += Test-AnyFile "final pilot metrics" @("M46-FINAL-METRICS.md", "*final-metrics*.md", "*pilot-metrics*.md") $true
 }
 
 $failures = @($checks | Where-Object { $_.required -and $_.status -eq "fail" })

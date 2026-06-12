@@ -123,6 +123,8 @@ You can pause at any time with /pause. After the pilot, you can ask the operator
 ## Evidence Checklist
 
 - `/start`, `/add`, `/remove`, `/list`, `/settings`, `/today`, `/pause`, `/resume` screenshots or logs
+- `M46-DAILY-PILOT-LOG.md` filled for each local date
+- `M46-FINAL-METRICS.md` filled after the pilot
 - `user_settings` snapshot after `/settings`
 - vocabulary archive and re-add evidence
 - Exposure message screenshot or log
@@ -156,6 +158,8 @@ Follow-up:
 ```
 
 ## Operational Log Fields
+
+Use [M46 Pilot Daily Evidence](./m46-pilot-daily-evidence.md) as the daily log template.
 
 - `user_id`, `learning_date`, timezone
 - planned/sent/skipped/failed batch count

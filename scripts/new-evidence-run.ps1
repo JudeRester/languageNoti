@@ -137,6 +137,7 @@ Collect one runtime evidence pack for the Telegram SRS MVP.
 - docs/m42-pre-m20-operator-decision-matrix.md
 - docs/m44-operator-stop-drill.md
 - docs/m45-sender-recovery-note.md
+- docs/m46-pilot-daily-evidence.md
 - docs/m18-mvp-smoke-checklist.md
 - docs/m20-pilot-readiness-gate.md
 - docs/m6-pilot-runbook.md
@@ -209,6 +210,8 @@ This checklist starts unchecked by design. Creating this folder does not satisfy
 - [ ] stop drill confirms pause and process stop within 10 minutes
 - [ ] M18 smoke evidence complete
 - [ ] M20 go/no-go decision recorded
+- [ ] M46 daily pilot log complete after pilot
+- [ ] M46 final metrics complete after pilot
 - [ ] stop procedure confirmed
 - [ ] evidence redacted before sharing
 "@
@@ -364,6 +367,230 @@ Follow-up:
 "@
 
 Write-TextFile (Join-Path $evidence "SENDER-RECOVERY-NOTE.md") $senderRecoveryNote
+
+$dailyPilotLog = @"
+# M46 Daily Pilot Log
+
+Status: NOT STARTED
+
+Use docs/m46-pilot-daily-evidence.md after M20 is go.
+
+Fill one section per pilot local date. If the pilot stops early, mark remaining days as stopped and explain why.
+
+## Day 1
+
+- Date:
+- Timezone:
+- Operator:
+- Planned batches:
+- Sent batches:
+- Opened batches or events:
+- Review sessions started:
+- Review answers:
+- Failed/skipped batches:
+- Carryover count:
+- Backlog count:
+- /today evidence:
+- DB snapshot files:
+- Telegram screenshot/log files:
+- Stop conditions observed: none / list
+- User feedback:
+- Decision for next day: continue / pause / lower target / stop
+- Follow-up:
+
+## Day 2
+
+- Date:
+- Timezone:
+- Operator:
+- Planned batches:
+- Sent batches:
+- Opened batches or events:
+- Review sessions started:
+- Review answers:
+- Failed/skipped batches:
+- Carryover count:
+- Backlog count:
+- /today evidence:
+- DB snapshot files:
+- Telegram screenshot/log files:
+- Stop conditions observed: none / list
+- User feedback:
+- Decision for next day: continue / pause / lower target / stop
+- Follow-up:
+
+## Day 3
+
+- Date:
+- Timezone:
+- Operator:
+- Planned batches:
+- Sent batches:
+- Opened batches or events:
+- Review sessions started:
+- Review answers:
+- Failed/skipped batches:
+- Carryover count:
+- Backlog count:
+- /today evidence:
+- DB snapshot files:
+- Telegram screenshot/log files:
+- Stop conditions observed: none / list
+- User feedback:
+- Decision for next day: continue / pause / lower target / stop
+- Follow-up:
+
+## Day 4
+
+- Date:
+- Timezone:
+- Operator:
+- Planned batches:
+- Sent batches:
+- Opened batches or events:
+- Review sessions started:
+- Review answers:
+- Failed/skipped batches:
+- Carryover count:
+- Backlog count:
+- /today evidence:
+- DB snapshot files:
+- Telegram screenshot/log files:
+- Stop conditions observed: none / list
+- User feedback:
+- Decision for next day: continue / pause / lower target / stop
+- Follow-up:
+
+## Day 5
+
+- Date:
+- Timezone:
+- Operator:
+- Planned batches:
+- Sent batches:
+- Opened batches or events:
+- Review sessions started:
+- Review answers:
+- Failed/skipped batches:
+- Carryover count:
+- Backlog count:
+- /today evidence:
+- DB snapshot files:
+- Telegram screenshot/log files:
+- Stop conditions observed: none / list
+- User feedback:
+- Decision for next day: continue / pause / lower target / stop
+- Follow-up:
+
+## Day 6
+
+- Date:
+- Timezone:
+- Operator:
+- Planned batches:
+- Sent batches:
+- Opened batches or events:
+- Review sessions started:
+- Review answers:
+- Failed/skipped batches:
+- Carryover count:
+- Backlog count:
+- /today evidence:
+- DB snapshot files:
+- Telegram screenshot/log files:
+- Stop conditions observed: none / list
+- User feedback:
+- Decision for next day: continue / pause / lower target / stop
+- Follow-up:
+
+## Day 7
+
+- Date:
+- Timezone:
+- Operator:
+- Planned batches:
+- Sent batches:
+- Opened batches or events:
+- Review sessions started:
+- Review answers:
+- Failed/skipped batches:
+- Carryover count:
+- Backlog count:
+- /today evidence:
+- DB snapshot files:
+- Telegram screenshot/log files:
+- Stop conditions observed: none / list
+- User feedback:
+- Decision for next day: continue / pause / lower target / stop
+- Follow-up:
+"@
+
+Write-TextFile (Join-Path $evidence "M46-DAILY-PILOT-LOG.md") $dailyPilotLog
+
+$finalMetrics = @"
+# M46 Final Metrics
+
+Status: NOT STARTED
+
+Use docs/m46-pilot-daily-evidence.md after the 7-day pilot.
+
+## Inputs
+
+- Evidence folder:
+- Commit:
+- Pilot date range:
+- Timezone:
+- Operator:
+- M21 metric files:
+- Daily pilot log:
+- Final user feedback:
+
+## M20 Minimum Metrics
+
+- Active days:
+- Delivery reliability:
+- Opened proxy:
+- Review start rate:
+- Review answer completion:
+- Duplicate send count:
+- Duplicate answer count:
+- Allowed-window violations:
+- Max-pings violations:
+- Final backlog ratio:
+- Backlog increase days:
+
+## M6 Completion Criteria
+
+- [ ] Exposure messages received on at least 4 of 7 days.
+- [ ] Sends outside allowed window: 0.
+- [ ] Duplicate Telegram messages for same batch: 0.
+- [ ] Max pings/day violations: 0.
+- [ ] Review recorded only after explicit user action.
+- [ ] Carryover/backlog does not grow for three consecutive active days.
+- [ ] Final backlog is no more than initial backlog plus one daily target.
+- [ ] Maximum backlog is no more than twice the daily target.
+
+## Stop Conditions
+
+- Stop conditions triggered: yes / no
+- If yes, linked M44/M45 evidence:
+
+## Final User Feedback
+
+- What felt useful:
+- What felt annoying or pressuring:
+- Review optionality felt clear: yes / no
+- Continue / revise / stop preference:
+
+## Final Decision
+
+- Decision: continue / revise / stop
+- Reason:
+- Required product changes:
+- Required technical changes:
+"@
+
+Write-TextFile (Join-Path $evidence "M46-FINAL-METRICS.md") $finalMetrics
 
 $operatorMatrix = @"
 # M42 Operator Matrix

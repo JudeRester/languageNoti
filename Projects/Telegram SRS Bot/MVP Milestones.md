@@ -731,3 +731,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/new-evidence-run.ps1` now generates `SENDER-RECOVERY-NOTE.md`.
 - `scripts/audit-evidence-pack.ps1` now supports `-RequireSenderRecoveryNote`.
 - Sender recovery remains manual and evidence-first for v0.1; no automatic retry or stale-lock recovery was added.
+
+## M46 Implementation Alignment Note
+
+- Added `docs/m46-pilot-daily-evidence.md`.
+- `scripts/new-evidence-run.ps1` now generates `M46-DAILY-PILOT-LOG.md` and `M46-FINAL-METRICS.md`.
+- `scripts/audit-evidence-pack.ps1` now supports `-RequireDailyPilotLog` and `-RequireFinalMetrics`.
+- M46 records the 7-day pilot evidence after M20 go without replacing M6 or M21.

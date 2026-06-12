@@ -86,6 +86,14 @@ With `-RequireSenderRecoveryNote`:
 
 - `SENDER-RECOVERY-NOTE.md` or another sender recovery note file
 
+With `-RequireDailyPilotLog`:
+
+- `M46-DAILY-PILOT-LOG.md` or another daily pilot log file
+
+With `-RequireFinalMetrics`:
+
+- `M46-FINAL-METRICS.md` or another final pilot metrics file
+
 With `-Strict`, unchecked checklist items become failures.
 
 With `-AllowSkipInstall`, a missing `01-npm-install.txt` is reported as a warning instead of a required failure.

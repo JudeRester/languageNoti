@@ -371,4 +371,5 @@ After the pilot:
 
 - Stop conditions never triggered, or were handled and documented.
 - Pilot completion criteria in M6 are measurable from saved evidence.
+- M46 daily log and final metrics templates are filled.
 - Final decision is recorded in the M20 decision record.
