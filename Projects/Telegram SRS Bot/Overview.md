@@ -285,6 +285,7 @@ v0.1에서는 제외한다.
 - [[M26 Implementation Log]]
 - [[M27 Implementation Log]]
 - [[M28 Implementation Log]]
+- [[M29 Implementation Log]]
 - [[Agent Work Plan]]
 - [[Technical Architecture]]
 - [[UX Message Guide]]

@@ -159,6 +159,19 @@ due batch를 텔레그램으로 발송하고 발송 결과를 기록한다.
 
 - M3
 
+### M4 Current Alignment Override
+
+The current MVP does not expose a standalone `/review` command.
+
+Review starts from the exposure CTA:
+
+- `ex:r:<batchId>` starts or resumes an exposure-sourced review session.
+- The exposure CTA review size is 3 items.
+- The first review question is sent as a new reply so response-time measurement uses the review question message date.
+- `rv:*` callbacks handle hint, answer, exit, stale, malformed, duplicate, and wrong-user cases.
+
+Any standalone `/review` command is future scope unless explicitly promoted back into the MVP.
+
 ## M5. Carryover and Backlog
 
 목표:
@@ -602,3 +615,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Archived vocabulary disappears from `/list`, `/today` active counts, and future planning.
 - `/add` reactivates an archived duplicate term and updates its meaning.
 - Existing scheduled exposure/review snapshots are not rewritten by M28.
+
+## M29 Implementation Alignment Note
+
+- Rewrote `Verification Gates.md` for the current M0-M28 implementation.
+- Current gates now include `/settings`, `/remove`, exposure CTA review, runtime diagnostics, M18 smoke, M20 go/no-go, and M21 evidence.
+- Removed the outdated standalone `/review` command requirement from the MVP completion gates.
+- Added a current completion status that separates implemented features from missing runtime, Telegram smoke, and pilot evidence.
