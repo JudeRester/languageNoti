@@ -265,6 +265,36 @@ due batch를 텔레그램으로 발송하고 발송 결과를 기록한다.
 
 - M7
 
+## M9. Sender Persistence
+
+목표:
+
+실제 DB에 저장된 due exposure batch를 원자적으로 claim하고, Telegram 발송 결과를 batch/event/vocabulary/daily state에 기록한다.
+
+산출물:
+
+- Sender Prisma adapter
+- atomic due batch claim
+- sent/failed status transition
+- exposure event 생성
+- vocabulary exposure counter 갱신
+- daily learning state exposed count 갱신
+- sender persistence contract test
+
+완료 기준:
+
+- due, scheduled, active user batch만 claim된다.
+- 동시에 여러 worker가 claim해도 같은 batch는 한 번만 sending 상태가 된다.
+- wrong lock owner는 sent/failed 기록을 만들 수 없다.
+- sent 기록 시 ordered batch items가 exposure events로 저장된다.
+- sent 기록 시 vocabulary `lastExposedAt`과 `exposureCount`가 갱신된다.
+- failed 기록 시 batch status와 lastError가 갱신된다.
+- Prisma generate/build/test/migrate가 실행된다.
+
+의존성:
+
+- M8
+
 ## 멀티에이전트 운영 규칙
 
 - 한 worker는 하나의 마일스톤 또는 명확한 파일 영역만 담당한다.

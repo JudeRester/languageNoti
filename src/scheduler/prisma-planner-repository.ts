@@ -31,6 +31,7 @@ export class PrismaExposurePlannerRepository implements ExposurePlannerRepositor
           userId: plan.userId,
           learningDate: localDateToDbDate(plan.learningDate),
           scheduledFor: batch.scheduledFor,
+          scheduledLocalTime: batch.scheduledLocalTime,
           idempotencyKey: batch.idempotencyKey,
           status: "scheduled",
           itemCount: batch.items.length,

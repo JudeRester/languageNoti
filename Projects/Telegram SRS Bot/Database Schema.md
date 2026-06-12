@@ -51,6 +51,7 @@ Status: draft
 - id
 - user_id
 - scheduled_for
+- scheduled_local_time
 - learning_date
 - idempotency_key
 - sent_at
