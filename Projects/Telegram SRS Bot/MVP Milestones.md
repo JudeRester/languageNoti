@@ -860,3 +860,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Runtime evidence precheck now runs the static contract audit as a required precheck.
 - Evidence folders capture static audit text, JSON, and exit-code files.
 - Evidence audit checks static audit files as optional triage records.
+
+## M67 Implementation Alignment Note
+
+- Added the static contract audit command to `NEXT-RUNTIME-STEPS.md`.
+- Generated evidence `NEXT-STEPS.md` cards now show static contract audit before runtime precheck.
+- The static audit remains triage only and does not replace runtime evidence.

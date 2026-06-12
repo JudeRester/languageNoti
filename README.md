@@ -36,6 +36,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Runtime blocker card: [docs/m64-runtime-blocker-card.md](./docs/m64-runtime-blocker-card.md)
 - Readiness snapshot refresh: [docs/m65-readiness-snapshot-refresh.md](./docs/m65-readiness-snapshot-refresh.md)
 - Static contract audit: [docs/m66-static-contract-audit.md](./docs/m66-static-contract-audit.md)
+- Static audit runbook surface: [docs/m67-static-audit-runbook-surface.md](./docs/m67-static-audit-runbook-surface.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 

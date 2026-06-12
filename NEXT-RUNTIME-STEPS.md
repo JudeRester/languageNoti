@@ -41,6 +41,7 @@ Required `.env` intent:
 ## 2. Prerequisite Diagnostic
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-audit.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1
 node --version
 npm --version
@@ -49,7 +50,9 @@ docker compose version
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
 ```
 
-This is blocker triage only. It is not MVP evidence. If the precheck fails, fix the required failures before creating the evidence folder.
+This is blocker triage only. It is not MVP evidence. If the static contract audit or precheck fails, fix the required failures before creating the evidence folder.
+
+For machine-readable triage, both static audit and precheck support `-Json`.
 
 ## 3. Start Local PostgreSQL
 

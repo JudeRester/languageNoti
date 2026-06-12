@@ -95,7 +95,8 @@ foreach ($doc in @(
   "docs/m63-precheck-action-hints.md",
   "docs/m64-runtime-blocker-card.md",
   "docs/m65-readiness-snapshot-refresh.md",
-  "docs/m66-static-contract-audit.md"
+  "docs/m66-static-contract-audit.md",
+  "docs/m67-static-audit-runbook-surface.md"
 )) {
   $checks += Test-PathCheck "handoff doc:$doc" $doc
 }

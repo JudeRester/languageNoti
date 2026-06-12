@@ -22,6 +22,7 @@ The card includes:
 - the evidence folder assignment command
 - runtime blocker handoff context
 - stop rules
+- static contract audit command
 - runtime evidence precheck command
 - runtime capture command
 - Telegram command smoke checklist

@@ -279,11 +279,15 @@ Do not send Telegram messages if any item is true:
 
 ## 1. Runtime Gates
 
-Precheck before capture:
+Static contract and precheck before capture:
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-audit.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1
 ```
+
+These commands are triage only. They do not replace runtime capture.
+Use `-Json` with either command when you need machine-readable blocker details.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
