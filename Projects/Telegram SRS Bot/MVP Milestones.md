@@ -210,6 +210,35 @@ due batch를 텔레그램으로 발송하고 발송 결과를 기록한다.
 
 - M5
 
+## M7. Persistence Slice
+
+목표:
+
+기본 명령 흐름을 실제 Prisma/PostgreSQL persistence에 연결한다.
+
+산출물:
+
+- Prisma client factory
+- User repository Prisma adapter
+- Vocabulary repository Prisma adapter
+- app composition
+- Telegram bot entrypoint와 Prisma repository 연결
+- local verification guide 갱신
+
+완료 기준:
+
+- `/start`가 user와 default settings를 DB에 만든다.
+- 같은 Telegram user의 `/start`는 기존 user를 재사용한다.
+- `/add`는 `userId + normalizedTerm` 기준 중복을 막는다.
+- `/list`는 active vocabulary만 보여준다.
+- `/today`는 daily state가 없어도 기본 summary를 보여준다.
+- `/pause`와 `/resume`은 DB user status를 갱신한다.
+- Prisma generate/build/test/migrate가 실행된다.
+
+의존성:
+
+- M6
+
 ## 멀티에이전트 운영 규칙
 
 - 한 worker는 하나의 마일스톤 또는 명확한 파일 영역만 담당한다.
