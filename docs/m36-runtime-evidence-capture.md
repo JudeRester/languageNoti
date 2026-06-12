@@ -97,3 +97,7 @@ The script does not:
 - replace M18, M20, M21, or M6
 
 Run M18 and M20 manually after this capture.
+
+Before review, audit the evidence folder with [M37 Evidence Pack Audit](./m37-evidence-pack-audit.md).
+
+Dry-run manifests are useful for checking script shape, but M37 treats them as non-passing evidence.

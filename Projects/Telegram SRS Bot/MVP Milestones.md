@@ -673,3 +673,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - The capture wrapper records repeatable M21 command outputs and a JSON exit-code manifest into an evidence folder.
 - Send steps are opt-in through `-IncludeSend`.
 - Telegram command smoke, screenshots, callbacks, M18 checklist, M20 go/no-go, and M6 pilot evidence remain manual.
+
+## M37 Implementation Alignment Note
+
+- Added `scripts/audit-evidence-pack.ps1`.
+- Added `docs/m37-evidence-pack-audit.md`.
+- The audit reports missing runtime files, failed capture manifest steps, optional send evidence gaps, optional Telegram smoke gaps, optional pilot decision gaps, and unchecked checklist items.
+- The audit remains read-only and does not replace human M18/M20 review.

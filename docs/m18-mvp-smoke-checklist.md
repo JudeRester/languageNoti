@@ -48,6 +48,7 @@ Expected evidence:
 - Runtime preflight reports `ok: true`.
 - TypeScript build succeeds.
 - Unit tests pass.
+- Evidence checklist items for completed smoke steps are checked before M20 review.
 
 ## Seed And Command Smoke
 

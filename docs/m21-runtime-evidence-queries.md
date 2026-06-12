@@ -358,6 +358,8 @@ psql $env:DATABASE_URL -c "select user_id, learning_date, target_count, exposed_
 
 ## Final Decision Inputs
 
+Before submitting the evidence pack for M18/M20 review, run [M37 Evidence Pack Audit](./m37-evidence-pack-audit.md).
+
 Before the pilot:
 
 - Runtime gate commands pass.

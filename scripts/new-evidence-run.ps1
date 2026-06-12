@@ -130,6 +130,7 @@ Collect one runtime evidence pack for the Telegram SRS MVP.
 - docs/m23-local-runtime-bootstrap.md
 - docs/m21-runtime-evidence-queries.md
 - docs/m36-runtime-evidence-capture.md
+- docs/m37-evidence-pack-audit.md
 - docs/m18-mvp-smoke-checklist.md
 - docs/m20-pilot-readiness-gate.md
 - docs/m6-pilot-runbook.md

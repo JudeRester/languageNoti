@@ -202,6 +202,8 @@ Create one folder or note for the pilot with:
 - Pilot user's final feedback.
 - Final go-forward decision: continue, revise, or stop.
 
+Before using the folder for go/no-go review, run [M37 Evidence Pack Audit](./m37-evidence-pack-audit.md) to catch missing command output and obvious evidence gaps.
+
 ## Minimum Metrics
 
 Compute these after 7 days:
