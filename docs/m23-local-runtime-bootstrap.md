@@ -119,6 +119,12 @@ Expected evidence:
 
 Use [docs/m21-runtime-evidence-queries.md](./m21-runtime-evidence-queries.md) after this bootstrap passes.
 
+For the repeatable runtime command output, you may use [M36 Runtime Evidence Capture](./m36-runtime-evidence-capture.md):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath "$evidence"
+```
+
 Minimum evidence files:
 
 - `01-npm-install.txt`

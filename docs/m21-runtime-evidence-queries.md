@@ -48,6 +48,8 @@ The initializer writes commit metadata, git status, diagnostics output, and a ch
 
 ## Runtime Gate Commands
 
+For a wrapper that captures the repeatable command outputs below, use [M36 Runtime Evidence Capture](./m36-runtime-evidence-capture.md).
+
 Run these first:
 
 ```powershell
@@ -124,22 +126,28 @@ npm run plan:once *>&1 | Tee-Object "$evidence/11-plan-once.txt"
 Run sending:
 
 ```powershell
-.\scripts\check-sender-state.ps1 -OutputPath "$evidence\13-sender-state-before-send.txt"
-npm run send:once *>&1 | Tee-Object "$evidence/12-send-once.txt"
+.\scripts\check-sender-state.ps1 -OutputPath "$evidence\12-sender-state-before-send.txt"
+npm run send:once *>&1 | Tee-Object "$evidence/13-send-once.txt"
 ```
 
 If host `psql` is not installed and the M23 Docker Compose database is running, use:
 
 ```powershell
-.\scripts\check-sender-state.ps1 -UseDockerCompose -OutputPath "$evidence\13-sender-state-before-send.txt"
+.\scripts\check-sender-state.ps1 -UseDockerCompose -OutputPath "$evidence\12-sender-state-before-send.txt"
 ```
+
+The M36 capture wrapper uses this no-conflict numbering for opt-in send capture:
+
+- `11-plan-once.txt`
+- `12-sender-state-before-send.txt`
+- `13-send-once.txt`
 
 Recurring scheduling is not part of this evidence pack. Use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md) before enabling any recurring trigger.
 
 Optional combined run:
 
 ```powershell
-npm run exposure:once *>&1 | Tee-Object "$evidence/13-exposure-once.txt"
+npm run exposure:once *>&1 | Tee-Object "$evidence/14-exposure-once.txt"
 ```
 
 Pass evidence:

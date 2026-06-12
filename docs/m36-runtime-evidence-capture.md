@@ -1,0 +1,99 @@
+# M36 Runtime Evidence Capture
+
+Status: draft
+
+## Goal
+
+Capture the repeatable M21 runtime command evidence into one local evidence folder.
+
+This script is a convenience wrapper. It does not replace the manual Telegram command smoke, screenshots, review callbacks, M18 checklist, M20 go/no-go decision, or M6 pilot evidence.
+
+## Safe Default
+
+By default, the script captures non-send runtime gates only:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1
+```
+
+Send steps are opt-in:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -IncludeSend -FailOnSenderRisk
+```
+
+## Existing Evidence Folder
+
+Use an existing evidence folder:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS"
+```
+
+Use Docker Compose for the sender state diagnostic:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -IncludeSend -UseDockerComposeForSenderState
+```
+
+## Captured Files
+
+Default runtime gates:
+
+- `01-npm-install.txt`
+- `02-prisma-validate.txt`
+- `03-prisma-generate.txt`
+- `04-prisma-migrate-deploy.txt`
+- `05-preflight.txt`
+- `06-build.txt`
+- `07-test.txt`
+- `runtime-capture-manifest.json`
+
+With `-IncludeSend`:
+
+- `11-plan-once.txt`
+- `12-sender-state-before-send.txt`
+- `13-send-once.txt`
+
+With `-IncludeExposureOnce`:
+
+- `14-exposure-once.txt`
+
+## Options
+
+- `-EvidencePath`: capture into an existing folder.
+- `-Root`: root folder for a new evidence folder.
+- `-Name`: suffix for a new evidence folder when `-EvidencePath` is omitted.
+- `-EnvPath`: load env vars before running commands.
+- `-UseDockerComposeForSenderState`: run M34 sender state diagnostic through Docker Compose.
+- `-IncludeSend`: capture `plan:once`, sender-state diagnostic, and `send:once`.
+- `-IncludeExposureOnce`: also capture the combined planner/sender command.
+- `-FailOnSenderRisk`: pass `-FailOnRisk` to M34 before `send:once`.
+- `-SkipInstall`: skip `npm install`.
+- `-SkipEvidenceDiagnostics`: skip diagnostics when creating a new evidence folder.
+- `-ContinueOnFailure`: keep capturing later steps after a command fails.
+- `-Redact`: redact `DATABASE_URL` and `TELEGRAM_BOT_TOKEN` values loaded from `.env`.
+- `-DryRun`: write the command manifest without executing commands.
+
+## Failure Behavior
+
+By default, the script stops on the first failed step and writes the step output.
+
+With `-ContinueOnFailure`, it keeps going and records all exit codes in `runtime-capture-manifest.json`.
+
+Even with `-ContinueOnFailure`, send steps are skipped when any runtime gate has failed.
+
+Any failed step means the runtime gate is not passed.
+
+## Boundaries
+
+The script does not:
+
+- start the bot polling process
+- interact with Telegram
+- capture screenshots
+- decide pilot go/no-go
+- prove recurring scheduler readiness
+- replace M18, M20, M21, or M6
+
+Run M18 and M20 manually after this capture.

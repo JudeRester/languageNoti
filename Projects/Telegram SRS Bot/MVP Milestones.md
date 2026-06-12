@@ -665,3 +665,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added `-UseDockerCompose` to `scripts/check-sender-state.ps1`.
 - The sender state diagnostic can now run through the M23 Docker Compose PostgreSQL service when host `psql` is unavailable.
 - M21, M23, M33, and M34 docs now include the Docker fallback command.
+
+## M36 Implementation Alignment Note
+
+- Added `scripts/capture-runtime-evidence.ps1`.
+- Added `docs/m36-runtime-evidence-capture.md`.
+- The capture wrapper records repeatable M21 command outputs and a JSON exit-code manifest into an evidence folder.
+- Send steps are opt-in through `-IncludeSend`.
+- Telegram command smoke, screenshots, callbacks, M18 checklist, M20 go/no-go, and M6 pilot evidence remain manual.
