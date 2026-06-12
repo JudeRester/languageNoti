@@ -2,8 +2,11 @@ import { CommandService } from "./bot/command-service.js";
 import { createBot } from "./bot/grammy-bot.js";
 import type { AppEnv } from "./config/env.js";
 import { PrismaExposureSenderRepository } from "./exposure/prisma-sender-repository.js";
+import { ExposureSender } from "./exposure/sender.js";
+import { ExposureSenderRunner } from "./exposure/sender-runner.js";
 import { createPrismaClient } from "./prisma/client.js";
 import { PrismaUserRepository, PrismaVocabularyRepository } from "./repositories/prisma-repositories.js";
+import { DailyExposurePlannerRunner } from "./scheduler/daily-planner-runner.js";
 import { PrismaExposurePlannerRepository } from "./scheduler/prisma-planner-repository.js";
 
 export function createApp(env: AppEnv) {
@@ -14,12 +17,27 @@ export function createApp(env: AppEnv) {
   const exposureSender = new PrismaExposureSenderRepository(prisma);
   const commands = new CommandService({ users, vocabulary });
   const bot = createBot(env.telegramBotToken, commands);
+  const dailyPlanner = new DailyExposurePlannerRunner({
+    prisma,
+    repository: exposurePlanner,
+    now: () => new Date(),
+  });
+  const sender = new ExposureSender({
+    repository: exposureSender,
+    telegram: bot.api,
+    lockOwner: `language-noti:${env.appEnv}`,
+    now: () => new Date(),
+  });
+  const senderRunner = new ExposureSenderRunner(sender);
 
   return {
     bot,
     commands,
+    dailyPlanner,
     exposurePlanner,
     exposureSender,
+    sender,
+    senderRunner,
     prisma,
   };
 }

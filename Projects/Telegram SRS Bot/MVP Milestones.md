@@ -295,6 +295,35 @@ due batch를 텔레그램으로 발송하고 발송 결과를 기록한다.
 
 - M8
 
+## M10. Run Once Execution Loop
+
+목표:
+
+외부 스케줄러 없이도 명시적 명령 한 번으로 오늘의 exposure 계획과 due batch 발송을 실행할 수 있게 한다.
+
+산출물:
+
+- daily planner runner
+- sender runner
+- `plan:once` script
+- `send:once` script
+- `exposure:once` script
+- runner unit tests
+
+완료 기준:
+
+- active user와 active vocabulary를 조회해 오늘 batch를 계획한다.
+- planner runner는 user timezone 기준 learning date를 사용한다.
+- planner runner는 기존 batch skip count를 결과로 반환한다.
+- sender runner는 due batch를 최대 개수까지 drain한다.
+- sender runner는 sent/failed/no-due 결과를 집계한다.
+- `exposure:once`가 plan once 후 send once를 순서대로 실행한다.
+- Prisma generate/build/test/migrate가 실행된다.
+
+의존성:
+
+- M9
+
 ## 멀티에이전트 운영 규칙
 
 - 한 worker는 하나의 마일스톤 또는 명확한 파일 영역만 담당한다.

@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "tsx src/main.ts",
+    "plan:once": "tsx src/jobs/plan-once.ts",
+    "send:once": "tsx src/jobs/send-once.ts",
+    "exposure:once": "tsx src/jobs/exposure-once.ts",
     "build": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
