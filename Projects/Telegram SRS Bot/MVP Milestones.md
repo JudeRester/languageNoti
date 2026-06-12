@@ -383,6 +383,34 @@ Telegram review 버튼 callback을 DB-backed `ReviewService`에 연결한다.
 
 - M11
 
+## M13. Exposure-To-Review Callback
+
+목표:
+
+Exposure 메시지의 `3개만 점검` 버튼을 DB-backed Review session 시작으로 연결한다.
+
+산출물:
+
+- exposure callback parser
+- exposure callback handler
+- sent batch item review source
+- grammY callback routing
+- exposure callback unit tests
+
+완료 기준:
+
+- `ex:r:<batchId>` callback은 sent batch의 ordered items를 읽는다.
+- review 후보는 기본 3개로 제한한다.
+- ReviewService가 새 session을 만들고 첫 질문을 반환한다.
+- bot은 exposure message를 첫 review question으로 edit한다.
+- `ex:read:<batchId>`는 review를 시작하지 않고 read-only 안내로 처리한다.
+- malformed `ex:` callback은 stale 안내로 처리된다.
+- Prisma generate/build/test/migrate가 실행된다.
+
+의존성:
+
+- M12
+
 ## 멀티에이전트 운영 규칙
 
 - 한 worker는 하나의 마일스톤 또는 명확한 파일 영역만 담당한다.
@@ -451,3 +479,13 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
    - /add
    - /list
    - /today skeleton
+
+## M13 Implementation Alignment Note
+
+- `ex:r:<batchId>` loads ordered items from a sent exposure batch and scopes lookup to the callback sender's Telegram user id.
+- The exposure CTA review size is 3 items.
+- The bot sends the first review question as a new reply instead of editing the exposure message, preserving Telegram message-date based response-time measurement.
+- Callback queries are acknowledged before DB-backed callback work starts.
+- `ex:read:<batchId>` acknowledges read-only intent without starting review.
+- malformed `ex:` callbacks return a stale acknowledgement.
+- Duplicate `ex:r` session idempotency and `rv:*` ownership checks remain follow-up slices.

@@ -1,9 +1,16 @@
 import { Bot, type Context } from "grammy";
 import type { CommandService } from "./command-service.js";
+import { handleExposureCallback } from "../exposure/callback-handler.js";
+import type { ExposureReviewSource } from "../exposure/prisma-review-source.js";
 import { handleReviewCallback } from "../review/callback-handler.js";
 import type { ReviewService } from "../review/review-service.js";
 
-export function createBot(token: string, commands: CommandService, reviewService?: ReviewService): Bot {
+export function createBot(
+  token: string,
+  commands: CommandService,
+  reviewService?: ReviewService,
+  exposureReviewSource?: ExposureReviewSource,
+): Bot {
   const bot = new Bot(token);
 
   bot.command("start", async (ctx) => {
@@ -36,6 +43,21 @@ export function createBot(token: string, commands: CommandService, reviewService
 
   if (reviewService) {
     bot.on("callback_query:data", async (ctx) => {
+      await ctx.answerCallbackQuery();
+
+      if (exposureReviewSource) {
+        const exposureResult = await handleExposureCallback({
+          data: ctx.callbackQuery.data,
+          telegramUserId: callbackTelegramUserId(ctx),
+          reviewSource: exposureReviewSource,
+          reviewService,
+        });
+        if (exposureResult.handled) {
+          await applyCallbackResult(ctx, exposureResult);
+          return;
+        }
+      }
+
       const result = await handleReviewCallback({
         data: ctx.callbackQuery.data,
         messageDate: callbackMessageDate(ctx),
@@ -45,13 +67,7 @@ export function createBot(token: string, commands: CommandService, reviewService
         return;
       }
 
-      await ctx.answerCallbackQuery({ text: result.callbackText });
-      try {
-        const editOptions = "replyMarkup" in result.edit ? { reply_markup: result.edit.replyMarkup } : {};
-        await ctx.editMessageText(result.edit.text, editOptions);
-      } catch {
-        await ctx.reply(result.edit.text);
-      }
+      await applyCallbackResult(ctx, result);
     });
   }
 
@@ -74,4 +90,35 @@ function profileFromContext(ctx: Context) {
 function callbackMessageDate(ctx: Context): Date | null {
   const date = ctx.callbackQuery?.message?.date;
   return typeof date === "number" ? new Date(date * 1000) : null;
+}
+
+async function applyCallbackResult(
+  ctx: Context,
+  result:
+    | { callbackText: string; edit: { text: string; replyMarkup?: { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> } } }
+    | { callbackText: string; action: { kind: "edit" | "reply"; message: { text: string; replyMarkup?: { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> } } } },
+): Promise<void> {
+  const action = "action" in result ? result.action : { kind: "edit" as const, message: result.edit };
+  if (action.kind === "reply") {
+    if (action.message.replyMarkup) {
+      await ctx.reply(action.message.text, { reply_markup: action.message.replyMarkup });
+      return;
+    }
+    await ctx.reply(action.message.text);
+    return;
+  }
+
+  try {
+    if (action.message.replyMarkup) {
+      await ctx.editMessageText(action.message.text, { reply_markup: action.message.replyMarkup });
+      return;
+    }
+    await ctx.editMessageText(action.message.text);
+  } catch {
+    await ctx.reply(action.message.text);
+  }
+}
+
+function callbackTelegramUserId(ctx: Context): string {
+  return ctx.from ? String(ctx.from.id) : "";
 }

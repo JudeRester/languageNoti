@@ -26,13 +26,7 @@ export async function handleReviewCallback(input: ReviewCallbackHandlerInput): P
   const callback = parseReviewCallback(input.data);
   if (!callback) {
     if (input.data.startsWith("rv:")) {
-      return {
-        handled: true,
-        callbackText: "이미 끝난 확인이에요.",
-        edit: {
-          text: "이 확인은 다시 열기 어려워요.\n다음 알림에서 이어갈게요.",
-        },
-      };
+      return staleResult("This review is no longer available.\nKeep going from the next notification.");
     }
     return { handled: false };
   }
@@ -43,13 +37,7 @@ export async function handleReviewCallback(input: ReviewCallbackHandlerInput): P
 
   if (callback.kind === "answer") {
     if (!input.messageDate) {
-      return {
-        handled: true,
-        callbackText: "이미 끝난 확인이에요.",
-        edit: {
-          text: "이 확인은 다시 기록하기 어려워요.\n다음 알림에서 이어갈게요.",
-        },
-      };
+      return staleResult("This review cannot be recorded anymore.\nKeep going from the next notification.");
     }
 
     return formatActionResult(
@@ -69,7 +57,7 @@ function formatActionResult(result: Awaited<ReturnType<ReviewService["answer"]>>
   if (result.status === "question") {
     return {
       handled: true,
-      callbackText: "이어갈게요.",
+      callbackText: "Next question.",
       edit: formatReviewQuestion(result.question),
     };
   }
@@ -77,18 +65,22 @@ function formatActionResult(result: Awaited<ReturnType<ReviewService["answer"]>>
   if (result.status === "completed") {
     return {
       handled: true,
-      callbackText: "기록했어요.",
+      callbackText: "Review recorded.",
       edit: {
         text: formatReviewSummary(result.summary),
       },
     };
   }
 
+  return staleResult(result.message);
+}
+
+function staleResult(text: string): ReviewCallbackHandlerResult {
   return {
     handled: true,
-    callbackText: "이미 끝난 확인이에요.",
+    callbackText: "This review is stale.",
     edit: {
-      text: result.message,
+      text,
     },
   };
 }

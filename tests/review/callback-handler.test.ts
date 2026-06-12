@@ -25,9 +25,9 @@ describe("handleReviewCallback", () => {
       }),
     ).resolves.toMatchObject({
       handled: true,
-      callbackText: "이미 끝난 확인이에요.",
+      callbackText: "This review is stale.",
       edit: {
-        text: expect.stringContaining("다음 알림"),
+        text: expect.stringContaining("next notification"),
       },
     });
   });
@@ -48,7 +48,7 @@ describe("handleReviewCallback", () => {
     expect(calls).toEqual([{ sessionId: "review_1", sequence: 1 }]);
     expect(result).toMatchObject({
       handled: true,
-      callbackText: "이어갈게요.",
+      callbackText: "Next question.",
       edit: {
         text: expect.stringContaining("meaning1"),
       },
@@ -79,7 +79,7 @@ describe("handleReviewCallback", () => {
     expect(result).toMatchObject({
       handled: true,
       edit: {
-        text: expect.stringContaining("가볍게 확인 2 / 2"),
+        text: expect.stringContaining("Quick check 2 / 2"),
       },
     });
   });
@@ -104,9 +104,9 @@ describe("handleReviewCallback", () => {
 
     expect(result).toMatchObject({
       handled: true,
-      callbackText: "기록했어요.",
+      callbackText: "Review recorded.",
       edit: {
-        text: expect.stringContaining("확인한 단어: 1개"),
+        text: expect.stringContaining("Answered: 1"),
       },
     });
   });
@@ -127,9 +127,9 @@ describe("handleReviewCallback", () => {
     expect(calls).toHaveLength(0);
     expect(result).toMatchObject({
       handled: true,
-      callbackText: "이미 끝난 확인이에요.",
+      callbackText: "This review is stale.",
       edit: {
-        text: expect.stringContaining("다음 알림"),
+        text: expect.stringContaining("cannot be recorded"),
       },
     });
   });
@@ -139,15 +139,15 @@ describe("handleReviewCallback", () => {
       data: "rv:a:review_1:1:known",
       messageDate: sentAt,
       service: fakeReviewService({
-        answer: async () => ({ status: "stale", message: "이 확인은 이미 끝났어요." }),
+        answer: async () => ({ status: "stale", message: "This review is no longer active." }),
       }),
     });
 
     expect(result).toEqual({
       handled: true,
-      callbackText: "이미 끝난 확인이에요.",
+      callbackText: "This review is stale.",
       edit: {
-        text: "이 확인은 이미 끝났어요.",
+        text: "This review is no longer active.",
       },
     });
   });

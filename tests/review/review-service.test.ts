@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { InMemoryReviewRepository } from "../../src/review/in-memory-review-repository.js";
-import { ReviewService } from "../../src/review/review-service.js";
 import { formatReviewQuestion, formatReviewSummary } from "../../src/review/messages.js";
+import { ReviewService } from "../../src/review/review-service.js";
 
 describe("ReviewService", () => {
   it("starts a lightweight session with at most five default items", async () => {
@@ -12,7 +12,7 @@ describe("ReviewService", () => {
     if (result.status === "question") {
       expect(result.question.sequence).toBe(1);
       expect(result.question.totalCount).toBe(5);
-      expect(formatReviewQuestion(result.question).text).toContain("가볍게 확인 1 / 5");
+      expect(formatReviewQuestion(result.question).text).toContain("Quick check 1 / 5");
     }
   });
 
@@ -42,11 +42,9 @@ describe("ReviewService", () => {
     expect(answered.status).toBe("completed");
     if (answered.status === "completed") {
       expect(answered.summary).toMatchObject({ answeredCount: 1, unsureCount: 1, weakCount: 1 });
-      expect(formatReviewSummary(answered.summary)).toContain("한 번 더 볼 단어: 1개");
+      expect(formatReviewSummary(answered.summary)).toContain("Unsure: 1");
     }
-    expect(await repository.listAnswers(started.question.sessionId)).toMatchObject([
-      { responseTimeMs: 5000, hintUsed: true },
-    ]);
+    expect(await repository.listAnswers(started.question.sessionId)).toMatchObject([{ responseTimeMs: 5000, hintUsed: true }]);
 
     const duplicate = await service.answer({
       sessionId: started.question.sessionId,
@@ -54,7 +52,7 @@ describe("ReviewService", () => {
       result: "known",
       questionSentAt: started.question.sentAt,
     });
-    expect(duplicate).toEqual({ status: "stale", message: "이 확인은 이미 끝났어요.\n다음 알림에서 이어갈게요." });
+    expect(duplicate).toEqual({ status: "stale", message: "This review is no longer active.\nKeep going from the next notification." });
   });
 
   it("sets response time to null after ten minutes", async () => {
@@ -82,9 +80,10 @@ describe("ReviewService", () => {
     if (started.status !== "question") throw new Error("Expected question");
 
     now.value = new Date("2026-06-12T00:31:00.000Z");
-    expect(
-      await service.showHint({ sessionId: started.question.sessionId, sequence: 1 }),
-    ).toEqual({ status: "stale", message: "이 확인은 이미 끝났어요.\n다음 알림에서 이어갈게요." });
+    expect(await service.showHint({ sessionId: started.question.sessionId, sequence: 1 })).toEqual({
+      status: "stale",
+      message: "This review is no longer active.\nKeep going from the next notification.",
+    });
   });
 
   it("rejects stale sequence callbacks", async () => {

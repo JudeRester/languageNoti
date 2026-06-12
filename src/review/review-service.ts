@@ -17,7 +17,7 @@ export class ReviewService {
   async startSession(input: { userId: string; candidates: ReviewItem[]; requestedCount?: number }): Promise<ReviewActionResult> {
     const items = input.candidates.slice(0, clamp(input.requestedCount ?? defaultReviewCount, 1, maxReviewCount));
     if (items.length === 0) {
-      return { status: "stale", message: "지금 확인할 단어가 없어요. 먼저 단어를 조금 더 모아둘게요." };
+      return { status: "stale", message: "There are no words to review right now. Add a few words first." };
     }
 
     const now = this.dependencies.now();
@@ -66,9 +66,10 @@ export class ReviewService {
     }
 
     const firstInteractionAt = (await this.dependencies.repository.getFirstInteractionAt(input.sessionId, input.sequence)) ?? now;
-    const responseTimeMs = firstInteractionAt.getTime() - input.questionSentAt.getTime() > responseTimeoutMinutes * 60 * 1000
-      ? null
-      : Math.max(0, firstInteractionAt.getTime() - input.questionSentAt.getTime());
+    const responseTimeMs =
+      firstInteractionAt.getTime() - input.questionSentAt.getTime() > responseTimeoutMinutes * 60 * 1000
+        ? null
+        : Math.max(0, firstInteractionAt.getTime() - input.questionSentAt.getTime());
     const hintUsed = await this.dependencies.repository.wasHintUsed(input.sessionId, input.sequence);
     const answer = await this.dependencies.repository.saveAnswer({
       sessionId: input.sessionId,
@@ -80,7 +81,7 @@ export class ReviewService {
     });
 
     if (answer === "duplicate") {
-      return { status: "stale", message: "이미 기록한 단어예요." };
+      return { status: "stale", message: "This answer was already recorded." };
     }
     if (answer === "stale") {
       return { status: "stale", message: staleReviewMessage() };
@@ -148,5 +149,5 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function staleReviewMessage(): string {
-  return "이 확인은 이미 끝났어요.\n다음 알림에서 이어갈게요.";
+  return "This review is no longer active.\nKeep going from the next notification.";
 }
