@@ -434,8 +434,13 @@ if (Test-Path -LiteralPath "scripts/new-evidence-run.ps1") {
   $checks += Test-TextPattern "new evidence blocker static source count" $newEvidenceRun 'Repository/static contract blockers' "Generated runtime blocker card reports static contract blockers."
   $checks += Test-TextPattern "new evidence blocker diagnostic source count" $newEvidenceRun 'Local runtime diagnostic blockers' "Generated runtime blocker card reports local runtime diagnostic blockers."
   $checks += Test-TextPattern "new evidence blocker repository source count" $newEvidenceRun 'Repository handoff blockers' "Generated runtime blocker card reports repository handoff blockers."
+  $checks += Test-TextPattern "new evidence blocker precheck text exit" $newEvidenceRun 'Precheck text exit code' "Generated runtime blocker card reports the precheck text exit code."
+  $checks += Test-TextPattern "new evidence blocker precheck json exit" $newEvidenceRun 'Precheck JSON exit code' "Generated runtime blocker card reports the precheck JSON exit code."
   $checks += Test-TextPattern "new evidence blocker refresh command" $newEvidenceRun 'update-runtime-blockers\.ps1' "Generated runtime blocker card includes a refresh command."
+  $checks += Test-TextPattern "new evidence blocker status gate" $newEvidenceRun 'PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED' "Generated runtime blocker card uses the exact precheck-passed status gate."
+  $checks += Test-TextPattern "new evidence blocker next valid command" $newEvidenceRun '## Next Valid Command' "Generated runtime blocker card has a next valid command section."
   $checks += Test-TextPattern "new evidence blocker capture gate" $newEvidenceRun 'Do not run runtime capture yet\. Fix required failures, then refresh this card\.' "Generated runtime blocker card gates runtime capture behind refreshed precheck."
+  $checks += Test-TextPattern "new evidence next steps status gate" $newEvidenceRun 'Continue only after `RUNTIME-BLOCKERS\.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`' "Generated NEXT-STEPS card gates capture behind the blocker-card status."
 }
 
 if (Test-Path -LiteralPath "scripts/update-runtime-blockers.ps1") {
@@ -446,8 +451,18 @@ if (Test-Path -LiteralPath "scripts/update-runtime-blockers.ps1") {
   $checks += Test-TextPattern "update blockers writes exit codes" $updateRuntimeBlockers '00-runtime-evidence-precheck-exit-codes\.txt' "Runtime blocker refresh records precheck exit codes."
   $checks += Test-TextPattern "update blockers writes card" $updateRuntimeBlockers 'RUNTIME-BLOCKERS\.md' "Runtime blocker refresh regenerates the blocker card."
   $checks += Test-TextPattern "update blockers source summary" $updateRuntimeBlockers '## Blocking Sources' "Runtime blocker refresh keeps the blocking-source summary."
+  $checks += Test-TextPattern "update blockers status gate" $updateRuntimeBlockers 'PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED' "Runtime blocker refresh uses the exact precheck-passed status gate."
   $checks += Test-TextPattern "update blockers next valid command" $updateRuntimeBlockers '## Next Valid Command' "Runtime blocker refresh writes the next valid command section."
   $checks += Test-TextPattern "update blockers capture gate" $updateRuntimeBlockers 'Do not run runtime capture yet\. Fix required failures, then refresh this card\.' "Runtime blocker refresh blocks capture while required failures remain."
+  $checks += Test-TextPattern "update blockers capture success branch" $updateRuntimeBlockers 'if \(\$requiredFailures\.Count -eq 0\)[\s\S]*capture-runtime-evidence\.ps1' "Runtime blocker refresh shows capture only in the zero-required-failures branch."
+}
+
+if (Test-Path -LiteralPath "scripts/runtime-evidence-precheck.ps1") {
+  $runtimePrecheck = Read-RequiredText "scripts/runtime-evidence-precheck.ps1"
+
+  $checks += Test-TextPattern "precheck requires blocker refresh script" $runtimePrecheck 'runtime blocker refresh[\s\S]*scripts/update-runtime-blockers\.ps1 exists' "Runtime precheck requires the blocker refresh script."
+  $checks += Test-TextPattern "precheck next commands include blocker refresh" $runtimePrecheck 'nextCommands[\s\S]*new-evidence-run\.ps1[\s\S]*update-runtime-blockers\.ps1[\s\S]*capture-runtime-evidence\.ps1' "Runtime precheck JSON nextCommands include the blocker refresh step before capture."
+  $checks += Test-TextPattern "precheck text output includes blocker refresh" $runtimePrecheck 'Ready to create a runtime evidence folder[\s\S]*update-runtime-blockers\.ps1[\s\S]*RUNTIME-BLOCKERS\.md says PRECHECK PASSED' "Runtime precheck text output tells the operator to refresh blockers before capture."
 }
 
 if (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") {
@@ -471,6 +486,7 @@ if (Test-Path -LiteralPath "docs/m60-runtime-evidence-precheck.md") {
 
   $checks += Test-TextPattern "m60 static contract precheck" $m60Precheck 'static-contract-audit\.ps1' "M60 documents that precheck requires static contract audit success."
   $checks += Test-TextPattern "m60 blocker refresh command" $m60Precheck 'update-runtime-blockers\.ps1' "M60 documents refreshing blocker cards in an existing evidence folder."
+  $checks += Test-TextPattern "m60 env path consistency" $m60Precheck 'canonical runtime env file is `\.env`[\s\S]*-EnvPath' "M60 documents .env default and consistent custom EnvPath usage."
 }
 
 if (Test-Path -LiteralPath "docs/m64-runtime-blocker-card.md") {
@@ -479,6 +495,7 @@ if (Test-Path -LiteralPath "docs/m64-runtime-blocker-card.md") {
   $checks += Test-TextPattern "m64 refresh semantics" $m64BlockerCard 'refresh.*RUNTIME-BLOCKERS\.md|update-runtime-blockers\.ps1' "M64 documents runtime blocker card refresh behavior."
   $checks += Test-TextPattern "m64 next valid command" $m64BlockerCard 'next valid command' "M64 documents the blocker card's next valid command behavior."
   $checks += Test-TextPattern "m64 blocking source summary" $m64BlockerCard 'blocker source summary' "M64 documents the blocking-source summary."
+  $checks += Test-TextPattern "m64 env path consistency" $m64BlockerCard 'default env file is `\.env`[\s\S]*-EnvPath' "M64 documents .env default and custom EnvPath refresh usage."
 }
 
 if (Test-Path -LiteralPath "prisma/migrations/20260612000000_init/migration.sql") {

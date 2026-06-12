@@ -71,7 +71,9 @@ function Get-GitText {
 function Write-PrecheckBlockerCard {
   param(
     [string]$EvidencePath,
-    [string]$PrecheckJsonPath
+    [string]$PrecheckJsonPath,
+    [object]$PrecheckTextExitCode = "unknown",
+    [object]$PrecheckJsonExitCode = "unknown"
   )
 
   $cardPath = Join-Path $EvidencePath "RUNTIME-BLOCKERS.md"
@@ -129,6 +131,8 @@ function Write-PrecheckBlockerCard {
   $lines.Add("- Commit: $($precheck.commit)")
   $lines.Add("- Env path: $($precheck.envPath)")
   $lines.Add("- Precheck ok: $($precheck.ok)")
+  $lines.Add("- Precheck text exit code: $PrecheckTextExitCode")
+  $lines.Add("- Precheck JSON exit code: $PrecheckJsonExitCode")
   $lines.Add("- Required failures: $($requiredFailures.Count)")
   $lines.Add("- Warnings: $($warnings.Count)")
   $lines.Add("- Static contract required failures: $($precheck.staticContractRequiredFailures)")
@@ -1096,7 +1100,7 @@ if (!$SkipDiagnostics) {
     Write-TextFile $precheckJsonPath '{"ok":false,"error":"scripts/runtime-evidence-precheck.ps1 not found"}'
     Write-TextFile (Join-Path $evidence "00-runtime-evidence-precheck-exit-codes.txt") "text=missing`njson=missing"
   }
-  Write-PrecheckBlockerCard $evidence $precheckJsonPath
+    Write-PrecheckBlockerCard $evidence $precheckJsonPath $precheckTextExitCode $precheckJsonExitCode
 
   $diagnostics = Join-Path "scripts" "preflight-diagnostics.ps1"
   if (Test-Path -LiteralPath $diagnostics) {

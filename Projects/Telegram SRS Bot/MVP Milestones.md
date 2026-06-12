@@ -955,3 +955,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - M38, M60, M64, and `NEXT-RUNTIME-STEPS.md` now describe the refresh-until-passed flow.
 - Static audit verifies the blocker refresh script, source summary, and runtime runbook alignment.
 - Added `docs/m79-runtime-blocker-source-summary.md`.
+
+## M80 Implementation Alignment Note
+
+- `scripts/runtime-evidence-precheck.ps1` now requires `scripts/update-runtime-blockers.ps1`.
+- Runtime precheck text output and JSON `nextCommands` now include blocker refresh before runtime capture.
+- Static audit verifies the precheck refresh-before-capture handoff ordering.
+- Added `docs/m80-precheck-refresh-handoff-alignment.md`.

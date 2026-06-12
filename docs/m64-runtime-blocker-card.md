@@ -18,6 +18,12 @@ After M79, refresh the same evidence folder after fixing blockers:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
 ```
 
+The default env file is `.env`. If the runtime uses another env file, pass the same `-EnvPath` used for precheck:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence -EnvPath .env.runtime
+```
+
 The refresh command reruns `scripts/runtime-evidence-precheck.ps1`, rewrites:
 
 - `00-runtime-evidence-precheck.txt`

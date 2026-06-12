@@ -1,10 +1,10 @@
 # M38 MVP Readiness Snapshot
 
-Status: updated through M79
+Status: updated through M80
 
 ## Snapshot
 
-As of M79, the MVP is implementation-heavy but not runtime-proven.
+As of M80, the MVP is implementation-heavy but not runtime-proven.
 
 Current recommendation:
 
@@ -40,6 +40,7 @@ The current repo includes:
 - runtime evidence precheck
 - generated runtime blocker handoff card
 - runtime blocker refresh command and blocker source summary
+- runtime precheck next-step output aligned with blocker refresh before capture
 - sender state diagnostic
 - runtime evidence capture wrapper
 - evidence pack audit, named profiles, precheck summaries, blocker-card checks, required-failure next actions, DB evidence file checks, callback smoke file checks, and post-pilot metric file checks
@@ -147,6 +148,8 @@ Triage and handoff helpers do not prove runtime readiness.
 - M76: static review callback safety audit
 - M77: callback smoke evidence audit
 - M78: operator callback evidence alignment
+- M79: runtime blocker refresh and source summary
+- M80: precheck refresh handoff alignment
 - M20: pilot go/no-go gate
 - M46: daily pilot log and final metrics after M20 go
 - M6: 7-day pilot runbook

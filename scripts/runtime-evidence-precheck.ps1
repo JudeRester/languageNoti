@@ -127,6 +127,7 @@ $checks += New-Check "docker compose file" (Test-Path -LiteralPath "docker-compo
 $checks += New-Check "prisma schema" (Test-Path -LiteralPath "prisma/schema.prisma") "presence" "prisma/schema.prisma exists." $true "Restore prisma/schema.prisma before Prisma validation."
 $checks += New-Check "runtime checklist" (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") "presence" "NEXT-RUNTIME-STEPS.md exists." $true "Restore NEXT-RUNTIME-STEPS.md before handoff."
 $checks += New-Check "evidence initializer" (Test-Path -LiteralPath "scripts/new-evidence-run.ps1") "presence" "scripts/new-evidence-run.ps1 exists." $true "Restore scripts/new-evidence-run.ps1 before creating evidence folders."
+$checks += New-Check "runtime blocker refresh" (Test-Path -LiteralPath "scripts/update-runtime-blockers.ps1") "presence" "scripts/update-runtime-blockers.ps1 exists." $true "Restore scripts/update-runtime-blockers.ps1 before refreshing blocker cards."
 $checks += New-Check "runtime capture" (Test-Path -LiteralPath "scripts/capture-runtime-evidence.ps1") "presence" "scripts/capture-runtime-evidence.ps1 exists." $true "Restore scripts/capture-runtime-evidence.ps1 before runtime capture."
 $checks += New-Check "evidence audit" (Test-Path -LiteralPath "scripts/audit-evidence-pack.ps1") "presence" "scripts/audit-evidence-pack.ps1 exists." $true "Restore scripts/audit-evidence-pack.ps1 before evidence review."
 $checks += New-Check "runtime capture guide" (Test-Path -LiteralPath "docs/m36-runtime-evidence-capture.md") "presence" "docs/m36-runtime-evidence-capture.md exists." $true "Restore docs/m36-runtime-evidence-capture.md before handoff."
@@ -158,6 +159,7 @@ $result = [pscustomobject]@{
   checks = $checks
   nextCommands = @(
     "powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath `$evidence",
     "powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath `$evidence -Redact"
   )
 }
@@ -181,6 +183,8 @@ if ($Json) {
     Write-Host "Next:"
     Write-Host "  powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime"
     Write-Host "  `$evidence = `"evidence\mvp-YYYYMMDD-HHMMSS-runtime`""
+    Write-Host "  powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath `$evidence"
+    Write-Host "  # Continue only if RUNTIME-BLOCKERS.md says PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED."
     Write-Host "  powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath `$evidence -Redact"
   } else {
     Write-Host "Not ready to start runtime evidence capture."

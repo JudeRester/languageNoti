@@ -20,6 +20,13 @@ JSON output:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1 -Json
 ```
 
+The canonical runtime env file is `.env`. For a non-default env file, pass `-EnvPath` to both precheck and blocker refresh:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1 -EnvPath .env.runtime
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence -EnvPath .env.runtime
+```
+
 ## Checks
 
 The precheck verifies:
@@ -28,10 +35,11 @@ The precheck verifies:
 - `git status --porcelain` is clean
 - `evidence/` is ignored
 - required repo files exist, including `package.json`, `.env.example`, `docker-compose.yml`, `prisma/schema.prisma`, runtime evidence scripts, and evidence docs
+- `scripts/update-runtime-blockers.ps1` exists for refreshing `RUNTIME-BLOCKERS.md`
 - `static-contract-audit.ps1` required checks pass
 - `preflight-diagnostics.ps1` required checks pass
 
-If all required checks pass, it prints the next `new-evidence-run.ps1` and `capture-runtime-evidence.ps1` commands.
+If all required checks pass, it prints the next `new-evidence-run.ps1`, `update-runtime-blockers.ps1`, and `capture-runtime-evidence.ps1` commands. Runtime capture should still wait until `RUNTIME-BLOCKERS.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
 
 After M63, failing checks can include a `Next:` action in text output and an `action` field in JSON output. These actions are operator hints only.
 

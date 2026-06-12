@@ -37,6 +37,8 @@ The card still lists the individual required failures and warning details with `
 
 The card shows runtime capture as the next valid command only when the refreshed precheck has no required failures. Otherwise it tells the operator to fix required failures and refresh again.
 
+After M80, `scripts/runtime-evidence-precheck.ps1` also treats the refresh script as a required handoff file and includes the refresh command in its text and JSON next-command output.
+
 ## Static Guardrail
 
 `scripts/static-contract-audit.ps1` now verifies that:
