@@ -20,7 +20,7 @@ export function createApp(env: AppEnv) {
   const reviewRepository = new PrismaReviewRepository(prisma);
   const reviewService = new ReviewService({ repository: reviewRepository, now: () => new Date() });
   const commands = new CommandService({ users, vocabulary });
-  const bot = createBot(env.telegramBotToken, commands);
+  const bot = createBot(env.telegramBotToken, commands, reviewService);
   const dailyPlanner = new DailyExposurePlannerRunner({
     prisma,
     repository: exposurePlanner,

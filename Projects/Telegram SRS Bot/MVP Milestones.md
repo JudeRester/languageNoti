@@ -354,6 +354,35 @@ due batch를 텔레그램으로 발송하고 발송 결과를 기록한다.
 
 - M10
 
+## M12. Review Callback Wiring
+
+목표:
+
+Telegram review 버튼 callback을 DB-backed `ReviewService`에 연결한다.
+
+산출물:
+
+- pure review callback handler
+- grammY callback wiring
+- hint/answer/exit callback 처리
+- stale/malformed review callback 처리
+- callback handler unit test
+
+완료 기준:
+
+- `rv:h:*` callback은 hint를 표시하도록 기존 메시지를 수정한다.
+- `rv:a:*` callback은 answer를 저장하고 다음 문항 또는 summary를 표시한다.
+- `rv:e:*` callback은 session을 abandon하고 summary를 표시한다.
+- answer callback은 Telegram message date를 `questionSentAt`으로 사용한다.
+- message date가 없으면 answer를 저장하지 않는다.
+- malformed `rv:` callback은 stale 안내로 처리된다.
+- edit 실패는 DB 기록을 재시도하게 만들지 않는다.
+- Prisma generate/build/test/migrate가 실행된다.
+
+의존성:
+
+- M11
+
 ## 멀티에이전트 운영 규칙
 
 - 한 worker는 하나의 마일스톤 또는 명확한 파일 영역만 담당한다.
