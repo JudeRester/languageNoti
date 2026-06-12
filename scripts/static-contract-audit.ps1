@@ -458,6 +458,7 @@ if (Test-Path -LiteralPath "scripts/new-evidence-run.ps1") {
   $checks += Test-TextPattern "new evidence blocker next valid command" $newEvidenceRun '## Next Valid Command' "Generated runtime blocker card has a next valid command section."
   $checks += Test-TextPattern "new evidence blocker capture gate" $newEvidenceRun 'Do not run runtime capture yet\. Fix required failures, then refresh this card\.' "Generated runtime blocker card gates runtime capture behind refreshed precheck."
   $checks += Test-TextPattern "new evidence next steps status gate" $newEvidenceRun 'Continue only after `RUNTIME-BLOCKERS\.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`' "Generated NEXT-STEPS card gates capture behind the blocker-card status."
+  $checks += Test-TextPattern "new evidence callback combined manifest capture" $newEvidenceRun 'capture-runtime-evidence\.ps1[\s\S]*-IncludeSend -IncludeExposureOnce[\s\S]*Profile exposure-callback' "Generated NEXT-STEPS captures send and exposure once in one manifest before the exposure-callback audit."
 }
 
 if (Test-Path -LiteralPath "scripts/update-runtime-blockers.ps1") {
@@ -495,6 +496,27 @@ if (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") {
   $checks += Test-TextPattern "runtime steps callback evidence 40" $nextRuntimeSteps "40-review-callback-smoke" "Runtime steps tell the operator to save review callback smoke evidence."
   $checks += Test-TextPattern "runtime steps exposure once before callback audit" $nextRuntimeSteps "IncludeExposureOnce[\s\S]*Profile exposure-callback" "Runtime steps collect exposure:once evidence before the callback-focused audit."
   $checks += Test-TextPattern "runtime steps blocker refresh before capture" $nextRuntimeSteps 'update-runtime-blockers\.ps1[\s\S]*capture-runtime-evidence\.ps1' "Runtime steps refresh blockers before runtime capture."
+  $checks += Test-TextPattern "runtime steps callback combined manifest capture" $nextRuntimeSteps 'capture-runtime-evidence\.ps1[\s\S]*-IncludeSend -IncludeExposureOnce[\s\S]*Profile exposure-callback' "Runtime steps capture send and exposure once in one manifest before the exposure-callback audit."
+  $checks += Test-TextPattern "runtime steps manual send diagnostic only" $nextRuntimeSteps 'Manual diagnostic equivalent only:[\s\S]*includeSend[\s\S]*capture-runtime-evidence\.ps1[\s\S]*-IncludeSend -FailOnSenderRisk' "Runtime steps do not present manual send commands as profile-passing evidence."
+  $checks += Test-TextPattern "runtime steps manual exposure diagnostic only" $nextRuntimeSteps 'Manual diagnostic equivalent only:[\s\S]*includeExposureOnce[\s\S]*exposure once -> 38-exposure-once\.txt[\s\S]*capture-runtime-evidence\.ps1[\s\S]*-IncludeExposureOnce' "Runtime steps do not present manual exposure:once commands as profile-passing evidence."
+}
+
+if (Test-Path -LiteralPath "docs/m21-runtime-evidence-queries.md") {
+  $m21Queries = Read-RequiredText "docs/m21-runtime-evidence-queries.md"
+
+  $checks += Test-TextPattern "m21 tee object manifest caveat" $m21Queries 'Tee-Object commands below[\s\S]*do not replace the manifest-backed capture[\s\S]*RequireSend[\s\S]*RequireExposureOnce' "M21 manual commands are marked as diagnostic context, not manifest-backed profile evidence."
+}
+
+if (Test-Path -LiteralPath "docs/m37-evidence-pack-audit.md") {
+  $m37EvidenceAudit = Read-RequiredText "docs/m37-evidence-pack-audit.md"
+
+  $checks += Test-TextPattern "m37 require send manifest flag doc" $m37EvidenceAudit 'With `-RequireSend`:[\s\S]*includeSend: true[\s\S]*plan once[\s\S]*sender state before send[\s\S]*send once' "M37 documents send manifest flag and step requirements."
+}
+
+if (Test-Path -LiteralPath "docs/m77-callback-smoke-audit.md") {
+  $m77CallbackSmoke = Read-RequiredText "docs/m77-callback-smoke-audit.md"
+
+  $checks += Test-TextPattern "m77 manual exposure diagnostic caveat" $m77CallbackSmoke 'manual `npm run exposure:once` capture can help diagnose failures[\s\S]*does not create the manifest flag or required manifest step records' "M77 no longer treats manual exposure:once output as profile-passing evidence."
 }
 
 if (Test-Path -LiteralPath "docs/m38-mvp-readiness-snapshot.md") {

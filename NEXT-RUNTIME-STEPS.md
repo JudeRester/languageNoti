@@ -172,7 +172,7 @@ Required send outputs:
 - `12-sender-state-before-send.txt`
 - `13-send-once.txt`
 
-Manual equivalent:
+Manual diagnostic equivalent only:
 
 ```powershell
 npm run plan:once
@@ -188,23 +188,27 @@ npm run plan:once
 npm run send:once
 ```
 
+Manual send commands can help debug failures, but they do not create the `runtime-capture-manifest.json` `includeSend` flag or required send step records. Use `capture-runtime-evidence.ps1 -IncludeSend -FailOnSenderRisk` for M37 profile-passing evidence.
+
 If you will run the callback-focused audit, also capture the combined exposure command after the send path is safe:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeExposureOnce -FailOnSenderRisk -Redact
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -IncludeExposureOnce -FailOnSenderRisk -Redact
 ```
 
 Docker Compose equivalent:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeExposureOnce -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -IncludeExposureOnce -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
 ```
 
-Manual equivalent:
+Manual diagnostic equivalent only:
 
 ```powershell
 npm run exposure:once *>&1 | Tee-Object "$evidence\38-exposure-once.txt"
 ```
+
+Manual exposure commands can help debug failures, but they do not create the `runtime-capture-manifest.json` `includeExposureOnce` flag or the required `exposure once -> 38-exposure-once.txt` step. Use `capture-runtime-evidence.ps1 -IncludeExposureOnce` for `exposure-callback`, `pre-m42`, or `pre-m20` audit evidence.
 
 ## 8. Exercise Callbacks
 

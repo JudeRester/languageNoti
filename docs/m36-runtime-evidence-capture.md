@@ -71,6 +71,14 @@ With `-IncludeExposureOnce`:
 - `runtime-capture-manifest.json` records `includeExposureOnce: true`
 - `runtime-capture-manifest.json` records a non-skipped `exposure once -> 38-exposure-once.txt` step with exit code `0`
 
+For `exposure-callback`, `pre-m42`, or `pre-m20` audits, capture send and exposure-once evidence in the same manifest-backed run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -IncludeExposureOnce -FailOnSenderRisk -Redact
+```
+
+Each capture run rewrites `runtime-capture-manifest.json`; a later exposure-only capture would remove the manifest proof that send evidence was captured.
+
 ## Options
 
 - `-EvidencePath`: capture into an existing folder.

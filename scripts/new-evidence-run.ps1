@@ -399,13 +399,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-ev
 Before the callback-focused audit, capture exposure:once evidence:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeExposureOnce -FailOnSenderRisk -Redact
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -IncludeExposureOnce -FailOnSenderRisk -Redact
 ```
 
 Docker Compose equivalent:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeExposureOnce -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -IncludeExposureOnce -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
 ```
 
 ## 4. Callbacks And Templates

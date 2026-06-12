@@ -50,6 +50,8 @@ The initializer writes commit metadata, git status, diagnostics output, and a ch
 
 For a wrapper that captures the repeatable command outputs below, use [M36 Runtime Evidence Capture](./m36-runtime-evidence-capture.md).
 
+After M82, profile-passing M37 evidence for send or exposure-once paths must come from `capture-runtime-evidence.ps1` so `runtime-capture-manifest.json` records the matching `includeSend` or `includeExposureOnce` flag and non-skipped zero-exit step records. The Tee-Object commands below are useful for manual diagnosis and SQL context, but they do not replace the manifest-backed capture when `-RequireSend`, `-RequireExposureOnce`, `pre-m42`, `pre-m20`, or `exposure-callback` is used.
+
 Run these first:
 
 ```powershell

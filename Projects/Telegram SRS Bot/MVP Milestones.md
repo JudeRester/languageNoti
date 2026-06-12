@@ -987,3 +987,12 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `exposure once manifest flag` points operators to rerun runtime capture with `-IncludeExposureOnce`.
 - Static audit verifies those next-action mappings.
 - Added `docs/m83-manifest-next-actions.md`.
+
+## M84 Implementation Alignment Note
+
+- Manual send and exposure-once commands are now documented as diagnostic-only, not profile-passing M37 evidence.
+- Callback/pre-M42 capture commands now use one manifest-backed run with both `-IncludeSend` and `-IncludeExposureOnce`.
+- This avoids a later exposure-only capture overwriting the manifest proof for send evidence.
+- M37 docs now state that `-RequireSend` also requires `includeSend: true` and passing send step records in `runtime-capture-manifest.json`.
+- Static audit verifies the manual-command caveats and combined manifest capture commands.
+- Added `docs/m84-manual-command-manifest-alignment.md`.

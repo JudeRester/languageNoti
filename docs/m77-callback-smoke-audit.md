@@ -38,7 +38,7 @@ Use these files in the evidence folder:
 
 Redacted text logs are acceptable when screenshots are not practical.
 
-Collect `38-exposure-once.txt` with `capture-runtime-evidence.ps1 -IncludeExposureOnce` or the documented manual `npm run exposure:once` command before running the `exposure-callback` profile.
+Collect `38-exposure-once.txt` with `capture-runtime-evidence.ps1 -IncludeExposureOnce` before running the `exposure-callback` profile. A manual `npm run exposure:once` capture can help diagnose failures, but it does not create the manifest flag or required manifest step records that M82/M37 require for profile-passing evidence.
 
 ## Boundary
 

@@ -80,6 +80,8 @@ After M82, the static audit also checks that required evidence files are tied to
 
 After M83, the static audit also checks that missing send and exposure-once manifest flags have specific audit next actions.
 
+After M84, the static audit also checks that manual send/exposure commands are documented as diagnostic-only and that callback/pre-M42 capture commands use one manifest-backed run with both `-IncludeSend` and `-IncludeExposureOnce`.
+
 ## Boundary
 
 Passing M66 means the repository still matches the expected static MVP contracts checked by this script.

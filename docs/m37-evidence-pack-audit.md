@@ -135,6 +135,8 @@ With `-RequireSend`:
 - `11-plan-once.txt`
 - `12-sender-state-before-send.txt`
 - `13-send-once.txt`
+- `includeSend: true` in `runtime-capture-manifest.json`
+- passing `plan once`, `sender state before send`, and `send once` steps in `runtime-capture-manifest.json`
 - no `sent_unrecorded`, `failed_unrecorded`, or positive `unrecordedCount` in `13-send-once.txt`
 
 With `-RequireExposureOnce`:
