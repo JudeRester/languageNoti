@@ -97,6 +97,7 @@ Do not enable recurring scheduling if any item is true:
 Current policy for v0.1 pilot:
 
 - Treat stale `sending` batches as a stop condition, not as an automatic retry target.
+- If stale `sending` appears during pilot verification, run [M44 Operator Stop Drill](./m44-operator-stop-drill.md) before deciding on any manual recovery.
 - Do not reset a `sending` batch to `scheduled` without operator review.
 - Before any manual recovery, inspect Telegram evidence for the batch's `telegram_message_id`, user-visible message, and DB `sent_at`.
 - If Telegram delivery is confirmed but DB is still `sending`, prefer a manual DB correction with evidence rather than resending.

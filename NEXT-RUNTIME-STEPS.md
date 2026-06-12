@@ -181,6 +181,7 @@ In the evidence folder:
 
 - fill `DATA-NOTICE.md`
 - update `CHECKLIST.md`
+- dry-review or fill `STOP-DRILL.md`
 - leave `M42-OPERATOR-MATRIX.md` as `NOT REVIEWED` until M37 has no required failures
 - leave `M20-DECISION.md` as `NOT DECIDED` until M42 is complete
 
@@ -189,7 +190,7 @@ In the evidence folder:
 Before M42 review:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequireDataNotice
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequireDataNotice -RequireStopDrill
 ```
 
 If this fails, do not treat the pack as passing.
@@ -203,6 +204,7 @@ Fill:
 Use the source guide if needed:
 
 - `docs/m42-pre-m20-operator-decision-matrix.md`
+- `docs/m44-operator-stop-drill.md`
 
 If M42 is red or any immediate no-go is true, set M20 to no-go and do not start the pilot.
 
@@ -225,7 +227,7 @@ Then update:
 Before treating M20 as passed:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice -RequireDecisionMatrix
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice -RequireDecisionMatrix -RequireStopDrill
 ```
 
 If this fails, do not treat the pack as passing.

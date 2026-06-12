@@ -7,6 +7,7 @@ param(
   [switch]$RequirePilotDecision,
   [switch]$RequireDataNotice,
   [switch]$RequireDecisionMatrix,
+  [switch]$RequireStopDrill,
   [switch]$AllowSkipInstall,
   [switch]$WarnOnly,
   [switch]$Json,
@@ -224,6 +225,10 @@ if ($RequireDataNotice) {
 
 if ($RequireDecisionMatrix) {
   $checks += Test-AnyFile "operator decision matrix" @("M42-OPERATOR-MATRIX.md", "*operator-matrix*.md", "*operator-matrix*.txt") $true
+}
+
+if ($RequireStopDrill) {
+  $checks += Test-AnyFile "operator stop drill" @("STOP-DRILL.md", "*stop-drill*.md", "*stop-drill*.txt") $true
 }
 
 $failures = @($checks | Where-Object { $_.required -and $_.status -eq "fail" })

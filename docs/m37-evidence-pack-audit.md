@@ -23,13 +23,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 Require Telegram screenshots or logs before M42 review:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequireDataNotice
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequireDataNotice -RequireStopDrill
 ```
 
 Final pre-M20 audit after M42 and M20 decision are filled:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice -RequireDecisionMatrix
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice -RequireDecisionMatrix -RequireStopDrill
 ```
 
 JSON output:
@@ -77,6 +77,10 @@ With `-RequireDataNotice`:
 With `-RequireDecisionMatrix`:
 
 - `M42-OPERATOR-MATRIX.md` or another operator matrix file
+
+With `-RequireStopDrill`:
+
+- `STOP-DRILL.md` or another stop drill file
 
 With `-Strict`, unchecked checklist items become failures.
 

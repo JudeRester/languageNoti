@@ -717,3 +717,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/new-evidence-run.ps1` now generates `M42-OPERATOR-MATRIX.md`.
 - `scripts/audit-evidence-pack.ps1` now supports `-RequireDecisionMatrix`.
 - Final pre-M20 audit commands now require the M42 operator matrix without making it a default M37 requirement.
+
+## M44 Implementation Alignment Note
+
+- Added `docs/m44-operator-stop-drill.md`.
+- `scripts/new-evidence-run.ps1` now generates `STOP-DRILL.md`.
+- `scripts/audit-evidence-pack.ps1` now supports `-RequireStopDrill`.
+- M20 readiness now requires explicit stop drill evidence or dry review before pilot go.

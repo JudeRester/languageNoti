@@ -82,7 +82,7 @@ On a real runtime machine:
 8. Exercise exposure read and review CTA callbacks.
 9. Capture SQL snapshots from M21.
 10. Run M37 evidence pack audit.
-11. Fill `DATA-NOTICE.md` and apply `M42-OPERATOR-MATRIX.md`.
+11. Fill `DATA-NOTICE.md`, dry-review or run `STOP-DRILL.md`, and apply `M42-OPERATOR-MATRIX.md`.
 12. Fill `M20-DECISION.md`.
 13. Run the final pre-M20 audit with data notice, decision, and matrix requirements.
 14. Apply M20 go/no-go.
@@ -111,6 +111,7 @@ Use these tools in order:
 - M34/M35: sender state diagnostic
 - M37: evidence pack audit
 - M42: pre-M20 operator decision matrix
+- M44: operator stop drill
 - M20: pilot go/no-go gate
 - M6: 7-day pilot runbook
 

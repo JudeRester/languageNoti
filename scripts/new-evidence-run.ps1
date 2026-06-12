@@ -135,6 +135,7 @@ Collect one runtime evidence pack for the Telegram SRS MVP.
 - docs/m36-runtime-evidence-capture.md
 - docs/m37-evidence-pack-audit.md
 - docs/m42-pre-m20-operator-decision-matrix.md
+- docs/m44-operator-stop-drill.md
 - docs/m18-mvp-smoke-checklist.md
 - docs/m20-pilot-readiness-gate.md
 - docs/m6-pilot-runbook.md
@@ -203,6 +204,8 @@ This checklist starts unchecked by design. Creating this folder does not satisfy
 ## Pilot Gate
 
 - [ ] data notice sent
+- [ ] operator stop drill completed or dry-run reviewed
+- [ ] stop drill confirms pause and process stop within 10 minutes
 - [ ] M18 smoke evidence complete
 - [ ] M20 go/no-go decision recorded
 - [ ] stop procedure confirmed
@@ -236,6 +239,65 @@ After the 7-day pilot, we can delete or export your pilot data on request.
 "@
 
 Write-TextFile (Join-Path $evidence "DATA-NOTICE.md") $dataNotice
+
+$stopDrill = @"
+# Operator Stop Drill
+
+Status: NOT RUN
+
+Use docs/m44-operator-stop-drill.md.
+
+## Trigger
+
+- Trigger:
+- Drill type: dry review / runtime drill / incident response
+
+## Timer Record
+
+- Started at:
+- Pause command sent at:
+- Pause reply observed at:
+- DB paused status confirmed at:
+- Bot process stopped at:
+- Evidence preserved at:
+- Confirmed at:
+- Total minutes:
+- Operator:
+
+## Evidence
+
+- Telegram screenshot or redacted log:
+- DB paused status snapshot:
+- Sender state diagnostic after stop:
+- Bot process stop evidence:
+- Notes:
+
+## Pass Criteria
+
+- [ ] Total elapsed time is 10 minutes or less.
+- [ ] Pilot user status is confirmed paused in DB.
+- [ ] Bot process is stopped or known not to be running.
+- [ ] No new send is executed after the stop without a new M20 decision.
+- [ ] Evidence is preserved in this evidence folder.
+
+## Fail Criteria
+
+Mark M20 as no-go if any item is checked:
+
+- [ ] Pause cannot be sent or confirmed.
+- [ ] DB status cannot be inspected.
+- [ ] Bot process cannot be stopped.
+- [ ] Elapsed time is greater than 10 minutes.
+- [ ] Another send occurs after the stop drill begins.
+- [ ] Evidence is missing or contradictory.
+
+## Decision
+
+- Result: pass / fail / dry-reviewed-only
+- Follow-up:
+"@
+
+Write-TextFile (Join-Path $evidence "STOP-DRILL.md") $stopDrill
 
 $operatorMatrix = @"
 # M42 Operator Matrix
@@ -295,7 +357,7 @@ Mark M20 as no-go if any item is checked:
 | Callbacks | pass / caution / no-go | |
 | Daily state | pass / caution / no-go | |
 | Consent | pass / caution / no-go | |
-| Operator control | pass / caution / no-go | |
+| Operator control | pass / caution / no-go | See STOP-DRILL.md |
 
 ## Risk Rating
 
@@ -345,6 +407,7 @@ Status: NOT DECIDED
 - [ ] M18 smoke checklist has dated evidence.
 - [ ] M37 audit has no required failures.
 - [ ] M42 operator matrix is completed.
+- [ ] STOP-DRILL.md confirms operator stop control.
 - [ ] Runtime preflight reports ok true.
 - [ ] Telegram command smoke evidence exists.
 - [ ] Sender state diagnostic was reviewed before send.

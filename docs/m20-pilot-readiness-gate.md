@@ -96,6 +96,7 @@ Start the pilot only if all items are true:
 - Operator can inspect DB rows for user, settings, vocabulary, batches, events, reviews, and daily state.
 - Operator can stop all sends within 10 minutes.
 - There is a written rollback or stop procedure.
+- M44 operator stop drill is filled or dry-reviewed with dated evidence.
 - No known duplicate-send path is untested.
 - No known callback ownership path is untested.
 
@@ -283,7 +284,7 @@ Data cleanup:
 
 ## Decision Record
 
-The evidence initializer creates `M20-DECISION.md`, `DATA-NOTICE.md`, and `M42-OPERATOR-MATRIX.md` templates. Fill them before treating M20 as passed.
+The evidence initializer creates `M20-DECISION.md`, `DATA-NOTICE.md`, `M42-OPERATOR-MATRIX.md`, and `STOP-DRILL.md` templates. Fill them before treating M20 as passed.
 
 Before filling the final decision, apply [M42 Pre-M20 Operator Decision Matrix](./m42-pre-m20-operator-decision-matrix.md).
 
