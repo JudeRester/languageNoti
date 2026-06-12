@@ -4,6 +4,10 @@ param(
   [string]$OutputPath = "",
   [int]$StaleMinutes = 15,
   [int]$RecentHours = 48,
+  [switch]$UseDockerCompose,
+  [string]$DockerComposeService = "postgres",
+  [string]$DockerDatabase = "language_noti",
+  [string]$DockerUser = "postgres",
   [switch]$FailOnRisk
 )
 
@@ -55,7 +59,25 @@ function Get-DatabaseUrl {
 function Test-Psql {
   $command = Get-Command psql -ErrorAction SilentlyContinue
   if (!$command) {
-    throw "psql is not on PATH. Use Docker Compose psql fallback from docs/m21-runtime-evidence-queries.md or install PostgreSQL client tools."
+    throw "psql is not on PATH. Re-run with -UseDockerCompose or install PostgreSQL client tools."
+  }
+}
+
+function Test-DockerCompose {
+  $command = Get-Command docker -ErrorAction SilentlyContinue
+  if (!$command) {
+    throw "docker is not on PATH. Cannot use -UseDockerCompose."
+  }
+}
+
+function Test-SafeDockerIdentifier {
+  param(
+    [string]$Name,
+    [string]$Value
+  )
+
+  if ($Value -notmatch "^[A-Za-z0-9][A-Za-z0-9_-]*$") {
+    throw "$Name contains unsupported characters. Use only letters, numbers, underscore, and hyphen, and do not start with hyphen."
   }
 }
 
@@ -75,10 +97,40 @@ function Write-OutputText {
   Write-Host "Wrote sender state report: $OutputPath"
 }
 
-Test-Psql
-$resolvedDatabaseUrl = Get-DatabaseUrl
-if ([string]::IsNullOrWhiteSpace($resolvedDatabaseUrl)) {
-  throw "DATABASE_URL is missing. Set it in the environment, pass -DatabaseUrl, or provide -EnvPath."
+function Invoke-SqlFile {
+  param(
+    [string]$Path,
+    [switch]$TuplesOnly
+  )
+
+  if ($UseDockerCompose) {
+    $psqlArgs = @("-U", $DockerUser, "-d", $DockerDatabase, "-X", "-v", "ON_ERROR_STOP=1")
+    if ($TuplesOnly) {
+      $psqlArgs += @("-t", "-A")
+    }
+    $psqlArgs += @("-f", "-")
+    return Get-Content -LiteralPath $Path | docker compose exec -T $DockerComposeService psql @psqlArgs 2>&1 | Out-String
+  }
+
+  $psqlArgs = @($script:ResolvedDatabaseUrl, "-X", "-v", "ON_ERROR_STOP=1")
+  if ($TuplesOnly) {
+    $psqlArgs += @("-t", "-A")
+  }
+  $psqlArgs += @("-f", $Path)
+  return & psql @psqlArgs 2>&1 | Out-String
+}
+
+if ($UseDockerCompose) {
+  Test-SafeDockerIdentifier "DockerComposeService" $DockerComposeService
+  Test-SafeDockerIdentifier "DockerDatabase" $DockerDatabase
+  Test-SafeDockerIdentifier "DockerUser" $DockerUser
+  Test-DockerCompose
+} else {
+  Test-Psql
+  $script:ResolvedDatabaseUrl = Get-DatabaseUrl
+  if ([string]::IsNullOrWhiteSpace($script:ResolvedDatabaseUrl)) {
+    throw "DATABASE_URL is missing. Set it in the environment, pass -DatabaseUrl, provide -EnvPath, or re-run with -UseDockerCompose."
+  }
 }
 
 $staleInterval = "$StaleMinutes minutes"
@@ -355,7 +407,7 @@ $sql | Set-Content -LiteralPath $sqlPath -Encoding UTF8
 $riskSql | Set-Content -LiteralPath $riskSqlPath -Encoding UTF8
 
 try {
-  $report = & psql $resolvedDatabaseUrl -X -v ON_ERROR_STOP=1 -f $sqlPath 2>&1 | Out-String
+  $report = Invoke-SqlFile $sqlPath
   $psqlExit = $LASTEXITCODE
   Write-OutputText $report
   if ($psqlExit -ne 0) {
@@ -363,7 +415,7 @@ try {
   }
 
   if ($FailOnRisk) {
-    $riskOutput = & psql $resolvedDatabaseUrl -X -v ON_ERROR_STOP=1 -t -A -f $riskSqlPath 2>&1 | Out-String
+    $riskOutput = Invoke-SqlFile $riskSqlPath -TuplesOnly
     $riskExit = $LASTEXITCODE
     if ($riskExit -ne 0) {
       Write-Output $riskOutput

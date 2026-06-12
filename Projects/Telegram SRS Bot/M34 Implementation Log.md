@@ -25,6 +25,7 @@ Added a read-only sender state diagnostic for operator safety before sending or 
   - repeated attempts and blocked/rate-limited batches needing operator review
 - Added `-OutputPath` for evidence capture.
 - Added `-FailOnRisk` for operator gates.
+- Added `-UseDockerCompose` so the diagnostic can use the M23 local PostgreSQL service without host `psql`.
 
 ## Decision
 
@@ -36,7 +37,7 @@ M34 intentionally does not implement automatic stale-lock recovery or failed-bat
 
 Local syntax/load behavior was checked in this workspace.
 
-Full DB output remains pending because this workspace does not expose `psql`, PostgreSQL, Node.js/npm, or a Telegram sandbox bot.
+Full DB output remains pending because this workspace does not expose `psql`, Docker/PostgreSQL, Node.js/npm, or a Telegram sandbox bot.
 
 ## Follow-up
 

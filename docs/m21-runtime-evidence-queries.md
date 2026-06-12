@@ -24,7 +24,7 @@ This diagnostic only identifies missing local prerequisites. Do not treat it as 
 
 - PowerShell shell
 - PostgreSQL reachable through `DATABASE_URL`
-- `psql` is available on PATH
+- host `psql` is available on PATH, or the M23 Docker Compose PostgreSQL service is running
 - One sandbox Telegram user is used for verification
 - Runtime secrets are never committed
 
@@ -126,6 +126,12 @@ Run sending:
 ```powershell
 .\scripts\check-sender-state.ps1 -OutputPath "$evidence\13-sender-state-before-send.txt"
 npm run send:once *>&1 | Tee-Object "$evidence/12-send-once.txt"
+```
+
+If host `psql` is not installed and the M23 Docker Compose database is running, use:
+
+```powershell
+.\scripts\check-sender-state.ps1 -UseDockerCompose -OutputPath "$evidence\13-sender-state-before-send.txt"
 ```
 
 Recurring scheduling is not part of this evidence pack. Use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md) before enabling any recurring trigger.

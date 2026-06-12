@@ -22,6 +22,12 @@ To write the report into an evidence folder:
 .\scripts\check-sender-state.ps1 -OutputPath "$evidence\13-sender-state-before-send.txt"
 ```
 
+If host `psql` is not installed but the local Docker Compose PostgreSQL service is running:
+
+```powershell
+.\scripts\check-sender-state.ps1 -UseDockerCompose
+```
+
 To fail with exit code `2` when risk rows are found:
 
 ```powershell
@@ -35,6 +41,10 @@ Options:
 - `-OutputPath ...`: write the text report to a file.
 - `-StaleMinutes 15`: define when `sending` locks are stale.
 - `-RecentHours 48`: window for recent failed batches.
+- `-UseDockerCompose`: run `psql` inside the Docker Compose `postgres` service instead of using host `psql`.
+- `-DockerComposeService postgres`: override the Compose service name.
+- `-DockerDatabase language_noti`: override the database name used in Docker mode.
+- `-DockerUser postgres`: override the database user used in Docker mode.
 - `-FailOnRisk`: exit nonzero when core risk checks find rows.
 
 ## What It Checks
@@ -84,8 +94,8 @@ If it reports risks, preserve the report and follow M33 before deciding whether 
 ## Runtime Requirements
 
 - PowerShell
-- `psql` on PATH
-- `DATABASE_URL` available from env, `.env`, or `-DatabaseUrl`
+- either host `psql` on PATH or Docker Compose with the `postgres` service running
+- `DATABASE_URL` available from env, `.env`, or `-DatabaseUrl` when using host `psql`
 - PostgreSQL reachable from the machine running the script
 
-If host `psql` is unavailable, use the Docker Compose psql fallback documented in M21 and run the SQL sections from `scripts/check-sender-state.ps1` manually.
+If host `psql` is unavailable, prefer `-UseDockerCompose` for the local M23 database path.

@@ -659,3 +659,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added `docs/m34-sender-state-diagnostics.md`.
 - The diagnostic reports stale `sending`, recent `failed`, due `scheduled`, duplicate Telegram message ids, max-pings candidates, allowed-window candidates, and due paused/blocked-user batches.
 - M21, M23, M20, and M33 now reference the sender state diagnostic before sending or accepting recurring scheduler risk.
+
+## M35 Implementation Alignment Note
+
+- Added `-UseDockerCompose` to `scripts/check-sender-state.ps1`.
+- The sender state diagnostic can now run through the M23 Docker Compose PostgreSQL service when host `psql` is unavailable.
+- M21, M23, M33, and M34 docs now include the Docker fallback command.

@@ -170,6 +170,12 @@ npm run plan:once
 npm run send:once
 ```
 
+If host `psql` is not installed, run the sender state diagnostic through Docker Compose:
+
+```powershell
+.\scripts\check-sender-state.ps1 -UseDockerCompose
+```
+
 ## Reset Local Database
 
 Only use this for local sandbox data:
