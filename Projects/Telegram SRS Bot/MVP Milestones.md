@@ -866,3 +866,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Added the static contract audit command to `NEXT-RUNTIME-STEPS.md`.
 - Generated evidence `NEXT-STEPS.md` cards now show static contract audit before runtime precheck.
 - The static audit remains triage only and does not replace runtime evidence.
+
+## M68 Implementation Alignment Note
+
+- `scripts/static-contract-audit.ps1` now checks the initial migration SQL for required enum, table, index, and foreign-key statements.
+- Added `docs/m68-migration-static-guardrail.md`.
+- Migration static checks remain string-based triage and do not replace Prisma/PostgreSQL runtime evidence.

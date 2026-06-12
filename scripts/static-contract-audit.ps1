@@ -150,6 +150,50 @@ if (Test-Path -LiteralPath "prisma/schema.prisma") {
   $checks += Test-TextPattern "review answer sequence unique" $schema "@@unique\(\[reviewSessionId,\s*sequence\]\)" "Review answer sequence is unique per session."
 }
 
+if (Test-Path -LiteralPath "prisma/migrations/20260612000000_init/migration.sql") {
+  $migration = Read-RequiredText "prisma/migrations/20260612000000_init/migration.sql"
+
+  foreach ($enumName in @("UserStatus", "VocabularyStatus", "BatchStatus", "BatchSizeMode", "ExposureEventStatus", "ExposureEventSource", "ReviewSessionStatus", "ReviewResult")) {
+    $checks += Test-TextPattern "migration enum:$enumName" $migration "CREATE TYPE `"$enumName`" AS ENUM" "$enumName enum is created in the initial migration."
+  }
+
+  foreach ($tableName in @("users", "user_settings", "vocabulary_items", "exposure_batches", "exposure_batch_items", "exposure_events", "review_sessions", "review_session_items", "review_answers", "daily_learning_states")) {
+    $checks += Test-TextPattern "migration table:$tableName" $migration "CREATE TABLE `"$tableName`"" "$tableName table is created in the initial migration."
+  }
+
+  foreach ($indexName in @(
+    "users_telegram_user_id_key",
+    "vocabulary_items_user_id_normalized_term_key",
+    "exposure_batches_idempotency_key_key",
+    "exposure_batch_items_batch_id_sequence_key",
+    "exposure_events_batch_id_sequence_key",
+    "review_sessions_source_exposure_batch_id_key",
+    "review_session_items_review_session_id_sequence_key",
+    "review_answers_review_session_id_sequence_key",
+    "daily_learning_states_user_id_learning_date_key"
+  )) {
+    $checks += Test-TextPattern "migration index:$indexName" $migration "CREATE UNIQUE INDEX `"$indexName`"" "$indexName unique index is created in the initial migration."
+  }
+
+  foreach ($constraintName in @(
+    "user_settings_user_id_fkey",
+    "vocabulary_items_user_id_fkey",
+    "exposure_batches_user_id_fkey",
+    "exposure_batch_items_batch_id_fkey",
+    "exposure_events_batch_id_fkey",
+    "review_sessions_user_id_fkey",
+    "review_sessions_source_exposure_batch_id_fkey",
+    "review_session_items_review_session_id_fkey",
+    "review_answers_review_session_id_fkey",
+    "daily_learning_states_user_id_fkey"
+  )) {
+    $checks += Test-TextPattern "migration fk:$constraintName" $migration "CONSTRAINT `"$constraintName`" FOREIGN KEY" "$constraintName foreign key is created in the initial migration."
+  }
+
+  $checks += Test-TextPattern "migration review source set null" $migration "review_sessions_source_exposure_batch_id_fkey.*ON DELETE SET NULL" "Review source exposure batch FK uses ON DELETE SET NULL."
+  $checks += Test-TextPattern "migration cascade deletes" $migration "ON DELETE CASCADE" "Initial migration includes cascade delete relationships."
+}
+
 $failures = @($checks | Where-Object { $_.required -and !$_.ok })
 $warnings = @($checks | Where-Object { !$_.required -and !$_.ok })
 

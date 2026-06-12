@@ -31,6 +31,7 @@ The audit checks:
 - required Prisma models and enums
 - required Prisma table mappings
 - key uniqueness contracts for vocabulary, daily state, exposure batches, batch items, review sessions, and review answers
+- after M68, required initial migration enum/table/index/foreign-key statements
 
 `scripts/runtime-evidence-precheck.ps1` now runs the static contract audit as a required precheck.
 
@@ -46,6 +47,8 @@ The audit checks:
 
 Passing M66 means the repository still matches the expected static MVP contracts checked by this script.
 
-The Prisma checks are string-based guardrails. They can catch obvious drift, but they can still miss schema errors or report false confidence.
+The Prisma and migration checks are string-based guardrails. They can catch obvious drift, but they can still miss schema or SQL errors and report false confidence.
+
+Passing migration text checks does not mean PostgreSQL accepted the migration.
 
 It does not prove Prisma validation, migrations, build, tests, Telegram delivery, M20 approval, or pilot readiness.
