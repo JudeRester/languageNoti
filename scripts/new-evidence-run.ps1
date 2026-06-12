@@ -169,6 +169,7 @@ This checklist starts unchecked by design. Creating this folder does not satisfy
 
 - [ ] plan:once creates expected batches
 - [ ] repeated plan:once is idempotent
+- [ ] pre-send operator sender-state inspection captured
 - [ ] send:once sends expected batches
 - [ ] repeated send:once does not duplicate sends
 - [ ] paused user is not sent messages

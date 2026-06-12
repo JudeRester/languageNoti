@@ -88,11 +88,13 @@ Expected evidence:
 ## Send Once Smoke
 
 ```powershell
+.\scripts\check-sender-state.ps1
 npm run send:once
 ```
 
 Expected evidence:
 
+- Sender state diagnostic has no unexplained stale, duplicate, window, max-pings, or paused-user risk rows before sending.
 - Telegram receives one exposure message for each due batch.
 - No batch is sent twice.
 - Sent batches move to `sent`.

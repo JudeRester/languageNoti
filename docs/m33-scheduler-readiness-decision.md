@@ -160,6 +160,7 @@ Decision evidence must include:
 - Runtime command output.
 - Telegram sandbox screenshots or redacted logs.
 - The focused `exposure_batches` query.
+- M34 sender state diagnostic output.
 - Duplicate-send query output.
 - Concurrent claim or repeated-run evidence showing duplicate count zero.
 - Stale `sending` lock simulation or accepted manual recovery evidence.

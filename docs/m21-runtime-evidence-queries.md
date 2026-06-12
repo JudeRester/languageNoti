@@ -124,6 +124,7 @@ npm run plan:once *>&1 | Tee-Object "$evidence/11-plan-once.txt"
 Run sending:
 
 ```powershell
+.\scripts\check-sender-state.ps1 -OutputPath "$evidence\13-sender-state-before-send.txt"
 npm run send:once *>&1 | Tee-Object "$evidence/12-send-once.txt"
 ```
 
@@ -141,6 +142,7 @@ Pass evidence:
 - Re-running `plan:once` for the same local date reports skipped existing batches instead of creating duplicates.
 - `send:once` sends due batches and reports sent/failed/no-due counts.
 - Re-running `send:once` does not resend already sent batches.
+- `check-sender-state.ps1` output is captured before sending and investigated if risk rows appear.
 
 ## psql Setup
 

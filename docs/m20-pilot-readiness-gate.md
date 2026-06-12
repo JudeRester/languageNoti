@@ -134,6 +134,7 @@ Before first send:
 - Confirm active vocabulary count.
 - Run `npm run plan:once`.
 - Inspect planned batches and daily state.
+- Run `.\scripts\check-sender-state.ps1`.
 - Run `npm run send:once`.
 - Confirm Telegram message count.
 
@@ -163,8 +164,9 @@ Manual pilot launch:
 5. Confirm `/start`, `/settings`, `/remove`, `/today`, `/pause`, and `/resume` work from the sandbox Telegram user.
 6. Run `npm run plan:once`.
 7. Inspect planned batches before sending.
-8. Run `npm run send:once`.
-9. Confirm Telegram delivery and DB status.
+8. Run `.\scripts\check-sender-state.ps1`.
+9. Run `npm run send:once`.
+10. Confirm Telegram delivery and DB status.
 
 Manual daily operation:
 

@@ -166,6 +166,7 @@ Then continue with M18:
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 . .\scripts\load-env.ps1 .env
 npm run plan:once
+.\scripts\check-sender-state.ps1
 npm run send:once
 ```
 

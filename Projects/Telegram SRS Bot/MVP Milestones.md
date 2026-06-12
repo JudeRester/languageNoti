@@ -652,3 +652,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Documented current sender support and missing automatic retry/stale `sending` recovery.
 - Added go/no-go criteria before enabling any recurring trigger.
 - Updated M10, M20, M21, and the risk register to point at the scheduler readiness decision.
+
+## M34 Implementation Alignment Note
+
+- Added `scripts/check-sender-state.ps1` as a read-only operator diagnostic.
+- Added `docs/m34-sender-state-diagnostics.md`.
+- The diagnostic reports stale `sending`, recent `failed`, due `scheduled`, duplicate Telegram message ids, max-pings candidates, allowed-window candidates, and due paused/blocked-user batches.
+- M21, M23, M20, and M33 now reference the sender state diagnostic before sending or accepting recurring scheduler risk.
