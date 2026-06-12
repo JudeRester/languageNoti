@@ -71,9 +71,19 @@ Day 0:
 /add inevitable - impossible to avoid
 /add subtle - not obvious
 /add maintain - keep going
+/remove subtle
 /list
+/add subtle - not obvious
+/settings
+/settings n 12
+/settings window 09:00 21:00
+/settings pings 2
 /today
+/pause
+/resume
 ```
+
+Run `/settings` changes before the first `plan:once`. Settings changes affect future planning and do not rewrite already scheduled messages.
 
 Daily:
 
@@ -93,7 +103,9 @@ Review is optional. You can ignore a message, read it only, or start a short rev
 
 Useful commands:
 - /add word - meaning: add a word
+- /remove word: remove a word from active planning
 - /list: see active words
+- /settings: see or change daily target, allowed window, and max pings
 - /today: see today's learning state
 - /pause: stop notifications
 - /resume: start notifications again
@@ -110,7 +122,9 @@ You can pause at any time with /pause. After the pilot, you can ask the operator
 
 ## Evidence Checklist
 
-- `/start`, `/add`, `/list`, `/today` screenshots or logs
+- `/start`, `/add`, `/remove`, `/list`, `/settings`, `/today`, `/pause`, `/resume` screenshots or logs
+- `user_settings` snapshot after `/settings`
+- vocabulary archive and re-add evidence
 - Exposure message screenshot or log
 - Review session screenshot or log
 - Duplicate send test result

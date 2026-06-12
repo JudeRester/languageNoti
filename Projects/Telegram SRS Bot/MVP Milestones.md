@@ -629,3 +629,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Evidence runs capture commit hash, git status, git diff stat, prerequisite diagnostics, README, and a pending checklist.
 - M21 and M23 now recommend the initializer before collecting runtime command output.
 - Generated evidence remains local-only and does not count as M18/M20/M21 pass evidence by itself.
+
+## M31 Implementation Alignment Note
+
+- Synced M21, M23, M20, and M6 runbooks with the current command surface.
+- Runtime and pilot command smoke now include `/remove`, re-add, `/settings`, `/pause`, and `/resume`.
+- Runbooks now state that settings changes must happen before `plan:once` to affect the next planning run.
+- Pilot evidence now asks for `user_settings` and vocabulary archive/re-add artifacts.

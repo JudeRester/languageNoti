@@ -70,7 +70,10 @@ npm test
 
 M18 smoke:
 
-- `/start`, `/add`, `/list`, `/today` pass.
+- `/start`, `/add`, `/remove`, `/list`, `/settings`, `/today`, `/pause`, and `/resume` pass.
+- Removed vocabulary is archived, hidden from `/list`, and can be re-added.
+- `/settings` updates N/day, allowed window, and max pings/day.
+- `/settings` is exercised before `plan:once` so the next planning run uses the updated values.
 - `plan:once` creates expected batches.
 - `send:once` sends expected Telegram messages.
 - Exposure read callback records opened state.
@@ -155,7 +158,7 @@ Manual pilot launch:
 2. Load the pilot `.env`.
 3. Run the preflight commands.
 4. Start the bot process with the project dev/start command.
-5. Confirm `/start` and `/today` work from the sandbox Telegram user.
+5. Confirm `/start`, `/settings`, `/remove`, `/today`, `/pause`, and `/resume` work from the sandbox Telegram user.
 6. Run `npm run plan:once`.
 7. Inspect planned batches before sending.
 8. Run `npm run send:once`.

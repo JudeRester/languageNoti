@@ -146,9 +146,19 @@ In Telegram sandbox chat:
 /add inevitable - impossible to avoid
 /add subtle - not obvious
 /add maintain - keep going
+/remove subtle
 /list
+/add subtle - not obvious
+/settings
+/settings n 12
+/settings window 09:00 21:00
+/settings pings 2
 /today
+/pause
+/resume
 ```
+
+Run the settings commands before `plan:once`. Settings changes affect the next planning run and do not rewrite already scheduled batches.
 
 Then continue with M18:
 

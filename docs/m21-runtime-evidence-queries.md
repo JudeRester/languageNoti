@@ -92,15 +92,25 @@ From Telegram, run:
 /add inevitable - impossible to avoid
 /add subtle - not obvious
 /add maintain - keep going
+/remove subtle
 /list
+/add subtle - not obvious
+/settings
+/settings n 12
+/settings window 09:00 21:00
+/settings pings 2
 /today
+/pause
+/resume
 ```
+
+Run the settings commands before `plan:once`. `/settings` changes affect the next planning run and do not replan already scheduled batches.
 
 Save screenshots or redacted logs:
 
 ```text
-09-telegram-start.png
-10-telegram-add-list-today.png
+09-telegram-command-smoke.png
+10-telegram-settings-remove-pause.png
 ```
 
 ## Plan And Send Output
