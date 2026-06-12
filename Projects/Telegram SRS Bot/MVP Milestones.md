@@ -1,0 +1,280 @@
+# MVP Milestones
+
+Status: active
+
+## 목표
+
+MVP는 다음 루프를 실제로 동작시키는 것이다.
+
+```text
+단어 등록 -> Exposure 계획 -> Exposure 발송 -> 선택적 Review -> 기록 -> Carryover/Backlog -> 다음 계획
+```
+
+## 원칙
+
+- 각 마일스톤은 실행 가능한 코드 산출물을 가진다.
+- 각 마일스톤은 검증 게이트를 통과해야 완료로 본다.
+- 멀티에이전트 작업은 파일/책임 영역을 분리해서 진행한다.
+- 통합자는 중복 발송, 날짜 경계, callback/session 상태를 특히 확인한다.
+
+## M0. Foundation
+
+목표:
+
+프로젝트 뼈대, DB 모델, 시간/중복 처리 기준을 먼저 잠근다.
+
+산출물:
+
+- Node.js + TypeScript 프로젝트
+- grammY 봇 엔트리포인트
+- Prisma + PostgreSQL 연결
+- 환경 변수 템플릿
+- timezone/date helper
+- logging 기본 구조
+- Telegram send wrapper
+- Prisma schema 초안
+
+완료 기준:
+
+- 앱이 로컬에서 실행된다.
+- bot health check 또는 /start skeleton이 응답한다.
+- Prisma migration을 실행할 수 있다.
+- 날짜 helper가 사용자 timezone 기준 local date를 계산한다.
+- idempotency key 생성 규칙이 문서화되어 있다.
+
+의존성:
+
+- 없음
+
+## M1. User and Vocabulary Loop
+
+목표:
+
+사용자가 봇을 시작하고 단어를 추가/조회할 수 있다.
+
+산출물:
+
+- /start
+- /help
+- 기본 user_settings 생성
+- /add
+- /list
+- /today skeleton
+- /pause
+- /resume
+- 중복 단어 방지
+- 단어 archived 처리 초안
+
+완료 기준:
+
+- 새 사용자가 /start 시 user와 settings를 가진다.
+- 같은 사용자가 같은 term을 중복 등록할 수 없다.
+- /list에서 active 단어만 보인다.
+- /today는 최소한 오늘 목표/단어 수를 보여준다.
+- /pause와 /resume은 user status를 바꾼다.
+
+의존성:
+
+- M0
+
+## M2. Schedule Planner
+
+목표:
+
+실제 발송 전에 오늘 보낼 batch 계획을 DB에 만든다.
+
+산출물:
+
+- learning_date 계산
+- batch size 계산
+- 허용 시간대 슬롯 계산
+- exposure_batches 생성
+- planner dry-run
+- 중복 planner 실행 방지
+
+완료 기준:
+
+- N/day 10, max pings 2, window 09:00~21:00 기준으로 5개 단어 batch 2개가 생성된다.
+- 같은 날짜 planner를 두 번 실행해도 중복 batch가 생기지 않는다.
+- 단어가 부족하면 가능한 만큼만 계획된다.
+- 자정을 넘는 window는 v0.1에서 거부된다.
+
+의존성:
+
+- M1
+
+## M3. Exposure Sender
+
+목표:
+
+due batch를 텔레그램으로 발송하고 발송 결과를 기록한다.
+
+산출물:
+
+- node-cron trigger
+- due batch 조회
+- DB lock 또는 atomic status transition
+- Telegram send wrapper 사용
+- exposure_events 기록
+- failure/retry 기록
+- pause 상태 반영
+
+완료 기준:
+
+- 같은 batch는 두 번 처리되어도 한 번만 sent 된다.
+- 발송 성공 시 telegram_message_id가 저장된다.
+- 실패 시 attempt_count와 last_error가 저장된다.
+- pause 사용자는 발송하지 않는다.
+- Exposure 메시지는 UX guide의 가벼운 톤을 따른다.
+
+의존성:
+
+- M2
+
+## M4. Review Session
+
+목표:
+
+사용자가 원할 때만 짧은 Review를 시작하고 결과를 기록한다.
+
+산출물:
+
+- /review
+- Exposure callback에서 Review 시작
+- review_sessions DB 상태 저장
+- review_answers 기록
+- hint/result callback 처리
+- response_time_ms 측정
+- 오래된/중복 callback 처리
+
+완료 기준:
+
+- 기본 5개 문항으로 Review가 시작된다.
+- 반응시간은 Review에서만 기록된다.
+- 같은 버튼을 여러 번 눌러도 답변은 한 번만 기록된다.
+- completed/expired session callback은 안전하게 무시된다.
+- "알고 있음/헷갈림/모름" 결과가 저장된다.
+
+의존성:
+
+- M3
+
+## M5. Carryover and Backlog
+
+목표:
+
+못 본 단어와 약한 단어를 다음 Exposure 계획에 자연스럽게 섞는다.
+
+산출물:
+
+- daily_learning_states 생성
+- carryover 계산
+- backlog 분리
+- 다음 발송 후보 우선순위
+- /today 상태 보강
+- 목표 조정 제안 메시지
+
+완료 기준:
+
+- 오늘 보지 못한 단어가 다음 계획 후보에 들어간다.
+- 적극 이월은 오늘 목표의 2배까지만 반영된다.
+- 초과분은 backlog로 분리된다.
+- 사용자 메시지에 "실패", "밀림", "미처리"를 쓰지 않는다.
+
+의존성:
+
+- M4
+
+## M6. Pilot Readiness
+
+목표:
+
+1명이 7일 동안 실제로 써볼 수 있는 상태를 만든다.
+
+산출물:
+
+- seed/test vocabulary
+- 1주일 시뮬레이션
+- 로컬 실행 가이드
+- 운영 로그 점검
+- MVP metric 산출 쿼리 초안
+
+완료 기준:
+
+- 7일 시뮬레이션에서 backlog가 폭주하지 않는다.
+- 주요 이벤트가 추적된다.
+- 로컬에서 재현 가능한 검증 순서가 있다.
+- 파일럿 사용자에게 줄 수 있는 사용 안내가 있다.
+
+의존성:
+
+- M5
+
+## 멀티에이전트 운영 규칙
+
+- 한 worker는 하나의 마일스톤 또는 명확한 파일 영역만 담당한다.
+- DB schema 변경 worker와 bot command worker는 동시에 같은 모델 파일을 고치지 않는다.
+- 통합 전에는 각 worker가 변경 파일, 실행한 검증, 남은 리스크를 보고한다.
+- 통합자는 중복 발송, timezone, callback/session, user-facing wording을 최종 확인한다.
+
+## 충돌 위험 영역
+
+### Prisma Schema
+
+거의 모든 마일스톤이 의존한다.
+M0에서 먼저 contract를 잠그고, 이후 schema 변경은 통합자가 직접 조정한다.
+
+### vocabulary_items 상태/우선순위
+
+M1, M2, M4, M5가 모두 참조한다.
+active/archived, exposure_count, review_count, mistake_count는 초기에 고정한다.
+
+### exposure_batches.status
+
+M2 planner와 M3 sender가 공유한다.
+상태 전이는 `scheduled -> sending/locked -> sent/failed/skipped` 흐름으로 관리한다.
+
+### callback data format
+
+M3 Exposure CTA와 M4 Review callback이 공유한다.
+짧은 prefix와 DB lookup 원칙을 유지한다.
+
+### daily_learning_states
+
+M2 계획, M3 발송, M5 carryover가 모두 영향을 준다.
+writer 책임은 M5로 두되, M2/M3는 필요한 최소 카운트만 갱신한다.
+
+## 우선 실행
+
+1. M0 Foundation
+2. M1 User and Vocabulary Loop
+3. M2 Schedule Planner
+
+M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요하다.
+
+## 가장 먼저 실행할 작업 3개
+
+1. Schema contract 고정
+   - users
+   - user_settings
+   - vocabulary_items
+   - exposure_batches
+   - exposure_events
+   - review_sessions
+   - review_answers
+   - daily_learning_states
+
+2. 시간/스케줄 계산 명세화
+   - learning_date
+   - allowed window
+   - max pings/day
+   - min interval
+   - batch size
+   - idempotency key
+
+3. M1 최소 command loop 착수
+   - /start
+   - /help
+   - /add
+   - /list
+   - /today skeleton

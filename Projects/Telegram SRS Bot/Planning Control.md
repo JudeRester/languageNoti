@@ -154,8 +154,12 @@ v0.1은 Exposure가 실제로 매일 발송되고, 선택적 Review와 carryover
 ## 다음 산출물
 
 - [[Validated Roadmap]]
+- [[MVP Milestones]]
+- [[MVP Task Backlog]]
+- [[Agent Work Plan]]
 - [[Product Requirements]]
 - [[Technical Architecture]]
 - [[UX Message Guide]]
 - [[Risk Register]]
 - [[Event Tracking Spec]]
+- [[Verification Gates]]
