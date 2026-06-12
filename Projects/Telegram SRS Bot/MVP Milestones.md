@@ -872,3 +872,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/static-contract-audit.ps1` now checks the initial migration SQL for required enum, table, index, and foreign-key statements.
 - Added `docs/m68-migration-static-guardrail.md`.
 - Migration static checks remain string-based triage and do not replace Prisma/PostgreSQL runtime evidence.
+
+## M69 Implementation Alignment Note
+
+- `scripts/audit-evidence-pack.ps1` now summarizes `00-static-contract-audit.json`.
+- The summary reports optional OK/WARN contract context without changing runtime evidence requirements.
+- Added `docs/m69-static-audit-summary.md`.

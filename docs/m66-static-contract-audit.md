@@ -25,7 +25,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-au
 The audit checks:
 
 - required evidence scripts and docs
-- M60-M67 evidence handoff docs
+- M60-M69 evidence handoff docs
 - `package.json` Node/npm engines
 - required npm scripts for preflight, planning, sending, build, tests, Docker database, and Prisma
 - required Prisma models and enums
@@ -42,6 +42,8 @@ The audit checks:
 - `00-static-contract-audit-exit-codes.txt`
 
 `scripts/audit-evidence-pack.ps1` checks those files as optional triage records.
+
+After M69, the evidence audit also summarizes `00-static-contract-audit.json` as optional contract context.
 
 ## Boundary
 

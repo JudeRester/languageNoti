@@ -1,10 +1,10 @@
 # M38 MVP Readiness Snapshot
 
-Status: updated through M68
+Status: updated through M69
 
 ## Snapshot
 
-As of M68, the MVP is implementation-heavy but not runtime-proven.
+As of M69, the MVP is implementation-heavy but not runtime-proven.
 
 Current recommendation:
 
@@ -131,6 +131,7 @@ Triage and handoff helpers do not prove runtime readiness.
 - M66: static contract audit
 - M67: static audit runbook surface
 - M68: initial migration static guardrail
+- M69: static audit summary in evidence audit
 - M20: pilot go/no-go gate
 - M46: daily pilot log and final metrics after M20 go
 - M6: 7-day pilot runbook

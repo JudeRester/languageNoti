@@ -256,6 +256,46 @@ function Test-PrecheckSummary {
   )
 }
 
+function Test-StaticContractSummary {
+  $staticContract = Read-JsonFile "00-static-contract-audit.json"
+  if ($null -eq $staticContract) {
+    return @(
+      (New-Check "static contract audit summary" "warn" "00-static-contract-audit.json is missing or invalid." $false)
+    )
+  }
+
+  $requiredFailures = 0
+  if ($null -ne $staticContract.requiredFailures) {
+    $requiredFailures = [int]$staticContract.requiredFailures
+  }
+
+  $warnings = 0
+  if ($null -ne $staticContract.warnings) {
+    $warnings = [int]$staticContract.warnings
+  }
+
+  if ($staticContract.ok -eq $true -and $requiredFailures -eq 0) {
+    return @(
+      (New-Check "static contract audit summary" "pass" "Static contract audit reported ok=true; warnings=$warnings." $false)
+    )
+  }
+
+  $failureNames = @()
+  if ($null -ne $staticContract.checks) {
+    $failureNames = @($staticContract.checks | Where-Object { $_.required -eq $true -and $_.ok -ne $true } | Select-Object -First 5 -ExpandProperty name)
+  }
+
+  $failureDetail = if ($failureNames.Count -gt 0) {
+    " First required failures: $($failureNames -join ', ')."
+  } else {
+    ""
+  }
+
+  return @(
+    (New-Check "static contract audit summary" "warn" "Static contract audit did not pass: requiredFailures=$requiredFailures; warnings=$warnings.$failureDetail" $false)
+  )
+}
+
 function Test-FileContains {
   param(
     [string]$Name,
@@ -365,6 +405,7 @@ $checks += Test-File "evidence checklist" "CHECKLIST.md" $false
 $checks += Test-File "static contract audit text" "00-static-contract-audit.txt" $false
 $checks += Test-File "static contract audit json" "00-static-contract-audit.json" $false
 $checks += Test-File "static contract audit exit codes" "00-static-contract-audit-exit-codes.txt" $false
+$checks += Test-StaticContractSummary
 $checks += Test-File "runtime evidence precheck text" "00-runtime-evidence-precheck.txt" $false
 $checks += Test-File "runtime evidence precheck json" "00-runtime-evidence-precheck.json" $false
 $checks += Test-File "runtime evidence precheck exit codes" "00-runtime-evidence-precheck-exit-codes.txt" $false

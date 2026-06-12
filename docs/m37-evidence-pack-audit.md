@@ -58,6 +58,8 @@ Always checks:
 
 - commit/status/diff metadata
 - README and checklist presence
+- static contract audit files as optional triage records
+- static contract audit JSON summary as optional contract context
 - runtime evidence precheck files as optional triage records
 - runtime evidence precheck JSON summary as optional blocker context
 - runtime blocker card as optional handoff context
