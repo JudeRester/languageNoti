@@ -48,6 +48,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Review callback static audit: [docs/m76-review-callback-static-audit.md](./docs/m76-review-callback-static-audit.md)
 - Callback smoke audit: [docs/m77-callback-smoke-audit.md](./docs/m77-callback-smoke-audit.md)
 - Operator callback evidence alignment: [docs/m78-operator-callback-evidence-alignment.md](./docs/m78-operator-callback-evidence-alignment.md)
+- Runtime blocker source summary: [docs/m79-runtime-blocker-source-summary.md](./docs/m79-runtime-blocker-source-summary.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 
@@ -84,6 +85,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnost
 npm run db:up
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime
 # then follow evidence\mvp-YYYYMMDD-HHMMSS-runtime\NEXT-STEPS.md
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile pre-m20

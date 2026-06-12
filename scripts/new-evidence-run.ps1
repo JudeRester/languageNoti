@@ -107,6 +107,11 @@ function Write-PrecheckBlockerCard {
 
   $requiredFailures = @($precheck.checks | Where-Object { $_.required -eq $true -and $_.ok -ne $true })
   $warnings = @($precheck.checks | Where-Object { $_.required -ne $true -and $_.ok -ne $true })
+  $staticFailures = @($requiredFailures | Where-Object { $_.name -eq "static contract audit" -or $_.name -like "static:*" })
+  $diagnosticFailures = @($requiredFailures | Where-Object { $_.name -eq "preflight diagnostics" -or $_.name -like "diagnostic:*" })
+  $repositoryFailures = @($requiredFailures | Where-Object { $_.name -notlike "static:*" -and $_.name -notlike "diagnostic:*" -and $_.name -ne "static contract audit" -and $_.name -ne "preflight diagnostics" })
+  $staticWarnings = @($warnings | Where-Object { $_.name -like "static:*" })
+  $diagnosticWarnings = @($warnings | Where-Object { $_.name -like "diagnostic:*" })
   $status = if ($precheck.ok -eq $true -and $requiredFailures.Count -eq 0) { "PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED" } else { "NOT PASSED" }
 
   $lines = New-Object System.Collections.Generic.List[string]
@@ -120,10 +125,23 @@ function Write-PrecheckBlockerCard {
   $lines.Add("")
   $lines.Add("## Summary")
   $lines.Add("")
+  $lines.Add("- Checked at: $($precheck.checkedAt)")
   $lines.Add("- Commit: $($precheck.commit)")
+  $lines.Add("- Env path: $($precheck.envPath)")
   $lines.Add("- Precheck ok: $($precheck.ok)")
   $lines.Add("- Required failures: $($requiredFailures.Count)")
   $lines.Add("- Warnings: $($warnings.Count)")
+  $lines.Add("- Static contract required failures: $($precheck.staticContractRequiredFailures)")
+  $lines.Add("- Diagnostic required failures: $($precheck.diagnosticsRequiredFailures)")
+  $lines.Add("")
+
+  $lines.Add("## Blocking Sources")
+  $lines.Add("")
+  $lines.Add("- Repository/static contract blockers: $($staticFailures.Count)")
+  $lines.Add("- Local runtime diagnostic blockers: $($diagnosticFailures.Count)")
+  $lines.Add("- Repository handoff blockers: $($repositoryFailures.Count)")
+  $lines.Add("- Static warnings: $($staticWarnings.Count)")
+  $lines.Add("- Diagnostic warnings: $($diagnosticWarnings.Count)")
   $lines.Add("")
 
   if ($requiredFailures.Count -gt 0) {
@@ -150,15 +168,25 @@ function Write-PrecheckBlockerCard {
     $lines.Add("")
   }
 
-  $lines.Add("## Next Runtime Evidence Commands")
+  $lines.Add("## Refresh Command")
   $lines.Add("")
-  $lines.Add("Run these only after required failures are fixed:")
+  $lines.Add("Run this again after fixing blockers:")
   $lines.Add("")
   $lines.Add('```powershell')
-  $lines.Add("powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1")
-  $lines.Add("powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath `$evidence -Redact")
-  $lines.Add("powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath `$evidence -Profile pre-m20")
+  $lines.Add("powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath `"$EvidencePath`"")
   $lines.Add('```')
+  $lines.Add("")
+  $lines.Add("## Next Valid Command")
+  $lines.Add("")
+  if ($requiredFailures.Count -eq 0) {
+    $lines.Add("Precheck has no required failures. Continue with runtime capture:")
+    $lines.Add("")
+    $lines.Add('```powershell')
+    $lines.Add("powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath `"$EvidencePath`" -Redact")
+    $lines.Add('```')
+  } else {
+    $lines.Add("Do not run runtime capture yet. Fix required failures, then refresh this card.")
+  }
 
   Write-TextFile $cardPath ($lines -join [Environment]::NewLine)
 }
@@ -288,6 +316,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-p
 
 These commands are triage only. They do not replace runtime capture.
 Use `-Json` with either command when you need machine-readable blocker details.
+
+If `RUNTIME-BLOCKERS.md` says `NOT PASSED`, fix required failures and refresh this evidence folder:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
+```
+
+Continue only after `RUNTIME-BLOCKERS.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact

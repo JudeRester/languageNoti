@@ -54,6 +54,14 @@ This is blocker triage only. It is not MVP evidence. If the static contract audi
 
 For machine-readable triage, both static audit and precheck support `-Json`.
 
+If you create an evidence folder before every blocker is fixed, refresh its blocker card after each fix:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
+```
+
+Do not run runtime capture until `RUNTIME-BLOCKERS.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
+
 ## 3. Start Local PostgreSQL
 
 ```powershell
@@ -78,6 +86,14 @@ $evidence = "evidence\mvp-YYYYMMDD-HHMMSS-runtime"
 ```
 
 Do not commit the `evidence/` folder.
+
+If `RUNTIME-BLOCKERS.md` says `NOT PASSED`, fix the listed required failures, then refresh the card:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
+```
+
+Continue only after `RUNTIME-BLOCKERS.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
 
 ## 5. Capture Runtime Gates
 

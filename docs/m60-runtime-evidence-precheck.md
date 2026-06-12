@@ -28,6 +28,7 @@ The precheck verifies:
 - `git status --porcelain` is clean
 - `evidence/` is ignored
 - required repo files exist, including `package.json`, `.env.example`, `docker-compose.yml`, `prisma/schema.prisma`, runtime evidence scripts, and evidence docs
+- `static-contract-audit.ps1` required checks pass
 - `preflight-diagnostics.ps1` required checks pass
 
 If all required checks pass, it prints the next `new-evidence-run.ps1` and `capture-runtime-evidence.ps1` commands.
@@ -39,6 +40,12 @@ Evidence folders created after M61 also keep a copy of the precheck output:
 - `00-runtime-evidence-precheck.txt`
 - `00-runtime-evidence-precheck.json`
 - `00-runtime-evidence-precheck-exit-codes.txt`
+
+After M79, an existing evidence folder can refresh those files and regenerate `RUNTIME-BLOCKERS.md`:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
+```
 
 ## Boundary
 

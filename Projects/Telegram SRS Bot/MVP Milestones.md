@@ -946,3 +946,12 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - M42 and M20 source docs and generated templates now require `38-exposure-once.txt`, `39-exposure-callback-smoke.*`, `40-review-callback-smoke.*`, and `exposure-callback` audit output.
 - Static audit verifies the operator callback evidence requirements to prevent template drift.
 - Added `docs/m78-operator-callback-evidence-alignment.md`.
+
+## M79 Implementation Alignment Note
+
+- Added `scripts/update-runtime-blockers.ps1` to refresh precheck evidence and regenerate `RUNTIME-BLOCKERS.md` inside an existing evidence folder.
+- `RUNTIME-BLOCKERS.md` now separates repository/static contract blockers, local runtime diagnostic blockers, repository handoff blockers, static warnings, and diagnostic warnings.
+- The blocker card shows runtime capture as the next valid command only after required failures are cleared.
+- M38, M60, M64, and `NEXT-RUNTIME-STEPS.md` now describe the refresh-until-passed flow.
+- Static audit verifies the blocker refresh script, source summary, and runtime runbook alignment.
+- Added `docs/m79-runtime-blocker-source-summary.md`.

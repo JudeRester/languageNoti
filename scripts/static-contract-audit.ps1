@@ -124,6 +124,7 @@ $checks += Test-PathCheck "prisma review repository" "src/review/prisma-review-r
 $checks += Test-PathCheck "runtime evidence precheck" "scripts/runtime-evidence-precheck.ps1"
 $checks += Test-PathCheck "preflight diagnostics" "scripts/preflight-diagnostics.ps1"
 $checks += Test-PathCheck "evidence initializer" "scripts/new-evidence-run.ps1"
+$checks += Test-PathCheck "runtime blocker refresh" "scripts/update-runtime-blockers.ps1"
 $checks += Test-PathCheck "runtime capture" "scripts/capture-runtime-evidence.ps1"
 $checks += Test-PathCheck "evidence audit" "scripts/audit-evidence-pack.ps1"
 $checks += Test-PathCheck "sender state diagnostic" "scripts/check-sender-state.ps1"
@@ -152,7 +153,8 @@ foreach ($doc in @(
   "docs/m75-sender-safety-static-audit.md",
   "docs/m76-review-callback-static-audit.md",
   "docs/m77-callback-smoke-audit.md",
-  "docs/m78-operator-callback-evidence-alignment.md"
+  "docs/m78-operator-callback-evidence-alignment.md",
+  "docs/m79-runtime-blocker-source-summary.md"
 )) {
   $checks += Test-PathCheck "handoff doc:$doc" $doc
 }
@@ -428,6 +430,24 @@ if (Test-Path -LiteralPath "scripts/new-evidence-run.ps1") {
   $checks += Test-TextPattern "new evidence m42 callback 40 template" $newEvidenceRun "40-review-callback-smoke evidence shows review CTA" "Generated M42 matrix requires review callback smoke review."
   $checks += Test-TextPattern "new evidence m42 exposure callback profile template" $newEvidenceRun "exposure-callback audit output has no required failures" "Generated templates require exposure-callback audit output."
   $checks += Test-TextPattern "new evidence m20 callback scope template" $newEvidenceRun "Callback ownership checks cover read/opened, review CTA, answer, duplicate/stale, and wrong-user behavior" "Generated M20 decision names the callback behaviors to review."
+  $checks += Test-TextPattern "new evidence blocker source section" $newEvidenceRun '## Blocking Sources' "Generated runtime blocker card includes a blocking-source summary."
+  $checks += Test-TextPattern "new evidence blocker static source count" $newEvidenceRun 'Repository/static contract blockers' "Generated runtime blocker card reports static contract blockers."
+  $checks += Test-TextPattern "new evidence blocker diagnostic source count" $newEvidenceRun 'Local runtime diagnostic blockers' "Generated runtime blocker card reports local runtime diagnostic blockers."
+  $checks += Test-TextPattern "new evidence blocker repository source count" $newEvidenceRun 'Repository handoff blockers' "Generated runtime blocker card reports repository handoff blockers."
+  $checks += Test-TextPattern "new evidence blocker refresh command" $newEvidenceRun 'update-runtime-blockers\.ps1' "Generated runtime blocker card includes a refresh command."
+  $checks += Test-TextPattern "new evidence blocker capture gate" $newEvidenceRun 'Do not run runtime capture yet\. Fix required failures, then refresh this card\.' "Generated runtime blocker card gates runtime capture behind refreshed precheck."
+}
+
+if (Test-Path -LiteralPath "scripts/update-runtime-blockers.ps1") {
+  $updateRuntimeBlockers = Read-RequiredText "scripts/update-runtime-blockers.ps1"
+
+  $checks += Test-TextPattern "update blockers reruns precheck text" $updateRuntimeBlockers '00-runtime-evidence-precheck\.txt' "Runtime blocker refresh captures precheck text output."
+  $checks += Test-TextPattern "update blockers reruns precheck json" $updateRuntimeBlockers '00-runtime-evidence-precheck\.json' "Runtime blocker refresh captures precheck JSON output."
+  $checks += Test-TextPattern "update blockers writes exit codes" $updateRuntimeBlockers '00-runtime-evidence-precheck-exit-codes\.txt' "Runtime blocker refresh records precheck exit codes."
+  $checks += Test-TextPattern "update blockers writes card" $updateRuntimeBlockers 'RUNTIME-BLOCKERS\.md' "Runtime blocker refresh regenerates the blocker card."
+  $checks += Test-TextPattern "update blockers source summary" $updateRuntimeBlockers '## Blocking Sources' "Runtime blocker refresh keeps the blocking-source summary."
+  $checks += Test-TextPattern "update blockers next valid command" $updateRuntimeBlockers '## Next Valid Command' "Runtime blocker refresh writes the next valid command section."
+  $checks += Test-TextPattern "update blockers capture gate" $updateRuntimeBlockers 'Do not run runtime capture yet\. Fix required failures, then refresh this card\.' "Runtime blocker refresh blocks capture while required failures remain."
 }
 
 if (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") {
@@ -436,6 +456,29 @@ if (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") {
   $checks += Test-TextPattern "runtime steps callback evidence 39" $nextRuntimeSteps "39-exposure-callback-smoke" "Runtime steps tell the operator to save exposure callback smoke evidence."
   $checks += Test-TextPattern "runtime steps callback evidence 40" $nextRuntimeSteps "40-review-callback-smoke" "Runtime steps tell the operator to save review callback smoke evidence."
   $checks += Test-TextPattern "runtime steps exposure once before callback audit" $nextRuntimeSteps "IncludeExposureOnce[\s\S]*Profile exposure-callback" "Runtime steps collect exposure:once evidence before the callback-focused audit."
+  $checks += Test-TextPattern "runtime steps blocker refresh before capture" $nextRuntimeSteps 'update-runtime-blockers\.ps1[\s\S]*capture-runtime-evidence\.ps1' "Runtime steps refresh blockers before runtime capture."
+}
+
+if (Test-Path -LiteralPath "docs/m38-mvp-readiness-snapshot.md") {
+  $m38Snapshot = Read-RequiredText "docs/m38-mvp-readiness-snapshot.md"
+
+  $checks += Test-TextPattern "m38 blocker refresh guidance" $m38Snapshot 'update-runtime-blockers\.ps1' "M38 routes operators through the blocker refresh command."
+  $checks += Test-TextPattern "m38 no clear blocker wording" $m38Snapshot 'refresh RUNTIME-BLOCKERS\.md' "M38 uses refresh wording for blocker clearance."
+}
+
+if (Test-Path -LiteralPath "docs/m60-runtime-evidence-precheck.md") {
+  $m60Precheck = Read-RequiredText "docs/m60-runtime-evidence-precheck.md"
+
+  $checks += Test-TextPattern "m60 static contract precheck" $m60Precheck 'static-contract-audit\.ps1' "M60 documents that precheck requires static contract audit success."
+  $checks += Test-TextPattern "m60 blocker refresh command" $m60Precheck 'update-runtime-blockers\.ps1' "M60 documents refreshing blocker cards in an existing evidence folder."
+}
+
+if (Test-Path -LiteralPath "docs/m64-runtime-blocker-card.md") {
+  $m64BlockerCard = Read-RequiredText "docs/m64-runtime-blocker-card.md"
+
+  $checks += Test-TextPattern "m64 refresh semantics" $m64BlockerCard 'refresh.*RUNTIME-BLOCKERS\.md|update-runtime-blockers\.ps1' "M64 documents runtime blocker card refresh behavior."
+  $checks += Test-TextPattern "m64 next valid command" $m64BlockerCard 'next valid command' "M64 documents the blocker card's next valid command behavior."
+  $checks += Test-TextPattern "m64 blocking source summary" $m64BlockerCard 'blocker source summary' "M64 documents the blocking-source summary."
 }
 
 if (Test-Path -LiteralPath "prisma/migrations/20260612000000_init/migration.sql") {

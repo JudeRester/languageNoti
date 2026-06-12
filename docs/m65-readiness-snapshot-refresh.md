@@ -12,7 +12,7 @@ The project is still no-go for a 1-user pilot, but the handoff path is clearer t
 
 - `docs/m38-mvp-readiness-snapshot.md` now says it is current through M64.
 - The snapshot includes runtime evidence precheck, precheck capture, audit summary, action hints, and `RUNTIME-BLOCKERS.md`.
-- The recommended execution order now starts with runtime precheck, evidence folder creation, and clearing `RUNTIME-BLOCKERS.md`.
+- The recommended execution order now starts with runtime precheck, evidence folder creation, and refreshing `RUNTIME-BLOCKERS.md` until no required failures remain.
 - The evidence toolchain list now includes M49 and M60-M64.
 
 ## Boundary

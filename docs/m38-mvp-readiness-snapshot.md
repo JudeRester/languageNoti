@@ -1,17 +1,17 @@
 # M38 MVP Readiness Snapshot
 
-Status: updated through M78
+Status: updated through M79
 
 ## Snapshot
 
-As of M78, the MVP is implementation-heavy but not runtime-proven.
+As of M79, the MVP is implementation-heavy but not runtime-proven.
 
 Current recommendation:
 
 ```text
 Do not start the 1-user pilot yet.
 Do not enable recurring scheduling.
-Next action: clear RUNTIME-BLOCKERS.md on a real runtime machine, then run M23 -> M36 -> M18 -> M37 -> M42 -> M20.
+Next action: refresh RUNTIME-BLOCKERS.md on a real runtime machine until it has no required failures, then run M23 -> M36 -> M18 -> M37 -> M42 -> M20.
 ```
 
 For the shortest copy-ready command path, use [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md).
@@ -39,6 +39,7 @@ The current repo includes:
 - evidence folder initializer
 - runtime evidence precheck
 - generated runtime blocker handoff card
+- runtime blocker refresh command and blocker source summary
 - sender state diagnostic
 - runtime evidence capture wrapper
 - evidence pack audit, named profiles, precheck summaries, blocker-card checks, required-failure next actions, DB evidence file checks, callback smoke file checks, and post-pilot metric file checks
@@ -75,7 +76,7 @@ This workspace cannot produce the required runtime evidence because these tools 
 
 This is not a design blocker. It is an execution-environment blocker.
 
-`scripts/runtime-evidence-precheck.ps1` and generated `RUNTIME-BLOCKERS.md` now give the exact required fixes for the current machine. They are still triage only.
+`scripts/runtime-evidence-precheck.ps1`, `scripts/update-runtime-blockers.ps1`, and generated `RUNTIME-BLOCKERS.md` now give the exact required fixes for the current machine. They are still triage only.
 
 ## Recommended Execution Order
 
@@ -83,7 +84,7 @@ On a real runtime machine:
 
 1. Run `scripts/runtime-evidence-precheck.ps1`.
 2. Create an evidence folder with `scripts/new-evidence-run.ps1`.
-3. Open `RUNTIME-BLOCKERS.md` and clear all required failures.
+3. Fix required failures, then run `scripts/update-runtime-blockers.ps1 -EvidencePath <evidence folder>` until `RUNTIME-BLOCKERS.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
 4. Prepare `.env` with sandbox Telegram token and intended local PostgreSQL database.
 5. Run M23 local runtime bootstrap.
 6. Run M36 runtime evidence capture for non-send gates.
