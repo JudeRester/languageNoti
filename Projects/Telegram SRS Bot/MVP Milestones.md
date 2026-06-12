@@ -908,3 +908,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Static audit verifies that no standalone `bot.command("review", ...)` route is wired.
 - The existing `/archive` alias remains allowed but is not part of the MVP required command list.
 - Added `docs/m73-bot-command-surface-audit.md`.
+
+## M74 Implementation Alignment Note
+
+- `scripts/static-contract-audit.ps1` now checks `src/domain/defaults.ts` and `src/scheduler/planner.ts`.
+- Static audit verifies code and Prisma defaults for timezone, N/day, allowed window, max pings/day, and minimum ping interval.
+- Static audit verifies planner min/max batch size and the automatic batch-size clamp.
+- Static audit verifies the exposure message 8-item cap guard.
+- Added `docs/m74-planner-policy-static-audit.md`.

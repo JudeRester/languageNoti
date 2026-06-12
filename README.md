@@ -43,6 +43,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - DB evidence audit: [docs/m71-db-evidence-audit.md](./docs/m71-db-evidence-audit.md)
 - Post-pilot metrics audit: [docs/m72-post-pilot-metrics-audit.md](./docs/m72-post-pilot-metrics-audit.md)
 - Bot command surface audit: [docs/m73-bot-command-surface-audit.md](./docs/m73-bot-command-surface-audit.md)
+- Planner policy static audit: [docs/m74-planner-policy-static-audit.md](./docs/m74-planner-policy-static-audit.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 

@@ -89,6 +89,9 @@ $checks += Test-PathCheck "initial migration" "prisma/migrations/20260612000000_
 $checks += Test-PathCheck "runtime steps" "NEXT-RUNTIME-STEPS.md"
 $checks += Test-PathCheck "verification gates" "Projects/Telegram SRS Bot/Verification Gates.md"
 $checks += Test-PathCheck "grammy bot surface" "src/bot/grammy-bot.ts"
+$checks += Test-PathCheck "domain defaults" "src/domain/defaults.ts"
+$checks += Test-PathCheck "exposure planner" "src/scheduler/planner.ts"
+$checks += Test-PathCheck "exposure message formatter" "src/exposure/message.ts"
 
 $checks += Test-PathCheck "runtime evidence precheck" "scripts/runtime-evidence-precheck.ps1"
 $checks += Test-PathCheck "preflight diagnostics" "scripts/preflight-diagnostics.ps1"
@@ -116,7 +119,8 @@ foreach ($doc in @(
   "docs/m70-audit-next-actions.md",
   "docs/m71-db-evidence-audit.md",
   "docs/m72-post-pilot-metrics-audit.md",
-  "docs/m73-bot-command-surface-audit.md"
+  "docs/m73-bot-command-surface-audit.md",
+  "docs/m74-planner-policy-static-audit.md"
 )) {
   $checks += Test-PathCheck "handoff doc:$doc" $doc
 }
@@ -168,6 +172,12 @@ if (Test-Path -LiteralPath "prisma/schema.prisma") {
   $checks += Test-TextPattern "batch item sequence unique" $schema "@@unique\(\[batchId,\s*sequence\]\)" "Batch item sequence is unique per batch."
   $checks += Test-TextPattern "review session source batch unique" $schema "sourceExposureBatchId\s+String\?\s+@unique" "Review session has one source exposure batch."
   $checks += Test-TextPattern "review answer sequence unique" $schema "@@unique\(\[reviewSessionId,\s*sequence\]\)" "Review answer sequence is unique per session."
+  $checks += Test-TextPattern "prisma default timezone" $schema 'timezone\s+String\s+@default\("Asia/Seoul"\)' "Prisma default timezone is Asia/Seoul."
+  $checks += Test-TextPattern "prisma default daily target" $schema "dailyTargetCount\s+Int\s+@default\(10\)" "Prisma default N/day is 10."
+  $checks += Test-TextPattern "prisma default window start" $schema 'allowedWindowStart\s+String\s+@default\("09:00"\)' "Prisma default window start is 09:00."
+  $checks += Test-TextPattern "prisma default window end" $schema 'allowedWindowEnd\s+String\s+@default\("21:00"\)' "Prisma default window end is 21:00."
+  $checks += Test-TextPattern "prisma default max pings" $schema "maxPingsPerDay\s+Int\s+@default\(2\)" "Prisma default max pings/day is 2."
+  $checks += Test-TextPattern "prisma default min interval" $schema "minPingIntervalMinutes\s+Int\s+@default\(90\)" "Prisma default min ping interval is 90 minutes."
 }
 
 if (Test-Path -LiteralPath "src/bot/grammy-bot.ts") {
@@ -187,6 +197,34 @@ if (Test-Path -LiteralPath "src/bot/grammy-bot.ts") {
   )
   $unexpectedCommands = @($declaredCommands | Where-Object { $allowedCommands -notcontains $_ })
   $checks += New-Check "bot command allow-list" ($unexpectedCommands.Count -eq 0) "command-surface" $(if ($unexpectedCommands.Count -eq 0) { "Declared commands are allowed: $($declaredCommands -join ', ')." } else { "Unexpected commands: $($unexpectedCommands -join ', ')." })
+}
+
+if (Test-Path -LiteralPath "src/domain/defaults.ts") {
+  $defaults = Read-RequiredText "src/domain/defaults.ts"
+
+  $checks += Test-TextPattern "default timezone" $defaults 'defaultUserTimezone\s*=\s*"Asia/Seoul"' "Default timezone is Asia/Seoul."
+  $checks += Test-TextPattern "default daily target" $defaults "defaultDailyTargetCount\s*=\s*10" "Default N/day is 10."
+  $checks += Test-TextPattern "default allowed window start" $defaults 'defaultAllowedWindowStart:\s*LocalTime\s*=\s*"09:00"' "Default allowed window starts at 09:00."
+  $checks += Test-TextPattern "default allowed window end" $defaults 'defaultAllowedWindowEnd:\s*LocalTime\s*=\s*"21:00"' "Default allowed window ends at 21:00."
+  $checks += Test-TextPattern "default max pings" $defaults "defaultMaxPingsPerDay\s*=\s*2" "Default max pings/day is 2."
+  $checks += Test-TextPattern "default min ping interval" $defaults "defaultMinPingIntervalMinutes\s*=\s*90" "Default minimum ping interval is 90 minutes."
+}
+
+if (Test-Path -LiteralPath "src/scheduler/planner.ts") {
+  $planner = Read-RequiredText "src/scheduler/planner.ts"
+
+  $checks += Test-TextPattern "planner min batch size" $planner "minBatchSize\s*=\s*3" "Planner minimum batch size is 3."
+  $checks += Test-TextPattern "planner max batch size" $planner "maxBatchSize\s*=\s*8" "Planner maximum batch size is 8."
+  $checks += Test-TextPattern "planner batch size formula" $planner "Math\.ceil\(dailyTargetCount / maxPingsPerDay\)" "Planner derives batch size from N/day divided by max pings/day."
+  $checks += Test-TextPattern "planner batch size clamp" $planner "clamp\(Math\.ceil\(dailyTargetCount / maxPingsPerDay\), minBatchSize, maxBatchSize\)" "Planner clamps automatic batch size between min and max."
+  $checks += Test-TextPattern "planner effective ping cap" $planner "Math\.min\(input\.settings\.maxPingsPerDay, maxSlots\)" "Planner caps effective pings by max pings/day and window capacity."
+}
+
+if (Test-Path -LiteralPath "src/exposure/message.ts") {
+  $messageFormatter = Read-RequiredText "src/exposure/message.ts"
+
+  $checks += Test-TextPattern "exposure message item cap guard" $messageFormatter "input\.items\.length > 8" "Exposure message rejects more than 8 vocabulary items."
+  $checks += Test-TextPattern "exposure message item cap error" $messageFormatter "more than 8 items" "Exposure message cap error documents the 8-item limit."
 }
 
 if (Test-Path -LiteralPath "prisma/migrations/20260612000000_init/migration.sql") {
