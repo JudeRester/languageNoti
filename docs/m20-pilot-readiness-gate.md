@@ -58,8 +58,9 @@ Commands:
 
 ```powershell
 npm install
+npm run prisma:validate
 npm run prisma:generate
-npm run prisma:migrate
+npm run prisma:migrate:deploy
 npm run build
 npm test
 ```

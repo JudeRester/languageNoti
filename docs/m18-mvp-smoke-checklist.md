@@ -31,8 +31,9 @@ TELEGRAM_BOT_TOKEN=<sandbox-bot-token>
 
 ```powershell
 npm install
+npm run prisma:validate
 npm run prisma:generate
-npm run prisma:migrate
+npm run prisma:migrate:deploy
 npm run build
 npm test
 ```
@@ -164,6 +165,6 @@ Expected evidence:
 ## Known Gaps
 
 - The current local workspace cannot run npm commands.
-- Prisma migration files are not generated yet.
+- The initial Prisma migration file has not been executed in this workspace.
 - There is no separate carryover/backlog history table.
 - Recurring cron scheduling is not part of this runbook.

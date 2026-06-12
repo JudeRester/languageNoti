@@ -541,3 +541,12 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - The 1-user pilot starts only after runtime build/test/migration and smoke evidence exist.
 - The gate defines go/no-go criteria, stop conditions, daily operator routine, evidence pack, data notice, and rollback procedure.
 - Manual `plan:once` and `send:once` remain the safer pilot path until recurring scheduling is explicitly accepted.
+
+## M21 Implementation Alignment Note
+
+- Added `docs/m21-runtime-evidence-queries.md` with copy-ready runtime commands and `psql` evidence queries.
+- Added the initial Prisma migration SQL for the current PostgreSQL schema.
+- Added `prisma:validate` and `prisma:migrate:deploy` scripts for deterministic preflight.
+- Runtime evidence now has a local `evidence/` folder convention tied to the commit hash.
+- The query pack covers runtime gates, planning, sending, exposure callbacks, review callbacks, duplicate checks, allowed-window checks, max-pings checks, and pilot metrics.
+- Added `evidence/` to `.gitignore` to avoid committing pilot artifacts.

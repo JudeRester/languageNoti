@@ -35,10 +35,10 @@ The local environment still does not expose `node`/`npm` on PATH, so these comma
 - `npm run prisma:generate`
 - `npm run build`
 - `npm test`
-- `npm run prisma:migrate`
+- `npm run prisma:migrate:deploy`
 
 ## Next Work
 
 1. Run full Node/Prisma verification when runtime tools are available.
-2. Generate Prisma migration files once npm/Prisma are available.
+2. Execute the initial Prisma migration against an empty PostgreSQL database.
 3. Use the M20 pilot readiness gate before starting the 7-day pilot.

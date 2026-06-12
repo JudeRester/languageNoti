@@ -34,7 +34,7 @@ The local workspace still does not expose `node` or `npm`, so runtime gates rema
 
 - `npm install`
 - `npm run prisma:generate`
-- `npm run prisma:migrate`
+- `npm run prisma:migrate:deploy`
 - `npm run build`
 - `npm test`
 
