@@ -28,6 +28,7 @@ npm install
 npm run prisma:validate
 npm run prisma:generate
 npm run prisma:migrate:deploy
+npm run preflight
 npm run build
 npm test
 ```

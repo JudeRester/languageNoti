@@ -34,6 +34,7 @@ npm install
 npm run prisma:validate
 npm run prisma:generate
 npm run prisma:migrate:deploy
+npm run preflight
 npm run build
 npm test
 ```
@@ -42,6 +43,7 @@ Expected evidence:
 
 - Prisma client generation succeeds.
 - Prisma migration succeeds against an empty database.
+- Runtime preflight reports `ok: true`.
 - TypeScript build succeeds.
 - Unit tests pass.
 

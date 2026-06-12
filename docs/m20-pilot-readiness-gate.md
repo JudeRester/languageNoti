@@ -61,6 +61,7 @@ npm install
 npm run prisma:validate
 npm run prisma:generate
 npm run prisma:migrate:deploy
+npm run preflight
 npm run build
 npm test
 ```
@@ -81,6 +82,7 @@ M18 smoke:
 Start the pilot only if all items are true:
 
 - Build, tests, Prisma generation, and migration pass in the target runtime.
+- Runtime preflight reports `ok: true` in the target database.
 - M18 smoke checklist has dated evidence.
 - Pilot user can pause and resume notifications.
 - Pilot user has received a short data notice before the first real send.

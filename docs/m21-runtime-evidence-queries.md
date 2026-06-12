@@ -38,14 +38,17 @@ npm install *>&1 | Tee-Object "$evidence/01-npm-install.txt"
 npm run prisma:validate *>&1 | Tee-Object "$evidence/02-prisma-validate.txt"
 npm run prisma:generate *>&1 | Tee-Object "$evidence/03-prisma-generate.txt"
 npm run prisma:migrate:deploy *>&1 | Tee-Object "$evidence/04-prisma-migrate-deploy.txt"
-npm run build *>&1 | Tee-Object "$evidence/05-build.txt"
-npm test *>&1 | Tee-Object "$evidence/06-test.txt"
+npm run preflight *>&1 | Tee-Object "$evidence/05-preflight.txt"
+npm run build *>&1 | Tee-Object "$evidence/06-build.txt"
+npm test *>&1 | Tee-Object "$evidence/07-test.txt"
 ```
 
 Pass evidence:
 
 - Every command exits 0.
 - Prisma migration deploy applies or confirms the committed migration files.
+- Preflight reports `"ok": true`.
+- Preflight reports `telegramBotTokenLooksValid: true`, `app.created: true`, no missing tables/enums, no failed model checks, and zero unresolved migrations.
 - Build and tests do not require a real Telegram send.
 
 Fail evidence:
@@ -53,6 +56,8 @@ Fail evidence:
 - Any command exits nonzero.
 - Prisma migration changes an unintended database.
 - `prisma migrate dev` is used against pilot data instead of `prisma migrate deploy`.
+- Preflight reports missing tables, missing enums, or no finished migration.
+- Preflight reports a placeholder/malformed Telegram token, failed model check, or unresolved migration.
 - Build or test requires production secrets.
 
 ## Command Smoke Output
@@ -60,7 +65,7 @@ Fail evidence:
 Start the bot in a separate terminal:
 
 ```powershell
-npm run dev *>&1 | Tee-Object "$evidence/07-bot-dev.txt"
+npm run dev *>&1 | Tee-Object "$evidence/08-bot-dev.txt"
 ```
 
 From Telegram, run:
@@ -77,8 +82,8 @@ From Telegram, run:
 Save screenshots or redacted logs:
 
 ```text
-08-telegram-start.png
-09-telegram-add-list-today.png
+09-telegram-start.png
+10-telegram-add-list-today.png
 ```
 
 ## Plan And Send Output
@@ -86,19 +91,19 @@ Save screenshots or redacted logs:
 Run planning:
 
 ```powershell
-npm run plan:once *>&1 | Tee-Object "$evidence/10-plan-once.txt"
+npm run plan:once *>&1 | Tee-Object "$evidence/11-plan-once.txt"
 ```
 
 Run sending:
 
 ```powershell
-npm run send:once *>&1 | Tee-Object "$evidence/11-send-once.txt"
+npm run send:once *>&1 | Tee-Object "$evidence/12-send-once.txt"
 ```
 
 Optional combined run:
 
 ```powershell
-npm run exposure:once *>&1 | Tee-Object "$evidence/12-exposure-once.txt"
+npm run exposure:once *>&1 | Tee-Object "$evidence/13-exposure-once.txt"
 ```
 
 Pass evidence:
@@ -113,7 +118,7 @@ Pass evidence:
 Use the same `DATABASE_URL` as the app:
 
 ```powershell
-psql $env:DATABASE_URL -c "select now();" *>&1 | Tee-Object "$evidence/13-db-connect.txt"
+psql $env:DATABASE_URL -c "select now();" *>&1 | Tee-Object "$evidence/14-db-connect.txt"
 ```
 
 If this fails, stop verification before any pilot send.
