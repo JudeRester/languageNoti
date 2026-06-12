@@ -938,3 +938,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `pre-m42`, `pre-m20`, and `exposure-callback` profiles now require callback smoke evidence files.
 - Callback evidence filenames are standardized as `39-exposure-callback-smoke.*` and `40-review-callback-smoke.*`.
 - Added `docs/m77-callback-smoke-audit.md`.
+
+## M78 Implementation Alignment Note
+
+- `pre-m42` and `pre-m20` profiles now require `38-exposure-once.txt` before callback smoke review.
+- Wildcard evidence checks now reject empty files.
+- M42 and M20 source docs and generated templates now require `38-exposure-once.txt`, `39-exposure-callback-smoke.*`, `40-review-callback-smoke.*`, and `exposure-callback` audit output.
+- Static audit verifies the operator callback evidence requirements to prevent template drift.
+- Added `docs/m78-operator-callback-evidence-alignment.md`.

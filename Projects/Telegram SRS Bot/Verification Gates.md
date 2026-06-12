@@ -12,7 +12,7 @@ This document reflects the current implementation and evidence tooling through M
 - Compatibility alias: `/archive` may behave like `/remove`, but it is not required MVP evidence
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
 - Runtime verification is still pending because the current workspace does not expose Node.js/npm, Docker/PostgreSQL, or a Telegram sandbox bot
-- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M77 helpers, but these helpers do not replace real runtime or Telegram evidence
+- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M78 helpers, but these helpers do not replace real runtime or Telegram evidence
 
 ## Evidence Levels
 
@@ -61,6 +61,8 @@ Required evidence:
 - Static contract audit checks MVP planning defaults and automatic batch-size policy.
 - Static contract audit checks sender unrecorded-outcome stop contracts.
 - Evidence audit can require callback smoke evidence for pre-M42, pre-M20, and exposure-callback reviews.
+- Pre-M42 and pre-M20 audits require exposure-once evidence before callback smoke review.
+- M42 and M20 templates require named callback smoke artifacts and `exposure-callback` audit output.
 
 Pass conditions:
 
@@ -286,6 +288,7 @@ Use these documents as the authoritative collection flow:
 - `docs/m75-sender-safety-static-audit.md`: static sender unrecorded-outcome safety audit
 - `docs/m76-review-callback-static-audit.md`: static exposure CTA and review callback safety audit
 - `docs/m77-callback-smoke-audit.md`: callback smoke evidence audit
+- `docs/m78-operator-callback-evidence-alignment.md`: operator callback evidence alignment
 - `docs/m51-unrecorded-send-outcome.md`: sender unrecorded outcome handling
 - `docs/m52-exposure-once-unrecorded-exit.md`: shared sender exit semantics for `send:once` and `exposure:once`
 - `docs/m53-capture-manifest-on-failure.md`: runtime capture manifest preservation on failure

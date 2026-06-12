@@ -151,7 +151,8 @@ foreach ($doc in @(
   "docs/m74-planner-policy-static-audit.md",
   "docs/m75-sender-safety-static-audit.md",
   "docs/m76-review-callback-static-audit.md",
-  "docs/m77-callback-smoke-audit.md"
+  "docs/m77-callback-smoke-audit.md",
+  "docs/m78-operator-callback-evidence-alignment.md"
 )) {
   $checks += Test-PathCheck "handoff doc:$doc" $doc
 }
@@ -392,9 +393,41 @@ if (Test-Path -LiteralPath "scripts/audit-evidence-pack.ps1") {
   $checks += Test-TextPattern "audit callback smoke switch" $evidenceAudit '\[switch\]\$RequireCallbackSmoke' "Evidence audit exposes RequireCallbackSmoke."
   $checks += Test-TextPattern "audit pre-m42 requires callback smoke" $evidenceAudit 'name = "pre-m42"[\s\S]*RequireCallbackSmoke' "pre-m42 profile requires callback smoke evidence."
   $checks += Test-TextPattern "audit pre-m20 requires callback smoke" $evidenceAudit 'name = "pre-m20"[\s\S]*RequireCallbackSmoke' "pre-m20 profile requires callback smoke evidence."
+  $checks += Test-TextPattern "audit pre-m42 requires exposure once" $evidenceAudit 'name = "pre-m42"[\s\S]*RequireExposureOnce' "pre-m42 profile requires exposure:once evidence before callback review."
+  $checks += Test-TextPattern "audit pre-m20 requires exposure once" $evidenceAudit 'name = "pre-m20"[\s\S]*RequireExposureOnce' "pre-m20 profile requires exposure:once evidence before callback review."
   $checks += Test-TextPattern "audit exposure callback requires callback smoke" $evidenceAudit 'name = "exposure-callback"[\s\S]*RequireCallbackSmoke' "exposure-callback profile requires callback smoke evidence."
   $checks += Test-TextPattern "audit exposure callback evidence file" $evidenceAudit "39-exposure-callback-smoke" "Evidence audit checks exposure callback smoke file 39."
   $checks += Test-TextPattern "audit review callback evidence file" $evidenceAudit "40-review-callback-smoke" "Evidence audit checks review callback smoke file 40."
+  $checks += Test-TextPattern "audit any-file nonempty guard" $evidenceAudit '\$emptyMatches\s*=\s*@\(\$matches\s*\|\s*Where-Object\s*\{\s*\$_.Length\s*-eq\s*0\s*\}\)' "Evidence audit rejects empty wildcard evidence files."
+}
+
+if (Test-Path -LiteralPath "docs/m42-pre-m20-operator-decision-matrix.md") {
+  $m42MatrixDoc = Read-RequiredText "docs/m42-pre-m20-operator-decision-matrix.md"
+
+  $checks += Test-TextPattern "m42 doc exposure once evidence" $m42MatrixDoc "38-exposure-once\.txt" "M42 source doc requires exposure:once evidence."
+  $checks += Test-TextPattern "m42 doc exposure callback evidence" $m42MatrixDoc "39-exposure-callback-smoke" "M42 source doc requires exposure callback smoke evidence."
+  $checks += Test-TextPattern "m42 doc review callback evidence" $m42MatrixDoc "40-review-callback-smoke" "M42 source doc requires review callback smoke evidence."
+  $checks += Test-TextPattern "m42 doc exposure callback profile" $m42MatrixDoc "exposure-callback" "M42 source doc requires exposure-callback audit output."
+  $checks += Test-TextPattern "m42 doc callback behavior scope" $m42MatrixDoc "read/opened[\s\S]*review CTA[\s\S]*answer[\s\S]*duplicate/stale[\s\S]*wrong-user" "M42 source doc names the callback behaviors the operator must inspect."
+}
+
+if (Test-Path -LiteralPath "docs/m20-pilot-readiness-gate.md") {
+  $m20GateDoc = Read-RequiredText "docs/m20-pilot-readiness-gate.md"
+
+  $checks += Test-TextPattern "m20 doc exposure once evidence" $m20GateDoc "38-exposure-once\.txt" "M20 gate requires exposure:once evidence."
+  $checks += Test-TextPattern "m20 doc exposure callback evidence" $m20GateDoc "39-exposure-callback-smoke" "M20 gate requires exposure callback smoke evidence."
+  $checks += Test-TextPattern "m20 doc review callback evidence" $m20GateDoc "40-review-callback-smoke" "M20 gate requires review callback smoke evidence."
+  $checks += Test-TextPattern "m20 doc exposure callback profile" $m20GateDoc "exposure-callback" "M20 gate requires exposure-callback audit output."
+}
+
+if (Test-Path -LiteralPath "scripts/new-evidence-run.ps1") {
+  $newEvidenceRun = Read-RequiredText "scripts/new-evidence-run.ps1"
+
+  $checks += Test-TextPattern "new evidence m42 exposure once template" $newEvidenceRun "38-exposure-once\.txt exists from the intended runtime" "Generated M42 matrix requires exposure:once evidence."
+  $checks += Test-TextPattern "new evidence m42 callback 39 template" $newEvidenceRun "39-exposure-callback-smoke evidence shows read/opened" "Generated M42 matrix requires exposure callback smoke review."
+  $checks += Test-TextPattern "new evidence m42 callback 40 template" $newEvidenceRun "40-review-callback-smoke evidence shows review CTA" "Generated M42 matrix requires review callback smoke review."
+  $checks += Test-TextPattern "new evidence m42 exposure callback profile template" $newEvidenceRun "exposure-callback audit output has no required failures" "Generated templates require exposure-callback audit output."
+  $checks += Test-TextPattern "new evidence m20 callback scope template" $newEvidenceRun "Callback ownership checks cover read/opened, review CTA, answer, duplicate/stale, and wrong-user behavior" "Generated M20 decision names the callback behaviors to review."
 }
 
 if (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") {

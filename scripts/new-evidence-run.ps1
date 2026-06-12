@@ -907,6 +907,10 @@ Source template: docs/m42-pre-m20-operator-decision-matrix.md
 - [ ] M37 audit output has no required failures.
 - [ ] M18 smoke evidence exists.
 - [ ] Telegram smoke screenshots or redacted logs exist.
+- [ ] 38-exposure-once.txt exists from the intended runtime.
+- [ ] 39-exposure-callback-smoke evidence shows read/opened callback behavior.
+- [ ] 40-review-callback-smoke evidence shows review CTA, answer, duplicate/stale, and wrong-user callback behavior.
+- [ ] exposure-callback audit output has no required failures.
 - [ ] DATA-NOTICE.md is filled.
 - [ ] M20-DECISION.md is drafted.
 - [ ] Sender state diagnostic output exists.
@@ -925,6 +929,10 @@ Mark M20 as no-go if any item is checked:
 - [ ] Telegram send succeeded but DB send status or message id was not recorded.
 - [ ] Duplicate send risk is unexplained.
 - [ ] Duplicate callback or duplicate review answer risk is unexplained.
+- [ ] Callback smoke files 39 and 40 are missing, stale, or from the wrong bot/user/database.
+- [ ] 38-exposure-once.txt or exposure-callback audit output is missing.
+- [ ] Exposure read/opened state cannot be reconciled with exposure_events.
+- [ ] Review CTA, review answer, duplicate/stale, or wrong-user callback behavior is untested.
 - [ ] /pause does not prevent later sends.
 - [ ] /today cannot be reconciled with DB rows.
 - [ ] Operator cannot stop sends and pause the user within 10 minutes.
@@ -938,7 +946,7 @@ Mark M20 as no-go if any item is checked:
 | Telegram commands | pass / caution / no-go | |
 | Planning | pass / caution / no-go | |
 | Sending | pass / caution / no-go | |
-| Callbacks | pass / caution / no-go | |
+| Callbacks | pass / caution / no-go | Inspect 39-exposure-callback-smoke, 40-review-callback-smoke, exposure_events, review_sessions, and review_answers |
 | Daily state | pass / caution / no-go | |
 | Consent | pass / caution / no-go | |
 | Operator control | pass / caution / no-go | See STOP-DRILL.md |
@@ -994,9 +1002,13 @@ Status: NOT DECIDED
 - [ ] STOP-DRILL.md confirms operator stop control.
 - [ ] Runtime preflight reports ok true.
 - [ ] Telegram command smoke evidence exists.
+- [ ] 38-exposure-once.txt exists and was reviewed.
+- [ ] 39-exposure-callback-smoke evidence exists and was reviewed.
+- [ ] 40-review-callback-smoke evidence exists and was reviewed.
+- [ ] exposure-callback audit output has no required failures.
 - [ ] Sender state diagnostic was reviewed before send.
 - [ ] Duplicate-send checks are zero.
-- [ ] Callback ownership checks are covered.
+- [ ] Callback ownership checks cover read/opened, review CTA, answer, duplicate/stale, and wrong-user behavior.
 - [ ] Data notice was sent before first real send.
 - [ ] Stop procedure is confirmed.
 

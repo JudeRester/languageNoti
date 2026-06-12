@@ -161,13 +161,13 @@ function Get-AuditProfiles {
     [pscustomobject]@{
       name = "pre-m42"
       aliases = @("PreM42")
-      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequireCallbackSmoke", "RequireDbEvidence", "RequireDataNotice", "RequireStopDrill")
+      requiresSwitches = @("RequireSend", "RequireExposureOnce", "RequireTelegramSmoke", "RequireCallbackSmoke", "RequireDbEvidence", "RequireDataNotice", "RequireStopDrill")
       when = "After runtime/send/Telegram evidence and before M42 review."
     },
     [pscustomobject]@{
       name = "pre-m20"
       aliases = @("PreM20")
-      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequireCallbackSmoke", "RequireDbEvidence", "RequirePilotDecision", "RequireDataNotice", "RequireDecisionMatrix", "RequireStopDrill")
+      requiresSwitches = @("RequireSend", "RequireExposureOnce", "RequireTelegramSmoke", "RequireCallbackSmoke", "RequireDbEvidence", "RequirePilotDecision", "RequireDataNotice", "RequireDecisionMatrix", "RequireStopDrill")
       when = "After M42 matrix and M20 decision are filled."
     },
     [pscustomobject]@{
@@ -498,6 +498,12 @@ function Test-AnyFile {
   if ($matches.Count -eq 0) {
     $status = if ($Required) { "fail" } else { "warn" }
     return New-Check $Name $status "No files found for patterns: $($Patterns -join ', ')" $Required
+  }
+
+  $emptyMatches = @($matches | Where-Object { $_.Length -eq 0 })
+  if ($emptyMatches.Count -gt 0) {
+    $status = if ($Required) { "fail" } else { "warn" }
+    return New-Check $Name $status "Empty files found: $(($emptyMatches | Select-Object -ExpandProperty Name) -join ', ')" $Required
   }
 
   return New-Check $Name "pass" "Found: $(($matches | Select-Object -ExpandProperty Name) -join ', ')" $Required

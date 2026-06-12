@@ -81,6 +81,9 @@ M18 smoke:
 - Exposure read callback records opened state.
 - Exposure review CTA starts a review session.
 - Review answers record response time only inside review.
+- `38-exposure-once.txt` proves the exposure-once path ran before callback smoke review.
+- Callback smoke evidence files `39-exposure-callback-smoke.*` and `40-review-callback-smoke.*` show read/opened, review CTA, answer, duplicate/stale, and wrong-user behavior against the intended bot, user, and database.
+- The `exposure-callback` audit profile has no required failures.
 - Weak answers affect the next planning priority.
 - `/today` shows target, exposed, reviewed, carryover, and backlog counts.
 
@@ -99,6 +102,8 @@ Start the pilot only if all items are true:
 - M44 operator stop drill is filled or dry-reviewed with dated evidence.
 - No known duplicate-send path is untested.
 - No known callback ownership path is untested.
+- M42 has reviewed callback smoke files `39` and `40`, and the files reconcile with DB callback/review rows.
+- M42 has reviewed `38-exposure-once.txt` and the `exposure-callback` audit result.
 
 ## No-Go Criteria
 
@@ -109,6 +114,9 @@ Do not start the pilot if any item is true:
 - Telegram send succeeds but DB status is not updated.
 - `send:once` can send the same batch twice.
 - Duplicate answer taps can create duplicate answers or double-increment reviewed count.
+- Callback smoke evidence files `39` and `40` are missing, stale, or cannot be tied to the intended bot, user, database, and commit.
+- `38-exposure-once.txt` or the `exposure-callback` audit result is missing.
+- Exposure read/opened, review CTA, review answer, duplicate/stale, or wrong-user callback behavior is untested.
 - `/pause` does not prevent later sends.
 - `/today` cannot be reconciled with DB state.
 - The pilot user has not seen the data notice.
@@ -200,6 +208,10 @@ Create one folder or note for the pilot with:
 - Review session IDs and answer counts.
 - Duplicate-send check result.
 - Duplicate-callback check result.
+- `38-exposure-once.txt` from the intended runtime.
+- `39-exposure-callback-smoke.*` showing exposure read/opened callback behavior.
+- `40-review-callback-smoke.*` showing review CTA, answer, duplicate/stale, and wrong-user callback behavior.
+- `exposure-callback` audit output with no required failures.
 - Pause/resume check result.
 - Stop-condition audit for each day.
 - Pilot user's final feedback.

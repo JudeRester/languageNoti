@@ -29,6 +29,10 @@ Required inputs:
 - M37 audit output with no required failures
 - M18 smoke evidence
 - Telegram smoke screenshots or redacted logs
+- `38-exposure-once.txt` from the intended commit, bot, user, and database
+- `39-exposure-callback-smoke.*` showing exposure read/opened callback behavior
+- `40-review-callback-smoke.*` showing review CTA, answer, duplicate/stale, and wrong-user callback behavior
+- `exposure-callback` audit output with no required failures
 - `DATA-NOTICE.md`
 - draft or completed `M20-DECISION.md`
 - sender state diagnostic output
@@ -46,6 +50,10 @@ Mark M20 as `no-go` if any item is true:
 - Telegram send succeeded but DB send status or message id was not recorded.
 - Duplicate send risk is unexplained.
 - Duplicate callback or duplicate review answer risk is unexplained.
+- Callback smoke evidence files `39` and `40` are missing, stale, or from the wrong bot/user/database.
+- `38-exposure-once.txt` or the `exposure-callback` audit output is missing.
+- Exposure read/opened state cannot be reconciled with `exposure_events`.
+- Review CTA, review answer, duplicate/stale, or wrong-user callback behavior is untested.
 - `/pause` does not prevent later sends.
 - `/today` cannot be reconciled with DB rows.
 - Operator cannot stop sends and pause the user within 10 minutes.
@@ -60,7 +68,7 @@ Mark M20 as `no-go` if any item is true:
 | Planning | `11-plan-once.txt`, SQL snapshots | correct date, window, and limits | settings snapshot limitation noted | wrong date/window or duplicate batches |
 | Sending | sender diagnostic, `13-send-once.txt`, DB rows | one send per batch, status recorded | transient Telegram error explained | duplicate, untracked, or out-of-window send |
 | Sender recovery | `SENDER-RECOVERY-NOTE.md` when needed | no recovery needed or documented | recovery deferred with stop in place | resend/recovery risk unresolved |
-| Callbacks | exposure/review evidence, SQL rows | opened/review rows reconcile | stale duplicate handled but noted | wrong-user or duplicate answer risk |
+| Callbacks | `39-exposure-callback-smoke.*`, `40-review-callback-smoke.*`, SQL rows | read/opened, review CTA, answer, duplicate/stale, and wrong-user behavior reconcile | stale duplicate handled but noted | wrong-user, duplicate answer, or unscoped callback risk |
 | Daily state | `/today`, `daily_learning_states` | counts reconcile | minor display ambiguity | unexplained counters |
 | Consent | `DATA-NOTICE.md`, user confirmation | notice sent before first real send | wording improvement needed | notice missing or unclear |
 | Operator control | `STOP-DRILL.md`, stop procedure, pause proof | stop within 10 minutes | dry-reviewed only, pilot monitored manually | no reliable stop path |

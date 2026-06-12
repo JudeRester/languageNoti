@@ -47,6 +47,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Sender safety static audit: [docs/m75-sender-safety-static-audit.md](./docs/m75-sender-safety-static-audit.md)
 - Review callback static audit: [docs/m76-review-callback-static-audit.md](./docs/m76-review-callback-static-audit.md)
 - Callback smoke audit: [docs/m77-callback-smoke-audit.md](./docs/m77-callback-smoke-audit.md)
+- Operator callback evidence alignment: [docs/m78-operator-callback-evidence-alignment.md](./docs/m78-operator-callback-evidence-alignment.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 
