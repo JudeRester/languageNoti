@@ -8,6 +8,8 @@ Provide copy-ready commands and SQL queries for collecting M18 smoke and M20 pil
 
 Use this document during runtime verification. Save command output and query output into the M20 evidence pack.
 
+If local PostgreSQL is not ready yet, start with [M23 Local Runtime Bootstrap](./m23-local-runtime-bootstrap.md).
+
 ## Assumptions
 
 - PowerShell shell
@@ -123,6 +125,24 @@ psql $env:DATABASE_URL -c "select now();" *>&1 | Tee-Object "$evidence/14-db-con
 
 If this fails, stop verification before any pilot send.
 
+If host `psql` is not available but Docker Compose PostgreSQL is running from M23, use this form for the SQL snippets below:
+
+```powershell
+docker compose exec -T postgres psql -U postgres -d language_noti -c "select now();" *>&1 | Tee-Object "$evidence/14-db-connect.txt"
+```
+
+For the rest of this document, replace:
+
+```powershell
+psql $env:DATABASE_URL -c "<sql>"
+```
+
+with:
+
+```powershell
+docker compose exec -T postgres psql -U postgres -d language_noti -c "<sql>"
+```
+
 ## Core State Snapshot
 
 Save all snapshots after `/start`, after `plan:once`, after `send:once`, and after review.
@@ -130,20 +150,20 @@ Save all snapshots after `/start`, after `plan:once`, after `send:once`, and aft
 Users and settings:
 
 ```powershell
-psql $env:DATABASE_URL -c "select id, telegram_user_id, username, first_name, timezone, status, created_at, updated_at from users order by created_at desc limit 5;" *>&1 | Tee-Object "$evidence/13-users.txt"
-psql $env:DATABASE_URL -c "select user_id, daily_target_count, allowed_window_start, allowed_window_end, max_pings_per_day, batch_size_mode, batch_size_override, min_ping_interval_minutes, carryover_enabled from user_settings order by updated_at desc limit 5;" *>&1 | Tee-Object "$evidence/14-user-settings.txt"
+psql $env:DATABASE_URL -c "select id, telegram_user_id, username, first_name, timezone, status, created_at, updated_at from users order by created_at desc limit 5;" *>&1 | Tee-Object "$evidence/15-users.txt"
+psql $env:DATABASE_URL -c "select user_id, daily_target_count, allowed_window_start, allowed_window_end, max_pings_per_day, batch_size_mode, batch_size_override, min_ping_interval_minutes, carryover_enabled from user_settings order by updated_at desc limit 5;" *>&1 | Tee-Object "$evidence/16-user-settings.txt"
 ```
 
 Vocabulary:
 
 ```powershell
-psql $env:DATABASE_URL -c "select user_id, term, normalized_term, status, exposure_count, review_count, mistake_count, last_exposed_at, last_reviewed_at from vocabulary_items order by created_at desc limit 50;" *>&1 | Tee-Object "$evidence/15-vocabulary.txt"
+psql $env:DATABASE_URL -c "select user_id, term, normalized_term, status, exposure_count, review_count, mistake_count, last_exposed_at, last_reviewed_at from vocabulary_items order by created_at desc limit 50;" *>&1 | Tee-Object "$evidence/17-vocabulary.txt"
 ```
 
 Daily state:
 
 ```powershell
-psql $env:DATABASE_URL -c "select user_id, learning_date, target_count, exposed_count, reviewed_count, carryover_count, backlog_count, created_at, updated_at from daily_learning_states order by learning_date desc, updated_at desc;" *>&1 | Tee-Object "$evidence/16-daily-state.txt"
+psql $env:DATABASE_URL -c "select user_id, learning_date, target_count, exposed_count, reviewed_count, carryover_count, backlog_count, created_at, updated_at from daily_learning_states order by learning_date desc, updated_at desc;" *>&1 | Tee-Object "$evidence/18-daily-state.txt"
 ```
 
 ## Planning Evidence
@@ -151,24 +171,24 @@ psql $env:DATABASE_URL -c "select user_id, learning_date, target_count, exposed_
 Exposure batches:
 
 ```powershell
-psql $env:DATABASE_URL -c "select id, user_id, learning_date, scheduled_for, scheduled_local_time, status, item_count, idempotency_key, sent_at, telegram_message_id, attempt_count, last_error from exposure_batches order by scheduled_for desc, created_at desc limit 50;" *>&1 | Tee-Object "$evidence/17-exposure-batches.txt"
+psql $env:DATABASE_URL -c "select id, user_id, learning_date, scheduled_for, scheduled_local_time, status, item_count, idempotency_key, sent_at, telegram_message_id, attempt_count, last_error from exposure_batches order by scheduled_for desc, created_at desc limit 50;" *>&1 | Tee-Object "$evidence/19-exposure-batches.txt"
 ```
 
 Batch items:
 
 ```powershell
-psql $env:DATABASE_URL -c "select batch_id, sequence, vocabulary_item_id, source, term_snapshot, meaning_snapshot from exposure_batch_items order by batch_id, sequence limit 100;" *>&1 | Tee-Object "$evidence/18-exposure-batch-items.txt"
+psql $env:DATABASE_URL -c "select batch_id, sequence, vocabulary_item_id, source, term_snapshot, meaning_snapshot from exposure_batch_items order by batch_id, sequence limit 100;" *>&1 | Tee-Object "$evidence/20-exposure-batch-items.txt"
 ```
 
 Duplicate planning check:
 
 ```powershell
-psql $env:DATABASE_URL -c "select idempotency_key, count(*) as count from exposure_batches group by idempotency_key having count(*) > 1;" *>&1 | Tee-Object "$evidence/19-duplicate-batches.txt"
+psql $env:DATABASE_URL -c "select idempotency_key, count(*) as count from exposure_batches group by idempotency_key having count(*) > 1;" *>&1 | Tee-Object "$evidence/21-duplicate-batches.txt"
 ```
 
 Pass evidence:
 
-- `19-duplicate-batches.txt` has zero rows.
+- `21-duplicate-batches.txt` has zero rows.
 - Batch item sequence starts at 1 and has no gaps per batch.
 - `daily_learning_states.target_count` matches settings.
 
@@ -177,33 +197,33 @@ Pass evidence:
 Exposure events:
 
 ```powershell
-psql $env:DATABASE_URL -c "select batch_id, sequence, vocabulary_item_id, status, sent_at, opened_at, telegram_message_id from exposure_events order by sent_at desc nulls last, created_at desc limit 100;" *>&1 | Tee-Object "$evidence/20-exposure-events.txt"
+psql $env:DATABASE_URL -c "select batch_id, sequence, vocabulary_item_id, status, sent_at, opened_at, telegram_message_id from exposure_events order by sent_at desc nulls last, created_at desc limit 100;" *>&1 | Tee-Object "$evidence/22-exposure-events.txt"
 ```
 
 Duplicate send check:
 
 ```powershell
-psql $env:DATABASE_URL -c "select id, user_id, learning_date, status, sent_at, telegram_message_id, attempt_count from exposure_batches where status = 'sent' order by sent_at desc;" *>&1 | Tee-Object "$evidence/21-sent-batches.txt"
-psql $env:DATABASE_URL -c "select telegram_message_id, count(*) as count from exposure_batches where telegram_message_id is not null group by telegram_message_id having count(*) > 1;" *>&1 | Tee-Object "$evidence/22-duplicate-telegram-message-ids.txt"
+psql $env:DATABASE_URL -c "select id, user_id, learning_date, status, sent_at, telegram_message_id, attempt_count from exposure_batches where status = 'sent' order by sent_at desc;" *>&1 | Tee-Object "$evidence/23-sent-batches.txt"
+psql $env:DATABASE_URL -c "select telegram_message_id, count(*) as count from exposure_batches where telegram_message_id is not null group by telegram_message_id having count(*) > 1;" *>&1 | Tee-Object "$evidence/24-duplicate-telegram-message-ids.txt"
 ```
 
 Allowed-window check:
 
 ```powershell
-psql $env:DATABASE_URL -c "select b.id, b.learning_date, b.scheduled_local_time, s.allowed_window_start, s.allowed_window_end from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' and (b.scheduled_local_time < s.allowed_window_start or b.scheduled_local_time > s.allowed_window_end) order by b.sent_at desc;" *>&1 | Tee-Object "$evidence/23-window-violations.txt"
+psql $env:DATABASE_URL -c "select b.id, b.learning_date, b.scheduled_local_time, s.allowed_window_start, s.allowed_window_end from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' and (b.scheduled_local_time < s.allowed_window_start or b.scheduled_local_time > s.allowed_window_end) order by b.sent_at desc;" *>&1 | Tee-Object "$evidence/25-window-violations.txt"
 ```
 
 Max-pings check:
 
 ```powershell
-psql $env:DATABASE_URL -c "select b.user_id, b.learning_date, count(*) as sent_count, max(s.max_pings_per_day) as max_pings_per_day from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' group by b.user_id, b.learning_date having count(*) > max(s.max_pings_per_day) order by b.learning_date desc;" *>&1 | Tee-Object "$evidence/24-max-pings-violations.txt"
+psql $env:DATABASE_URL -c "select b.user_id, b.learning_date, count(*) as sent_count, max(s.max_pings_per_day) as max_pings_per_day from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' group by b.user_id, b.learning_date having count(*) > max(s.max_pings_per_day) order by b.learning_date desc;" *>&1 | Tee-Object "$evidence/26-max-pings-violations.txt"
 ```
 
 Pass evidence:
 
-- `22-duplicate-telegram-message-ids.txt` has zero rows.
-- `23-window-violations.txt` has zero rows.
-- `24-max-pings-violations.txt` has zero rows.
+- `24-duplicate-telegram-message-ids.txt` has zero rows.
+- `25-window-violations.txt` has zero rows.
+- `26-max-pings-violations.txt` has zero rows.
 - `daily_learning_states.exposed_count` increments only after successful send.
 
 ## Exposure Callback Evidence
@@ -211,7 +231,7 @@ Pass evidence:
 Opened events:
 
 ```powershell
-psql $env:DATABASE_URL -c "select batch_id, count(*) as item_count, count(opened_at) as opened_count, min(opened_at) as first_opened_at, max(opened_at) as last_opened_at from exposure_events group by batch_id order by last_opened_at desc nulls last;" *>&1 | Tee-Object "$evidence/25-opened-events.txt"
+psql $env:DATABASE_URL -c "select batch_id, count(*) as item_count, count(opened_at) as opened_count, min(opened_at) as first_opened_at, max(opened_at) as last_opened_at from exposure_events group by batch_id order by last_opened_at desc nulls last;" *>&1 | Tee-Object "$evidence/27-opened-events.txt"
 ```
 
 Pass evidence:
@@ -225,25 +245,25 @@ Pass evidence:
 Review sessions:
 
 ```powershell
-psql $env:DATABASE_URL -c "select id, user_id, source_exposure_batch_id, status, item_count, current_sequence, started_at, ended_at, expires_at, last_interaction_at, telegram_message_id from review_sessions order by started_at desc limit 50;" *>&1 | Tee-Object "$evidence/26-review-sessions.txt"
+psql $env:DATABASE_URL -c "select id, user_id, source_exposure_batch_id, status, item_count, current_sequence, started_at, ended_at, expires_at, last_interaction_at, telegram_message_id from review_sessions order by started_at desc limit 50;" *>&1 | Tee-Object "$evidence/28-review-sessions.txt"
 ```
 
 Review items and answers:
 
 ```powershell
-psql $env:DATABASE_URL -c "select review_session_id, sequence, vocabulary_item_id, hint_used, first_interaction_at, term_snapshot, meaning_snapshot from review_session_items order by review_session_id, sequence limit 100;" *>&1 | Tee-Object "$evidence/27-review-items.txt"
-psql $env:DATABASE_URL -c "select review_session_id, sequence, vocabulary_item_id, result, response_time_ms, hint_used, answered_at from review_answers order by answered_at desc limit 100;" *>&1 | Tee-Object "$evidence/28-review-answers.txt"
+psql $env:DATABASE_URL -c "select review_session_id, sequence, vocabulary_item_id, hint_used, first_interaction_at, term_snapshot, meaning_snapshot from review_session_items order by review_session_id, sequence limit 100;" *>&1 | Tee-Object "$evidence/29-review-items.txt"
+psql $env:DATABASE_URL -c "select review_session_id, sequence, vocabulary_item_id, result, response_time_ms, hint_used, answered_at from review_answers order by answered_at desc limit 100;" *>&1 | Tee-Object "$evidence/30-review-answers.txt"
 ```
 
 Duplicate answer check:
 
 ```powershell
-psql $env:DATABASE_URL -c "select review_session_id, sequence, count(*) as count from review_answers group by review_session_id, sequence having count(*) > 1;" *>&1 | Tee-Object "$evidence/29-duplicate-review-answers.txt"
+psql $env:DATABASE_URL -c "select review_session_id, sequence, count(*) as count from review_answers group by review_session_id, sequence having count(*) > 1;" *>&1 | Tee-Object "$evidence/31-duplicate-review-answers.txt"
 ```
 
 Pass evidence:
 
-- `29-duplicate-review-answers.txt` has zero rows.
+- `31-duplicate-review-answers.txt` has zero rows.
 - `response_time_ms` appears only on review answers.
 - `daily_learning_states.reviewed_count` increments only for new answers.
 - Stale or wrong-user callbacks do not create answers.
@@ -253,13 +273,13 @@ Pass evidence:
 Recent weak answers:
 
 ```powershell
-psql $env:DATABASE_URL -c "select vocabulary_item_id, result, answered_at from review_answers where result in ('unsure', 'unknown') order by answered_at desc limit 50;" *>&1 | Tee-Object "$evidence/30-weak-review-answers.txt"
+psql $env:DATABASE_URL -c "select vocabulary_item_id, result, answered_at from review_answers where result in ('unsure', 'unknown') order by answered_at desc limit 50;" *>&1 | Tee-Object "$evidence/32-weak-review-answers.txt"
 ```
 
 Next plan candidates:
 
 ```powershell
-psql $env:DATABASE_URL -c "select bi.batch_id, b.learning_date, bi.sequence, bi.vocabulary_item_id, bi.term_snapshot, bi.source from exposure_batch_items bi join exposure_batches b on b.id = bi.batch_id order by b.learning_date desc, bi.sequence limit 100;" *>&1 | Tee-Object "$evidence/31-next-plan-items.txt"
+psql $env:DATABASE_URL -c "select bi.batch_id, b.learning_date, bi.sequence, bi.vocabulary_item_id, bi.term_snapshot, bi.source from exposure_batch_items bi join exposure_batches b on b.id = bi.batch_id order by b.learning_date desc, bi.sequence limit 100;" *>&1 | Tee-Object "$evidence/33-next-plan-items.txt"
 ```
 
 Pass evidence:
@@ -272,25 +292,25 @@ Pass evidence:
 Active days:
 
 ```powershell
-psql $env:DATABASE_URL -c "select user_id, count(distinct learning_date) as active_days from exposure_batches where status = 'sent' group by user_id;" *>&1 | Tee-Object "$evidence/32-active-days.txt"
+psql $env:DATABASE_URL -c "select user_id, count(distinct learning_date) as active_days from exposure_batches where status = 'sent' group by user_id;" *>&1 | Tee-Object "$evidence/34-active-days.txt"
 ```
 
 Delivery reliability:
 
 ```powershell
-psql $env:DATABASE_URL -c "select user_id, count(*) filter (where status = 'sent') as sent_batches, count(*) filter (where scheduled_for <= now()) as due_batches from exposure_batches group by user_id;" *>&1 | Tee-Object "$evidence/33-delivery-reliability.txt"
+psql $env:DATABASE_URL -c "select user_id, count(*) filter (where status = 'sent') as sent_batches, count(*) filter (where scheduled_for <= now()) as due_batches from exposure_batches group by user_id;" *>&1 | Tee-Object "$evidence/35-delivery-reliability.txt"
 ```
 
 Review start and completion:
 
 ```powershell
-psql $env:DATABASE_URL -c "select rs.user_id, count(distinct rs.id) as review_sessions, count(rsi.id) as review_items, count(ra.id) as review_answers from review_sessions rs left join review_session_items rsi on rsi.review_session_id = rs.id left join review_answers ra on ra.review_session_id = rs.id group by rs.user_id;" *>&1 | Tee-Object "$evidence/34-review-completion.txt"
+psql $env:DATABASE_URL -c "select rs.user_id, count(distinct rs.id) as review_sessions, count(rsi.id) as review_items, count(ra.id) as review_answers from review_sessions rs left join review_session_items rsi on rsi.review_session_id = rs.id left join review_answers ra on ra.review_session_id = rs.id group by rs.user_id;" *>&1 | Tee-Object "$evidence/36-review-completion.txt"
 ```
 
 Backlog trend:
 
 ```powershell
-psql $env:DATABASE_URL -c "select user_id, learning_date, target_count, exposed_count, reviewed_count, carryover_count, backlog_count from daily_learning_states order by user_id, learning_date;" *>&1 | Tee-Object "$evidence/35-backlog-trend.txt"
+psql $env:DATABASE_URL -c "select user_id, learning_date, target_count, exposed_count, reviewed_count, carryover_count, backlog_count from daily_learning_states order by user_id, learning_date;" *>&1 | Tee-Object "$evidence/37-backlog-trend.txt"
 ```
 
 ## Final Decision Inputs

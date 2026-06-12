@@ -557,3 +557,13 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Preflight validates required env vars, Telegram token shape, PostgreSQL connectivity, required public tables, required Prisma enums, Prisma model read paths, and applied/unresolved migration evidence.
 - Preflight prints JSON evidence and exits nonzero when token, app wiring, schema, model, or migration evidence is missing.
 - M18, M20, M21, and M6 runtime command lists now include preflight after migration deploy.
+
+## M23 Implementation Alignment Note
+
+- Added Docker Compose for local PostgreSQL.
+- Added `db:up`, `db:down`, and `db:logs` scripts.
+- Added Node/npm engine expectations.
+- Expanded `.env.example` with local runtime guidance.
+- Added `scripts/load-env.ps1` for explicit PowerShell `.env` loading.
+- Added a Docker Compose `psql` fallback note to M21.
+- Added `docs/m23-local-runtime-bootstrap.md` for running M21, M18, and M20 on a real machine.

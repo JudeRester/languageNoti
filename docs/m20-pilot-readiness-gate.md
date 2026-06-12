@@ -46,6 +46,8 @@ Runtime:
 - Telegram sandbox bot token is available.
 - `.env` points to the sandbox bot and pilot database.
 
+For a local PostgreSQL setup path, use [M23 Local Runtime Bootstrap](./m23-local-runtime-bootstrap.md).
+
 Operator:
 
 - One operator is responsible for starting and stopping the bot.

@@ -19,6 +19,8 @@ Run this checklist after installing or exposing:
 - PostgreSQL
 - Telegram sandbox bot token
 
+For a local PostgreSQL setup path, use [M23 Local Runtime Bootstrap](./m23-local-runtime-bootstrap.md).
+
 ## Environment
 
 ```text
