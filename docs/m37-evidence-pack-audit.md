@@ -41,6 +41,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 Named profiles:
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pre-m42
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pre-m20
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile sender-risk
@@ -49,6 +50,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 ```
 
 See [M47 Evidence Audit Profiles](./m47-evidence-audit-profiles.md).
+See [M48 Audit Profile Discovery](./m48-audit-profile-discovery.md) for the profile listing command.
 
 ## What It Checks
 

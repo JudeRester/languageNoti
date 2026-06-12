@@ -12,6 +12,12 @@ Reduce operator mistakes when running evidence audits.
 
 Profile names accept the documented lowercase form and the PascalCase alias shown in parentheses.
 
+List the current profiles from the script:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
+```
+
 ### `runtime-base` (`RuntimeBase`)
 
 Use the default runtime evidence audit without adding optional requirements.
@@ -127,6 +133,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 ## Notes
 
 - Profiles are additive with explicit switches.
+- Use `-ListProfiles` when choosing between profile modes.
 - Profiles do not inspect screenshots, query PostgreSQL, or decide go/no-go.
 - Profiles do not weaken the default runtime file checks.
 - Use explicit `-Require*` switches if a run needs a custom combination.

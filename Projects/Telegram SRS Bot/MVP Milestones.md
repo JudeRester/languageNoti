@@ -744,3 +744,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/audit-evidence-pack.ps1` now supports named `-Profile` values.
 - Added `docs/m47-evidence-audit-profiles.md`.
 - Runtime docs now use `pre-m42`, `pre-m20`, and `post-pilot` audit profiles for common operator flows.
+
+## M48 Implementation Alignment Note
+
+- `scripts/audit-evidence-pack.ps1` now supports `-ListProfiles`.
+- Profile discovery runs without `-EvidencePath` and prints profile names, aliases, requirements, and intended use.
+- Runtime docs now show the profile discovery command before common M42/M20 audit profile use.

@@ -1,7 +1,7 @@
 param(
-  [Parameter(Mandatory = $true)]
-  [string]$EvidencePath,
+  [string]$EvidencePath = "",
   [string]$Profile = "",
+  [switch]$ListProfiles,
   [switch]$RequireSend,
   [switch]$RequireExposureOnce,
   [switch]$RequireTelegramSmoke,
@@ -34,6 +34,106 @@ function New-Check {
     ok = ($Status -eq "pass")
     required = $Required
     detail = $Detail
+  }
+}
+
+function Get-AuditProfiles {
+  return @(
+    [pscustomobject]@{
+      name = "runtime-base"
+      aliases = @("RuntimeBase")
+      requiresSwitches = @()
+      when = "Baseline runtime evidence audit."
+    },
+    [pscustomobject]@{
+      name = "pre-m42"
+      aliases = @("PreM42")
+      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequireDataNotice", "RequireStopDrill")
+      when = "After runtime/send/Telegram evidence and before M42 review."
+    },
+    [pscustomobject]@{
+      name = "pre-m20"
+      aliases = @("PreM20")
+      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequirePilotDecision", "RequireDataNotice", "RequireDecisionMatrix", "RequireStopDrill")
+      when = "After M42 matrix and M20 decision are filled."
+    },
+    [pscustomobject]@{
+      name = "sender-risk"
+      aliases = @("SenderRisk")
+      requiresSwitches = @("RequireStopDrill", "RequireSenderRecoveryNote")
+      when = "When stale sending, failed, blocked, rate-limited, network, unknown, or duplicate-send risk appears."
+    },
+    [pscustomobject]@{
+      name = "pilot-daily"
+      aliases = @("PilotDaily")
+      requiresSwitches = @("RequireDailyPilotLog", "RequireFinalMetrics")
+      when = "During or after the 7-day pilot to check M46 templates."
+    },
+    [pscustomobject]@{
+      name = "post-pilot"
+      aliases = @("PilotFinal")
+      requiresSwitches = @("RequirePilotDecision", "RequireDailyPilotLog", "RequireFinalMetrics")
+      when = "After the 7-day pilot before final pilot review."
+    },
+    [pscustomobject]@{
+      name = "exposure-callback"
+      aliases = @("ExposureCallback")
+      requiresSwitches = @("RequireSend", "RequireExposureOnce", "RequireTelegramSmoke")
+      when = "Intermediate audit for exposure-once and callback evidence."
+    }
+  )
+}
+
+function Write-AuditProfiles {
+  Write-Host "Available evidence audit profiles"
+  Write-Host ""
+  foreach ($profile in Get-AuditProfiles) {
+    $requires = if ($profile.requiresSwitches.Count -eq 0) {
+      "default checks only"
+    } else {
+      $profile.requiresSwitches -join ", "
+    }
+    Write-Host "- $($profile.name) (aliases: $($profile.aliases -join ', '))"
+    Write-Host "  Requires: $requires"
+    Write-Host "  Use when: $($profile.when)"
+  }
+  Write-Host ""
+  Write-Host "Use: powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath <path> -Profile <name>"
+}
+
+function Enable-ProfileRequirement {
+  param([string]$Name)
+
+  switch ($Name) {
+    "RequireSend" { $script:RequireSend = $true }
+    "RequireExposureOnce" { $script:RequireExposureOnce = $true }
+    "RequireTelegramSmoke" { $script:RequireTelegramSmoke = $true }
+    "RequirePilotDecision" { $script:RequirePilotDecision = $true }
+    "RequireDataNotice" { $script:RequireDataNotice = $true }
+    "RequireDecisionMatrix" { $script:RequireDecisionMatrix = $true }
+    "RequireStopDrill" { $script:RequireStopDrill = $true }
+    "RequireSenderRecoveryNote" { $script:RequireSenderRecoveryNote = $true }
+    "RequireDailyPilotLog" { $script:RequireDailyPilotLog = $true }
+    "RequireFinalMetrics" { $script:RequireFinalMetrics = $true }
+    default { throw "Unknown audit profile requirement: $Name" }
+  }
+}
+
+function Enable-AuditProfile {
+  param([string]$Name)
+
+  if ($Name.Trim().Length -eq 0) {
+    return
+  }
+
+  $profile = Get-AuditProfiles | Where-Object { $_.name -eq $Name -or $_.aliases -contains $Name } | Select-Object -First 1
+  if ($null -eq $profile) {
+    $validProfiles = (Get-AuditProfiles | Select-Object -ExpandProperty name) -join ", "
+    throw "Unknown audit profile: $Name. Use one of: $validProfiles. Run with -ListProfiles for details."
+  }
+
+  foreach ($requirement in $profile.requiresSwitches) {
+    Enable-ProfileRequirement $requirement
   }
 }
 
@@ -171,82 +271,20 @@ function Test-AnyFile {
   return New-Check $Name "pass" "Found: $(($matches | Select-Object -ExpandProperty Name) -join ', ')" $Required
 }
 
+if ($ListProfiles) {
+  Write-AuditProfiles
+  exit 0
+}
+
+if ($EvidencePath.Trim().Length -eq 0) {
+  throw "EvidencePath is required unless -ListProfiles is used."
+}
+
 if (!(Test-Path -LiteralPath $EvidencePath)) {
   throw "EvidencePath not found: $EvidencePath"
 }
 
-switch ($Profile) {
-  "" {}
-  "runtime-base" {}
-  "RuntimeBase" {}
-  "pre-m42" {
-    $RequireSend = $true
-    $RequireTelegramSmoke = $true
-    $RequireDataNotice = $true
-    $RequireStopDrill = $true
-  }
-  "PreM42" {
-    $RequireSend = $true
-    $RequireTelegramSmoke = $true
-    $RequireDataNotice = $true
-    $RequireStopDrill = $true
-  }
-  "pre-m20" {
-    $RequireSend = $true
-    $RequireTelegramSmoke = $true
-    $RequirePilotDecision = $true
-    $RequireDataNotice = $true
-    $RequireDecisionMatrix = $true
-    $RequireStopDrill = $true
-  }
-  "PreM20" {
-    $RequireSend = $true
-    $RequireTelegramSmoke = $true
-    $RequirePilotDecision = $true
-    $RequireDataNotice = $true
-    $RequireDecisionMatrix = $true
-    $RequireStopDrill = $true
-  }
-  "sender-risk" {
-    $RequireStopDrill = $true
-    $RequireSenderRecoveryNote = $true
-  }
-  "SenderRisk" {
-    $RequireStopDrill = $true
-    $RequireSenderRecoveryNote = $true
-  }
-  "pilot-daily" {
-    $RequireDailyPilotLog = $true
-    $RequireFinalMetrics = $true
-  }
-  "PilotDaily" {
-    $RequireDailyPilotLog = $true
-    $RequireFinalMetrics = $true
-  }
-  "post-pilot" {
-    $RequirePilotDecision = $true
-    $RequireDailyPilotLog = $true
-    $RequireFinalMetrics = $true
-  }
-  "PilotFinal" {
-    $RequirePilotDecision = $true
-    $RequireDailyPilotLog = $true
-    $RequireFinalMetrics = $true
-  }
-  "exposure-callback" {
-    $RequireSend = $true
-    $RequireExposureOnce = $true
-    $RequireTelegramSmoke = $true
-  }
-  "ExposureCallback" {
-    $RequireSend = $true
-    $RequireExposureOnce = $true
-    $RequireTelegramSmoke = $true
-  }
-  default {
-    throw "Unknown audit profile: $Profile. Use runtime-base, pre-m42, pre-m20, sender-risk, pilot-daily, post-pilot, exposure-callback, or omit -Profile."
-  }
-}
+Enable-AuditProfile $Profile
 
 $checks = @()
 $checks += Test-File "commit metadata" "commit.txt"
