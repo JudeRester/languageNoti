@@ -239,6 +239,32 @@ due batch를 텔레그램으로 발송하고 발송 결과를 기록한다.
 
 - M6
 
+## M8. Planner Persistence
+
+목표:
+
+실제 DB에 exposure batch와 batch item 목록을 저장해서 sender가 예정된 단어 목록을 복원할 수 있게 한다.
+
+산출물:
+
+- `exposure_batch_items` schema
+- Planner Prisma adapter
+- planned item snapshot 저장
+- planner persistence contract test
+- sender/carryover를 위한 schema decision 기록
+
+완료 기준:
+
+- 같은 plan을 두 번 저장해도 `idempotencyKey` 기준으로 중복 batch가 생기지 않는다.
+- 각 batch item은 batch 안에서 sequence를 가진다.
+- 각 batch item은 vocabulary item id와 term/meaning snapshot을 가진다.
+- sender가 batch id로 ordered item list를 복원할 수 있는 schema가 있다.
+- Prisma generate/build/test/migrate가 실행된다.
+
+의존성:
+
+- M7
+
 ## 멀티에이전트 운영 규칙
 
 - 한 worker는 하나의 마일스톤 또는 명확한 파일 영역만 담당한다.

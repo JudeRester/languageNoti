@@ -68,6 +68,7 @@ model User {
 
   settings       UserSettings?
   vocabulary     VocabularyItem[]
+  exposureBatchItems ExposureBatchItem[]
   exposureBatches ExposureBatch[]
   exposureEvents ExposureEvent[]
   reviewSessions ReviewSession[]
@@ -113,6 +114,7 @@ model VocabularyItem {
 
   user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   exposureEvents  ExposureEvent[]
+  exposureBatchItems ExposureBatchItem[]
   reviewAnswers   ReviewAnswer[]
 
   @@unique([userId, normalizedTerm])
@@ -139,10 +141,34 @@ model ExposureBatch {
 
   user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   events ExposureEvent[]
+  items  ExposureBatchItem[]
 
   @@index([userId, scheduledFor])
   @@index([status, scheduledFor])
   @@map("exposure_batches")
+}
+
+model ExposureBatchItem {
+  id               String   @id @default(cuid())
+  batchId          String   @map("batch_id")
+  userId           String   @map("user_id")
+  vocabularyItemId String   @map("vocabulary_item_id")
+  sequence         Int
+  source           ExposureEventSource @default(scheduled)
+  termSnapshot     String   @map("term_snapshot") @db.VarChar(255)
+  meaningSnapshot  String   @map("meaning_snapshot")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  batch          ExposureBatch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabularyItem VocabularyItem @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, sequence])
+  @@unique([batchId, vocabularyItemId])
+  @@index([userId, vocabularyItemId])
+  @@index([vocabularyItemId])
+  @@map("exposure_batch_items")
 }
 
 model ExposureEvent {

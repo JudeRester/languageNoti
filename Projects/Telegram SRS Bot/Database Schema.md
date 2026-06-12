@@ -64,6 +64,19 @@ Status: draft
 - created_at
 - updated_at
 
+### exposure_batch_items
+
+- id
+- batch_id
+- user_id
+- vocabulary_item_id
+- sequence
+- source
+- term_snapshot
+- meaning_snapshot
+- created_at
+- updated_at
+
 ### exposure_events
 
 - id
@@ -160,6 +173,9 @@ Status: draft
 - vocabulary_items user_id + status
 - exposure_batches user_id + scheduled_for
 - exposure_batches idempotency_key unique
+- exposure_batch_items batch_id + sequence unique
+- exposure_batch_items batch_id + vocabulary_item_id unique
+- exposure_batch_items user_id + vocabulary_item_id
 - exposure_events user_id + sent_at
 - review_sessions user_id + started_at
 - review_answers review_session_id + sequence unique
