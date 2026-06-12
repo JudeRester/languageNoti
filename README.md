@@ -45,6 +45,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Bot command surface audit: [docs/m73-bot-command-surface-audit.md](./docs/m73-bot-command-surface-audit.md)
 - Planner policy static audit: [docs/m74-planner-policy-static-audit.md](./docs/m74-planner-policy-static-audit.md)
 - Sender safety static audit: [docs/m75-sender-safety-static-audit.md](./docs/m75-sender-safety-static-audit.md)
+- Review callback static audit: [docs/m76-review-callback-static-audit.md](./docs/m76-review-callback-static-audit.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 

@@ -923,3 +923,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Static audit verifies `sent_unrecorded`, `failed_unrecorded`, `unrecordedCount`, sender-run exit helper usage, and nonzero exit-code branches.
 - Static audit verifies `exposure:once` runs planning before sending.
 - Added `docs/m75-sender-safety-static-audit.md`.
+
+## M76 Implementation Alignment Note
+
+- `scripts/static-contract-audit.ps1` now checks exposure CTA and review callback safety contracts.
+- Static audit verifies `ex:r:<batchId>` loads user-scoped sent batch items, records opened state, and starts/reuses review in that order.
+- Static audit verifies `rv:*` callbacks check Telegram session ownership before hint, answer, or exit handling.
+- Static audit verifies duplicate answer taps and answer-driven transitions remain guarded against double-counting.
+- Added `docs/m76-review-callback-static-audit.md`.

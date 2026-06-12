@@ -1,10 +1,10 @@
 # M38 MVP Readiness Snapshot
 
-Status: updated through M75
+Status: updated through M76
 
 ## Snapshot
 
-As of M75, the MVP is implementation-heavy but not runtime-proven.
+As of M76, the MVP is implementation-heavy but not runtime-proven.
 
 Current recommendation:
 
@@ -34,6 +34,7 @@ The current repo includes:
 - static bot command surface guardrail
 - static planner/default settings policy guardrail
 - static sender unrecorded-outcome safety guardrail
+- static exposure CTA and review callback safety guardrail
 - local PostgreSQL Docker Compose path
 - evidence folder initializer
 - runtime evidence precheck
@@ -141,6 +142,7 @@ Triage and handoff helpers do not prove runtime readiness.
 - M73: static bot command surface audit
 - M74: static planner/default settings policy audit
 - M75: static sender safety audit
+- M76: static review callback safety audit
 - M20: pilot go/no-go gate
 - M46: daily pilot log and final metrics after M20 go
 - M6: 7-day pilot runbook

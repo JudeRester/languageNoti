@@ -114,6 +114,12 @@ $checks += Test-PathCheck "exposure sender runner" "src/exposure/sender-runner.t
 $checks += Test-PathCheck "sender run exit helper" "src/jobs/sender-run-exit.ts"
 $checks += Test-PathCheck "send once job" "src/jobs/send-once.ts"
 $checks += Test-PathCheck "exposure once job" "src/jobs/exposure-once.ts"
+$checks += Test-PathCheck "exposure callback handler" "src/exposure/callback-handler.ts"
+$checks += Test-PathCheck "exposure review source" "src/exposure/prisma-review-source.ts"
+$checks += Test-PathCheck "review callback handler" "src/review/callback-handler.ts"
+$checks += Test-PathCheck "review service" "src/review/review-service.ts"
+$checks += Test-PathCheck "review repository contract" "src/review/review-repository.ts"
+$checks += Test-PathCheck "prisma review repository" "src/review/prisma-review-repository.ts"
 
 $checks += Test-PathCheck "runtime evidence precheck" "scripts/runtime-evidence-precheck.ps1"
 $checks += Test-PathCheck "preflight diagnostics" "scripts/preflight-diagnostics.ps1"
@@ -143,7 +149,8 @@ foreach ($doc in @(
   "docs/m72-post-pilot-metrics-audit.md",
   "docs/m73-bot-command-surface-audit.md",
   "docs/m74-planner-policy-static-audit.md",
-  "docs/m75-sender-safety-static-audit.md"
+  "docs/m75-sender-safety-static-audit.md",
+  "docs/m76-review-callback-static-audit.md"
 )) {
   $checks += Test-PathCheck "handoff doc:$doc" $doc
 }
@@ -220,6 +227,8 @@ if (Test-Path -LiteralPath "src/bot/grammy-bot.ts") {
   )
   $unexpectedCommands = @($declaredCommands | Where-Object { $allowedCommands -notcontains $_ })
   $checks += New-Check "bot command allow-list" ($unexpectedCommands.Count -eq 0) "command-surface" $(if ($unexpectedCommands.Count -eq 0) { "Declared commands are allowed: $($declaredCommands -join ', ')." } else { "Unexpected commands: $($unexpectedCommands -join ', ')." })
+
+  $checks += Test-TextPattern "bot review callback access checker wiring" $botSurface "handleReviewCallback\([\s\S]*accessChecker:\s*reviewAccessChecker" "Telegram review callback wiring passes the review access checker."
 }
 
 if (Test-Path -LiteralPath "src/domain/defaults.ts") {
@@ -295,6 +304,85 @@ if (Test-Path -LiteralPath "src/jobs/exposure-once.ts") {
   $checks += Test-TextOrder "exposure once planner before sender" $exposureOnce "dailyPlanner\.runOnce\(\)" "senderRunner\.run\(" "exposure:once runs planning before sending."
   $checks += Test-TextPattern "exposure once uses sender exit helper" $exposureOnce 'shouldFailForSenderRun\(sent\)' "exposure:once uses shared sender run exit helper."
   $checks += Test-TextPattern "exposure once nonzero on unrecorded" $exposureOnce "process\.exitCode = 1" "exposure:once exits nonzero when helper reports failure."
+}
+
+if (Test-Path -LiteralPath "src/exposure/callback-handler.ts") {
+  $exposureCallback = Read-RequiredText "src/exposure/callback-handler.ts"
+
+  $checks += Test-TextPattern "exposure callback parses exposure data" $exposureCallback "parseExposureCallback\(input\.data\)" "Exposure callbacks are parsed by the exposure parser."
+  $checks += Test-TextPattern "exposure review source scoped by telegram user" $exposureCallback "getReviewItemsForBatch\(callback\.batchId, defaultExposureReviewCount, input\.telegramUserId\)" "Review CTA loads batch items scoped to the callback Telegram user."
+  $checks += Test-TextPattern "exposure review loads opens starts in order" $exposureCallback "getReviewItemsForBatch\(callback\.batchId, defaultExposureReviewCount, input\.telegramUserId\)[\s\S]*markBatchOpened\(callback\.batchId, input\.telegramUserId, input\.now\(\)\)[\s\S]*reviewService\.startSession" "Review CTA confirms user-scoped review items, records opened state, then starts or reuses review."
+  $checks += Test-TextPattern "exposure review source batch id" $exposureCallback "sourceExposureBatchId:\s*callback\.batchId" "Review sessions started from exposure CTA keep source exposure batch id."
+  $checks += Test-TextPattern "exposure review count cap" $exposureCallback "defaultExposureReviewCount\s*=\s*3" "Exposure CTA review starts with the small default review count."
+  $checks += Test-TextPattern "exposure read branch present" $exposureCallback 'callback\.kind === "read"' "Read-only exposure callbacks are handled without entering review start flow."
+}
+
+if (Test-Path -LiteralPath "src/exposure/prisma-review-source.ts") {
+  $exposureReviewSource = Read-RequiredText "src/exposure/prisma-review-source.ts"
+
+  $checks += Test-TextPattern "exposure review ordered items" $exposureReviewSource 'orderBy:\s*\{\s*sequence:\s*"asc"\s*\}' "Exposure review source keeps batch item order stable."
+  $checks += Test-TextPattern "exposure review item limit" $exposureReviewSource "take:\s*limit" "Exposure review source honors the requested review item limit."
+  $checks += Test-TextPattern "exposure review sent batch guard" $exposureReviewSource 'batch\.status !== "sent"' "Exposure review source only reads sent batches."
+  $checks += Test-TextPattern "exposure review owner guard" $exposureReviewSource "batch\.user\.telegramUserId !== telegramUserId" "Exposure review source rejects batches owned by another Telegram user."
+  $checks += Test-TextPattern "exposure opened sent guard" $exposureReviewSource 'batch\.status !== "sent"' "Opened-state writes require a sent batch."
+  $checks += Test-TextPattern "exposure opened owner guard" $exposureReviewSource "batch\.user\.telegramUserId !== telegramUserId" "Opened-state writes require the callback Telegram user to own the batch."
+  $checks += Test-TextPattern "exposure opened no overwrite" $exposureReviewSource "openedAt:\s*null" "Opened-state writes do not overwrite an existing openedAt value."
+}
+
+if (Test-Path -LiteralPath "src/review/callback-handler.ts") {
+  $reviewCallback = Read-RequiredText "src/review/callback-handler.ts"
+
+  $checks += Test-TextPattern "review callback parses review data" $reviewCallback "parseReviewCallback\(input\.data\)" "Review callbacks are parsed by the review parser."
+  $checks += Test-TextPattern "review callback wrong user stale" $reviewCallback "isSessionOwnedByTelegramUser\(callback\.sessionId, input\.telegramUserId\)" "Review callbacks check Telegram user ownership before hint, answer, or exit actions."
+  $checks += Test-TextOrder "review access before hint service" $reviewCallback "isSessionOwnedByTelegramUser\(callback\.sessionId, input\.telegramUserId\)" "service\.showHint" "Review ownership check runs before hint handling."
+  $checks += Test-TextOrder "review access before answer service" $reviewCallback "isSessionOwnedByTelegramUser\(callback\.sessionId, input\.telegramUserId\)" "service\.answer" "Review ownership check runs before answer handling."
+  $checks += Test-TextOrder "review access before abandon service" $reviewCallback "isSessionOwnedByTelegramUser\(callback\.sessionId, input\.telegramUserId\)" "service\.abandon" "Review ownership check runs before exit handling."
+  $checks += Test-TextPattern "review answer requires message date" $reviewCallback "if \(!input\.messageDate\)" "Review answer callbacks require Telegram message date before response-time recording."
+  $checks += Test-TextOrder "review message date before answer service" $reviewCallback "if \(!input\.messageDate\)" "service\.answer" "Review message-date guard runs before answer handling."
+  $checks += Test-TextPattern "review answer passes question sent at" $reviewCallback "questionSentAt:\s*input\.messageDate" "Review answer callback passes Telegram message date as questionSentAt."
+}
+
+if (Test-Path -LiteralPath "src/review/review-service.ts") {
+  $reviewService = Read-RequiredText "src/review/review-service.ts"
+
+  $checks += Test-TextPattern "review service reuses source session" $reviewService "findSessionBySourceExposureBatch\(input\.sourceExposureBatchId\)" "Repeated exposure CTA taps reuse or reject an existing source review session."
+  $checks += Test-TextPattern "review service active source reuse guard" $reviewService 'existing && existing\.status === "active"' "Repeated source review starts check active source sessions before creating another one."
+  $checks += Test-TextPattern "review service duplicate answer stale" $reviewService 'answer === "duplicate"' "Duplicate review answer taps are surfaced as stale instead of double-counting."
+  $checks += Test-TextPattern "review service answer transition intent" $reviewService "transition:\s*nextSequence > session\.items\.length \? \{ type: `"complete`" \} : \{ type: `"advance`", nextSequence \}" "Review service sends answer and transition intent together."
+  $checks += Test-TextPatternAbsent "review service no separate sequence mutation" $reviewService "setCurrentSequence\(" "Answer-driven advance is not a separate service-level repository call."
+  $checks += Test-TextPatternAbsent "review service no separate completion mutation" $reviewService "completeSession\(" "Answer-driven completion is not a separate service-level repository call."
+}
+
+if (Test-Path -LiteralPath "src/review/review-repository.ts") {
+  $reviewRepository = Read-RequiredText "src/review/review-repository.ts"
+
+  $checks += Test-TextPattern "review repository save answer transition" $reviewRepository "transition:\s*ReviewAnswerTransition" "Repository saveAnswer contract carries answer and transition together."
+  $checks += Test-TextPattern "review repository no complete method" $reviewRepository "setSessionStatus\(sessionId: string, status: Extract<ReviewSessionStatus, `"abandoned`" \| `"expired`">" "Service-facing review repository only exposes status updates for abandon/expire outside answer transitions."
+  $checks += Test-TextPatternAbsent "review repository no completeSession contract" $reviewRepository "completeSession\(sessionId" "completeSession is not part of the service-facing ReviewRepository contract."
+  $checks += Test-TextPatternAbsent "review repository no setCurrentSequence contract" $reviewRepository "setCurrentSequence\(sessionId" "setCurrentSequence is not part of the service-facing ReviewRepository contract."
+}
+
+if (Test-Path -LiteralPath "src/review/prisma-review-repository.ts") {
+  $prismaReviewRepository = Read-RequiredText "src/review/prisma-review-repository.ts"
+
+  $checks += Test-TextPattern "prisma review source unique recovery" $prismaReviewRepository "findSessionBySourceExposureBatch\(input\.sourceExposureBatchId\)" "Prisma repository recovers existing review session for duplicate source exposure batch create."
+  $checks += Test-TextPattern "prisma review source unique error guard" $prismaReviewRepository "isUniqueConstraintError\(error\)[\s\S]*findSessionBySourceExposureBatch\(input\.sourceExposureBatchId\)" "Prisma repository handles unique source exposure batch races by reloading the existing session."
+  $checks += Test-TextPattern "prisma review save answer transaction" $prismaReviewRepository 'return await this\.prisma\.\$transaction' "Prisma saveAnswer persists answer and transition in one transaction."
+  $checks += Test-TextPattern "prisma review active sequence guard" $prismaReviewRepository 'status:\s*"active"[\s\S]*currentSequence:\s*input\.sequence' "Prisma saveAnswer only records the current active sequence."
+  $checks += Test-TextPattern "prisma review answer before transition" $prismaReviewRepository "reviewAnswer\.create[\s\S]*reviewSession\.updateMany[\s\S]*transitionUpdated\.count !== 1" "Prisma saveAnswer creates the answer before attempting and checking the answer-driven transition."
+  $checks += Test-TextOrder "prisma review transition before vocabulary effect" $prismaReviewRepository "transitionUpdated\.count !== 1" "vocabularyItem\.update" "Prisma saveAnswer gates vocabulary effects behind transition success."
+  $checks += Test-TextOrder "prisma review transition before daily effect" $prismaReviewRepository "transitionUpdated\.count !== 1" "dailyLearningState\.upsert" "Prisma saveAnswer gates daily-state effects behind transition success."
+  $checks += Test-TextPattern "prisma review transition failure throw" $prismaReviewRepository "throw new ReviewTransitionFailed\(\)" "Prisma saveAnswer throws a transition sentinel when the answer transition updates no rows."
+  $checks += Test-TextPattern "prisma review transition failure stale" $prismaReviewRepository "error instanceof ReviewTransitionFailed" "Prisma saveAnswer maps failed answer transition to stale."
+  $checks += Test-TextPattern "prisma review answer unique duplicate" $prismaReviewRepository 'return "duplicate"' "Prisma saveAnswer reports duplicate answer taps."
+  $checks += Test-TextPattern "prisma review transition count guard" $prismaReviewRepository "transitionUpdated\.count !== 1" "Prisma saveAnswer treats failed transition update as stale."
+  $checks += Test-TextPattern "prisma review daily state increment" $prismaReviewRepository "reviewedCount:\s*\{\s*increment:\s*1,?\s*\}" "Prisma saveAnswer increments reviewedCount with answer persistence."
+}
+
+if (Test-Path -LiteralPath "src/app.ts") {
+  $app = Read-RequiredText "src/app.ts"
+
+  $checks += Test-TextPattern "app review repository access checker injection" $app "createBot\(env\.telegramBotToken, commands, reviewService, exposureReviewSource, reviewRepository\)" "App composition passes PrismaReviewRepository as the review access checker."
 }
 
 if (Test-Path -LiteralPath "prisma/migrations/20260612000000_init/migration.sql") {
