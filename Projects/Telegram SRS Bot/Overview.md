@@ -258,6 +258,7 @@ v0.1에서는 제외한다.
 - [[MVP Task Backlog]]
 - [[M0 Implementation Log]]
 - [[M1 Implementation Log]]
+- [[M2 Implementation Log]]
 - [[Agent Work Plan]]
 - [[Technical Architecture]]
 - [[UX Message Guide]]

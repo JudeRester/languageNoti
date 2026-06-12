@@ -1,0 +1,194 @@
+import type { UserSettingsRecord, VocabularyItemRecord } from "../domain/types.js";
+import {
+  buildBatchIdempotencyKey,
+  calculateMaxSlotsInWindow,
+  localDateTimeToUtc,
+  minutesSinceMidnight,
+  type LocalDate,
+  type LocalTime,
+  validateAllowedWindow,
+} from "../time/local-date.js";
+
+export const minBatchSize = 3;
+export const maxBatchSize = 8;
+
+export type PlannerVocabularyCandidate = Pick<VocabularyItemRecord, "id" | "term" | "meaning">;
+
+export type ExposurePlanInput = {
+  userId: string;
+  timezone: string;
+  learningDate: LocalDate;
+  settings: Pick<
+    UserSettingsRecord,
+    "dailyTargetCount" | "allowedWindowStart" | "allowedWindowEnd" | "maxPingsPerDay" | "minPingIntervalMinutes"
+  >;
+  candidates: PlannerVocabularyCandidate[];
+};
+
+export type PlannedExposureBatch = {
+  sequence: number;
+  idempotencyKey: string;
+  learningDate: LocalDate;
+  scheduledFor: Date;
+  scheduledLocalTime: LocalTime;
+  items: PlannerVocabularyCandidate[];
+};
+
+export type ExposurePlan = {
+  userId: string;
+  learningDate: LocalDate;
+  batchSize: number;
+  plannedCount: number;
+  carryoverCandidateCount: number;
+  carryoverCandidates: PlannerVocabularyCandidate[];
+  backlogCandidates: PlannerVocabularyCandidate[];
+  diagnostics: {
+    requestedTargetCount: number;
+    availableCandidateCount: number;
+    effectivePingCount: number;
+    capacityWordCount: number;
+    reasons: string[];
+  };
+  batches: PlannedExposureBatch[];
+};
+
+export function planExposureBatches(input: ExposurePlanInput): ExposurePlan {
+  validatePlannerInput(input);
+
+  const batchSize = calculateBatchSize(input.settings.dailyTargetCount, input.settings.maxPingsPerDay);
+  const targetCandidates = input.candidates.slice(0, input.settings.dailyTargetCount);
+  const reasons: string[] = [];
+  const maxSlots = calculateMaxSlotsInWindow({
+    window: {
+      start: input.settings.allowedWindowStart,
+      end: input.settings.allowedWindowEnd,
+    },
+    minIntervalMinutes: input.settings.minPingIntervalMinutes,
+    maxPingsPerDay: input.settings.maxPingsPerDay,
+  });
+  const effectivePingCount = Math.min(input.settings.maxPingsPerDay, maxSlots);
+  const capacityWordCount = batchSize * effectivePingCount;
+  if (input.candidates.length < input.settings.dailyTargetCount) {
+    reasons.push("insufficient_candidates");
+  }
+  if (targetCandidates.length > capacityWordCount) {
+    reasons.push("capacity_limited");
+  }
+  const requiredBatches = Math.ceil(targetCandidates.length / batchSize);
+  const batchCount = Math.min(effectivePingCount, requiredBatches);
+  const plannedCandidates = targetCandidates.slice(0, capacityWordCount);
+  const carryoverCandidates = targetCandidates.slice(capacityWordCount);
+  const scheduledTimes = calculateScheduledTimes({
+    learningDate: input.learningDate,
+    timezone: input.timezone,
+    start: input.settings.allowedWindowStart,
+    end: input.settings.allowedWindowEnd,
+    count: batchCount,
+  });
+
+  const batches = scheduledTimes.map((slot, index) => {
+    const sequence = index + 1;
+    const start = index * batchSize;
+    const items = plannedCandidates.slice(start, start + batchSize);
+
+    return {
+      sequence,
+      idempotencyKey: buildBatchIdempotencyKey({
+        userId: input.userId,
+        learningDate: input.learningDate,
+        sequence,
+      }),
+      learningDate: input.learningDate,
+      scheduledFor: slot.scheduledFor,
+      scheduledLocalTime: slot.localTime,
+      items,
+    };
+  });
+
+  const plannedCount = batches.reduce((sum, batch) => sum + batch.items.length, 0);
+
+  return {
+    userId: input.userId,
+    learningDate: input.learningDate,
+    batchSize,
+    plannedCount,
+    carryoverCandidateCount: carryoverCandidates.length,
+    carryoverCandidates,
+    backlogCandidates: [],
+    diagnostics: {
+      requestedTargetCount: input.settings.dailyTargetCount,
+      availableCandidateCount: input.candidates.length,
+      effectivePingCount,
+      capacityWordCount,
+      reasons,
+    },
+    batches,
+  };
+}
+
+export function calculateBatchSize(dailyTargetCount: number, maxPingsPerDay: number): number {
+  if (dailyTargetCount <= 0 || maxPingsPerDay <= 0) {
+    return 0;
+  }
+
+  return clamp(Math.ceil(dailyTargetCount / maxPingsPerDay), minBatchSize, maxBatchSize);
+}
+
+export function calculateScheduledTimes(input: {
+  learningDate: LocalDate;
+  timezone: string;
+  start: LocalTime;
+  end: LocalTime;
+  count: number;
+}): Array<{ localTime: LocalTime; scheduledFor: Date }> {
+  validateAllowedWindow({ start: input.start, end: input.end });
+  if (input.count <= 0) {
+    return [];
+  }
+
+  const startMinutes = minutesSinceMidnight(input.start);
+  const endMinutes = minutesSinceMidnight(input.end);
+  const windowMinutes = endMinutes - startMinutes;
+  const interval = input.count === 1 ? 0 : Math.floor(windowMinutes / input.count);
+
+  return Array.from({ length: input.count }, (_, index) => {
+    const scheduledMinutes = startMinutes + interval * index;
+    const localTime = toLocalTime(scheduledMinutes);
+    return {
+      localTime,
+      scheduledFor: localDateTimeToUtc(input.learningDate, localTime, input.timezone),
+    };
+  });
+}
+
+export function describeExposurePlan(plan: ExposurePlan): string {
+  if (plan.batches.length === 0) {
+    return "No exposure batches planned.";
+  }
+
+  return plan.batches
+    .map((batch) => {
+      const terms = batch.items.map((item) => item.term).join(", ");
+      return `#${batch.sequence} ${batch.scheduledLocalTime} ${batch.scheduledFor.toISOString()} (${batch.items.length}): ${terms}`;
+    })
+    .join("\n");
+}
+
+function validatePlannerInput(input: ExposurePlanInput): void {
+  if (input.settings.dailyTargetCount < 0) {
+    throw new Error("dailyTargetCount must be greater than or equal to 0.");
+  }
+  if (input.settings.maxPingsPerDay < 0) {
+    throw new Error("maxPingsPerDay must be greater than or equal to 0.");
+  }
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function toLocalTime(minutes: number): LocalTime {
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}` as LocalTime;
+}

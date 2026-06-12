@@ -158,6 +158,7 @@ v0.1은 Exposure가 실제로 매일 발송되고, 선택적 Review와 carryover
 - [[MVP Task Backlog]]
 - [[M0 Implementation Log]]
 - [[M1 Implementation Log]]
+- [[M2 Implementation Log]]
 - [[Agent Work Plan]]
 - [[Product Requirements]]
 - [[Technical Architecture]]
