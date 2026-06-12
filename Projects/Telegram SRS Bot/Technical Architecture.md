@@ -1,86 +1,150 @@
 # Technical Architecture
 
-Status: draft
+Status: active
 
-## 추천 스택
+## Recommended Stack
 
-- Runtime: Node.js
+The MVP stack is:
+
+- Runtime: Node.js 22+
 - Language: TypeScript
 - Bot framework: grammY
-- Database: PostgreSQL
+- Database: PostgreSQL 16
 - ORM: Prisma
 - Test runner: Vitest
-- Dev runner: tsx
-- Scheduler trigger: undecided; node-cron is a candidate
+- Dev/job runner: tsx
+- Local database runtime: Docker Compose PostgreSQL
+- Scheduler trigger: undecided; DB-backed due batch claiming is the required core
 
-## 핵심 원칙
+## Stack Decision Rationale
 
-Scheduler는 실행 트리거일 뿐이다.
-실제 발송 상태, 중복 방지, 실패 기록은 DB가 담당한다.
+The stack was selected for a 1-person Telegram MVP where the riskiest parts are not UI complexity, but delivery correctness, state recovery, and pilot evidence.
 
-## 시간 모델
+### Node.js + TypeScript
 
-- user.timezone은 IANA timezone 문자열로 저장한다.
-- scheduled_for는 UTC timestamp로 저장한다.
-- learning_date는 사용자 timezone 기준 local date로 저장한다.
-- v0.1에서는 자정을 넘는 허용 시간대를 지원하지 않는다.
+Why:
 
-## 발송 모델
+- Telegram bot work is mostly async I/O: command handling, callbacks, DB calls, and scheduled jobs.
+- TypeScript keeps the planner, review, carryover, and repository contracts explicit while the product shape is still changing.
+- The same runtime can run the bot process, one-off jobs, diagnostics, and tests.
 
-1. Planner가 exposure_batches를 만든다.
-2. Sender가 due batch를 조회한다.
-3. Sender가 batch를 locked/sending 상태로 전환한다.
-4. Telegram send를 호출한다.
-5. 성공하면 sent 상태와 telegram_message_id를 저장한다.
-6. 실패하면 attempt_count와 last_error를 저장한다.
+Tradeoff:
 
-## Idempotency
+- It depends on a local Node/npm runtime that is not currently available in this workspace.
+- Runtime evidence must be collected in CI or on a real machine with Node/npm installed.
 
-같은 batch는 한 번만 발송되어야 한다.
+### grammY
 
-필수 필드:
+Why:
 
-- idempotency_key
-- status
-- locked_at
-- lock_owner
-- attempt_count
-- last_error
+- It is a small Telegram-first framework with good TypeScript support.
+- Command routing and inline callback handling map directly to the MVP flow.
+- The project does not need a full web framework for v0.1.
 
-추천 unique:
+Tradeoff:
 
-- exposure_batches.idempotency_key
-- daily_learning_states.user_id + learning_date
-- review_answers.review_session_id + sequence
-- vocabulary_items.user_id + term
+- It does not remove the need for our own idempotency and state model.
+- Callback/session safety must still be enforced in the service and DB layers.
 
-## Telegram Callback
+### PostgreSQL
 
-callback data는 짧은 식별자만 담는다.
+Why:
 
-예시:
+- The MVP needs unique constraints for duplicate prevention: users, vocabulary terms, daily states, batches, and review answers.
+- Exposure sending must be claimable and recoverable across process crashes.
+- Pilot readiness depends on queryable evidence: delivery counts, duplicate sends, carryover, review starts, answer completion, and failures.
 
-```text
-rv:a:<sessionId>:<seq>:known
-rv:h:<sessionId>:<seq>
-ex:r:<batchId>
-```
+Tradeoff:
 
-처리 원칙:
+- PostgreSQL is heavier than SQLite for a tiny prototype.
+- The extra setup is justified because duplicate sends, retries, and date-bound learning state are core MVP risks.
 
-- 오래된 callback은 안전하게 무시한다.
-- completed/abandoned/expired session callback은 "이미 끝난 복습"으로 응답한다.
-- 중복 클릭은 DB unique constraint와 transaction으로 막는다.
-- message edit 실패는 핵심 상태 저장 실패와 분리한다.
+### Prisma
 
-## 최소 테스트
+Why:
 
-- 같은 사용자 같은 term 중복 방지
-- 같은 날짜 daily state 중복 방지
-- 같은 review answer 중복 방지
-- 스케줄 계산: Asia/Seoul, 09:00~21:00, max pings 2, min interval 90분
-- 날짜 경계: 23:59, 00:01, UTC와 local date 차이
-- 같은 cron 두 번 실행 시 batch 중복 발송 방지
-- Telegram send 실패, bot blocked, rate limit
-- 오래된 callback, 중복 callback, 완료된 session callback
-- 1주일 시뮬레이션
+- The schema is part of the product contract, not just storage plumbing.
+- Migrations make the evolving state model reviewable.
+- Prisma adapters keep the command/review/planner services testable behind repository interfaces.
+
+Tradeoff:
+
+- Prisma generation and migration checks require a working Node/npm runtime and database.
+- Some atomic claim paths may still need careful transaction or raw SQL handling.
+
+### Vitest
+
+Why:
+
+- Planner, sender idempotency, settings parsing, review callbacks, and carryover priority can be tested quickly without hitting Telegram.
+- It fits the TypeScript runtime with little ceremony.
+
+Tradeoff:
+
+- Unit tests do not prove real Telegram delivery or live PostgreSQL migration behavior.
+- Runtime smoke evidence remains required.
+
+### Docker Compose PostgreSQL
+
+Why:
+
+- It gives the pilot a repeatable local database path.
+- It keeps local setup close to CI and runbook evidence collection.
+
+Tradeoff:
+
+- Docker is currently not available in this workspace.
+- The runbooks therefore separate documentation evidence from runtime evidence.
+
+## Alternatives Considered
+
+### Python + python-telegram-bot
+
+Rejected for now because the current repo already uses a TypeScript service/repository shape, and TypeScript gives tighter compile-time contracts around callback payloads, planner inputs, and repository outputs. Python remains viable if the project later becomes script-heavy or ML-heavy, but that is not the v0.1 risk.
+
+### SQLite
+
+Rejected for the MVP target because PostgreSQL constraints, date types, concurrent claim behavior, and pilot SQL evidence are central to the delivery loop. SQLite could be useful for an offline toy prototype, but it would weaken the evidence for duplicate-send prevention and production-like migration behavior.
+
+### Web Framework First
+
+Rejected for v0.1 because the first user experience is Telegram, not a dashboard. A web app can be added after the notification loop proves retention value.
+
+### Hosted Scheduler First
+
+Deferred because the scheduler is only a trigger. The correctness boundary is the database-backed claim/send/record path. Once that path is proven, the trigger can be node-cron, a worker process, GitHub Actions, a VPS cron, or a hosted job runner.
+
+### AI-First Content Generation
+
+Deferred because v0.1 needs to prove the notification learning loop before paying the cost and quality risk of generated content. AI can return later for weak-word examples, distractor generation, and content QA.
+
+## Operating Principles
+
+- Telegram sends are side effects; the database owns idempotency and recovery state.
+- `scheduled_for` is stored as UTC timestamp; `learning_date` is the user's local calendar date.
+- Review response time is measured only inside explicit Review sessions.
+- Exposure callbacks are scoped to the Telegram user who owns the batch.
+- Review session state is stored in PostgreSQL, not memory.
+- The scheduler must not be trusted to prevent duplicate sends by itself.
+
+## Delivery Model
+
+1. Planner creates `exposure_batches` and ordered `exposure_batch_items`.
+2. Sender claims one due batch with an atomic status transition.
+3. Sender calls Telegram.
+4. On success, the batch is marked `sent`, `telegram_message_id` is stored, and exposure events are recorded.
+5. On failure, the batch records `attempt_count` and `last_error`.
+6. Review starts only from an exposure CTA and writes `review_sessions`, `review_session_items`, and `review_answers`.
+
+## Required Verification
+
+Before calling the MVP runtime-ready, collect evidence for:
+
+- `npm run preflight`
+- Prisma validate/generate/migrate against a real PostgreSQL database
+- TypeScript build
+- Vitest test suite
+- Telegram sandbox command smoke
+- Telegram exposure send smoke
+- Exposure CTA and Review callback smoke
+- Duplicate-send count of zero for the same batch

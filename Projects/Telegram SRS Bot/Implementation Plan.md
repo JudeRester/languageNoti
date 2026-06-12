@@ -25,10 +25,15 @@ AI 없이 먼저 텔레그램 봇의 핵심 학습 루프를 만든다.
 ### 추천 스택
 
 - Backend: Node.js + TypeScript
-- Bot framework: grammY 또는 Telegraf
+- Bot framework: grammY
 - DB: PostgreSQL
 - ORM: Prisma
-- Scheduler: node-cron으로 시작, 필요 시 BullMQ로 이전
+- Test runner: Vitest
+- Local DB: Docker Compose PostgreSQL
+- Scheduler: 미확정. DB 기반 due batch claim/send/record 경로를 먼저 검증한 뒤 trigger를 고른다.
+
+스택 결정 근거와 대안 보류 기준은 [[Technical Architecture]]를 기준으로 한다.
+Telegraf, SQLite, 웹 대시보드 우선 접근, AI-first 접근은 v0.1에서는 보류한다.
 
 ## Phase 1: Bot 기본 명령
 

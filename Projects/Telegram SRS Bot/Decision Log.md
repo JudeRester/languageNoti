@@ -1,5 +1,33 @@
 # Decision Log
 
+## 2026-06-12 readable addendum
+
+### Decision: keep the MVP stack as Node.js + TypeScript + grammY + Prisma + PostgreSQL
+
+The stack is kept because the v0.1 risk is delivery correctness, persistence, and pilot evidence rather than UI breadth.
+
+- Node.js + TypeScript fits Telegram command/callback I/O, scheduled jobs, and typed planner/review/carryover contracts.
+- grammY is a small Telegram-first framework with direct command and inline callback support.
+- PostgreSQL gives the MVP real unique constraints, date handling, idempotency keys, and queryable pilot metrics.
+- Prisma makes the state model reviewable through schema and migrations while keeping service code behind repository interfaces.
+- Vitest gives quick unit coverage for planner, sender, settings, review, and carryover behavior without requiring live Telegram.
+- Docker Compose PostgreSQL is the preferred local database path for repeatable smoke evidence.
+
+### Decision: keep the scheduler trigger unresolved
+
+The scheduler trigger is intentionally not locked yet. `node-cron` remains a candidate, but the required MVP boundary is the database-backed claim/send/record path. Once that path is proven, the trigger can be replaced without changing the product contract.
+
+### Alternatives considered
+
+- Python + python-telegram-bot: viable, but weaker fit for the current TypeScript repository contracts and existing implementation.
+- SQLite: simpler setup, but weaker evidence for concurrent claim behavior, migration parity, and pilot SQL analysis.
+- Web framework first: deferred because Telegram is the first product surface.
+- AI-first generation: deferred because v0.1 must prove the notification learning loop before adding content generation cost and QA risk.
+
+### Evidence caveat
+
+The stack decision is implemented in code and docs, but not fully runtime-proven in this workspace because Node.js, npm, Docker, psql, and a Telegram sandbox token are not available here.
+
 ## 2026-06-12
 
 ### 결정: AI는 v0.1 범위에서 제외한다

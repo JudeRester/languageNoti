@@ -636,3 +636,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Runtime and pilot command smoke now include `/remove`, re-add, `/settings`, `/pause`, and `/resume`.
 - Runbooks now state that settings changes must happen before `plan:once` to affect the next planning run.
 - Pilot evidence now asks for `user_settings` and vocabulary archive/re-add artifacts.
+
+## M32 Implementation Alignment Note
+
+- Rewrote `Technical Architecture.md` as the current source of truth for stack rationale.
+- Confirmed Node.js 22+, TypeScript, grammY, PostgreSQL 16, Prisma, Vitest, tsx, and Docker Compose PostgreSQL as the MVP stack.
+- Documented why Python, SQLite, web-first, hosted scheduler-first, and AI-first approaches are deferred.
+- Updated `Implementation Plan.md` so Telegraf is no longer presented as an active equal option.
+- Scheduler trigger remains undecided until DB-backed claim/send/record runtime evidence exists.
