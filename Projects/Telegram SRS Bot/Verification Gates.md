@@ -6,12 +6,12 @@ Status: draft
 
 Define the evidence required before calling the Telegram SRS bot MVP complete enough for a 1-user pilot.
 
-This document reflects the current implementation through M37:
+This document reflects the current implementation and evidence tooling through M49:
 
 - User commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
-- Runtime verification is still pending because the current workspace does not expose Node.js/npm
-- Evidence tooling now includes M30, M34, M36, and M37 helpers, but these helpers do not replace real runtime or Telegram evidence
+- Runtime verification is still pending because the current workspace does not expose Node.js/npm, Docker/PostgreSQL, or a Telegram sandbox bot
+- Evidence tooling now includes M30, M34, M36, M37, and M42-M49 helpers, but these helpers do not replace real runtime or Telegram evidence
 
 ## Evidence Levels
 
@@ -30,6 +30,7 @@ MVP is not complete until all of these are true:
 - M18 smoke checklist passes in a real runtime.
 - M20 go criteria pass for the 1-user pilot.
 - M21 evidence pack exists for the tested commit.
+- M42 operator matrix is completed with no unresolved no-go item.
 - No M20 no-go criterion is true.
 - No stop condition is already known and unresolved.
 
@@ -188,13 +189,16 @@ Required evidence:
 - Completed M18 smoke checklist.
 - Completed M20 go/no-go decision record.
 - M21 evidence folder or Obsidian note for the tested commit.
+- Completed M42 operator matrix.
 - Pilot data notice sent to the user before first real send.
 - Operator stop procedure documented.
+- M45 sender recovery note if sender risk was observed.
 
 Pass conditions:
 
 - All M20 go criteria are true.
 - All M20 no-go criteria are false.
+- M42 risk rating is not red.
 - Operator can inspect runtime DB rows before the first send.
 - Operator can stop sends and pause the pilot user within 10 minutes.
 - Evidence storage location is local and secrets are redacted.
@@ -220,6 +224,7 @@ Use these documents as the authoritative collection flow:
 - `docs/m23-local-runtime-bootstrap.md`: local runtime setup
 - `scripts/preflight-diagnostics.ps1`: prerequisite diagnostics only
 - `scripts/new-evidence-run.ps1`: local evidence folder initializer
+- generated `NEXT-STEPS.md`: local evidence-folder operator card
 - `scripts/capture-runtime-evidence.ps1`: repeatable runtime command capture
 - `scripts/check-sender-state.ps1`: read-only pre-send sender state diagnostic
 - `scripts/audit-evidence-pack.ps1`: read-only evidence folder audit
@@ -228,6 +233,12 @@ Use these documents as the authoritative collection flow:
 - `docs/m37-evidence-pack-audit.md`: evidence audit instructions
 - `docs/m38-mvp-readiness-snapshot.md`: current readiness snapshot
 - `docs/m42-pre-m20-operator-decision-matrix.md`: pre-M20 human risk classification
+- `docs/m44-operator-stop-drill.md`: stop procedure evidence
+- `docs/m45-sender-recovery-note.md`: sender recovery decision evidence
+- `docs/m46-pilot-daily-evidence.md`: 7-day pilot daily and final metrics evidence
+- `docs/m47-evidence-audit-profiles.md`: named evidence audit profiles
+- `docs/m48-audit-profile-discovery.md`: audit profile listing command
+- `docs/m49-evidence-next-steps-card.md`: generated evidence-folder operator card
 - `docs/m18-mvp-smoke-checklist.md`: end-to-end smoke path
 - `docs/m20-pilot-readiness-gate.md`: go/no-go gate
 - `docs/m6-pilot-runbook.md`: 7-day pilot routine
@@ -246,7 +257,7 @@ Implemented but not runtime-proven:
 - Daily state counters
 - Carryover and weak review priority
 - Runtime diagnostics and CI workflow
-- Evidence initializer, runtime capture, sender diagnostics, and evidence audit helpers
+- Evidence initializer, generated next-steps cards, runtime capture, sender diagnostics, audit profiles, profile discovery, and evidence audit helpers
 
 Blocking evidence still missing:
 

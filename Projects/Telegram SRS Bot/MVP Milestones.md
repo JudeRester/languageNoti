@@ -756,3 +756,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/new-evidence-run.ps1` now generates `NEXT-STEPS.md` inside each evidence folder.
 - The generated card keeps the evidence run in `NOT PASSED` status while listing the immediate runtime, Telegram smoke, send, template, and audit commands.
 - The card points back to `NEXT-RUNTIME-STEPS.md` as canonical and includes M48 profile discovery before profile audit commands.
+
+## M50 Implementation Alignment Note
+
+- Refreshed `Projects/Telegram SRS Bot/Verification Gates.md` so it reflects evidence tooling through M49.
+- Added M42 operator matrix completion as an explicit MVP completion requirement.
+- Added M44, M45, M46, M47, M48, and M49 evidence helpers to the gate evidence index without weakening runtime or pilot evidence requirements.
