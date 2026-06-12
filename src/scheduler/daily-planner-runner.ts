@@ -7,6 +7,8 @@ import {
   defaultMaxPingsPerDay,
   defaultMinPingIntervalMinutes,
 } from "../domain/defaults.js";
+import { selectNextExposureCandidates } from "../carryover/priority-selector.js";
+import type { ReviewSignal } from "../carryover/types.js";
 import { getLocalDate, type LocalTime } from "../time/local-date.js";
 import { planExposureBatches } from "./planner.js";
 import type { ExposurePlannerRepository } from "./planner-repository.js";
@@ -46,12 +48,28 @@ export class DailyExposurePlannerRunner {
       }
 
       const settings = mapSettings(user);
+      const reviewSignals = settings.carryoverEnabled ? await this.listReviewSignals(user.id, settings.dailyTargetCount * 2) : [];
+      const prioritySelection = selectNextExposureCandidates({
+        dailyTargetCount: settings.dailyTargetCount,
+        carryoverItems: [],
+        reviewSignals,
+        vocabulary: user.vocabulary.map((item) => ({
+          id: item.id,
+          term: item.term,
+          meaning: item.meaning,
+          status: item.status,
+          lastExposedAt: item.lastExposedAt,
+          createdAt: item.createdAt,
+          exposureCount: item.exposureCount,
+          mistakeCount: item.mistakeCount,
+        })),
+      });
       const plan = planExposureBatches({
         userId: user.id,
         timezone: user.timezone,
         learningDate: getLocalDate(this.dependencies.now(), user.timezone),
         settings,
-        candidates: user.vocabulary.map((item) => ({
+        candidates: prioritySelection.candidates.map((item) => ({
           id: item.id,
           term: item.term,
           meaning: item.meaning,
@@ -89,6 +107,37 @@ export class DailyExposurePlannerRunner {
         id: "asc",
       },
     });
+  }
+
+  async listReviewSignals(userId: string, take: number): Promise<ReviewSignal[]> {
+    const answers = await this.dependencies.prisma.reviewAnswer.findMany({
+      where: {
+        reviewSession: {
+          userId,
+        },
+        result: {
+          in: ["unsure", "unknown"],
+        },
+        vocabularyItem: {
+          status: "active",
+        },
+      },
+      orderBy: [{ answeredAt: "desc" }, { vocabularyItemId: "asc" }],
+      take,
+    });
+
+    const latestByVocabularyId = new Map<string, ReviewSignal>();
+    for (const answer of answers) {
+      if (!latestByVocabularyId.has(answer.vocabularyItemId)) {
+        latestByVocabularyId.set(answer.vocabularyItemId, {
+          vocabularyItemId: answer.vocabularyItemId,
+          result: answer.result,
+          answeredAt: answer.answeredAt,
+        });
+      }
+    }
+
+    return [...latestByVocabularyId.values()];
   }
 }
 

@@ -62,6 +62,77 @@ describe("DailyExposurePlannerRunner", () => {
     });
   });
 
+  it("prioritizes weak review answers in the next exposure plan", async () => {
+    const persistedPlans: ExposurePlan[] = [];
+    const calls: unknown[] = [];
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({
+        calls,
+        users: [
+          makeUser({
+            vocabulary: [
+              makeVocabulary("v1", { createdAt: new Date("2026-06-10T00:00:00.000Z") }),
+              makeVocabulary("v2", { lastExposedAt: new Date("2026-06-01T00:00:00.000Z") }),
+              makeVocabulary("weak_unknown", { lastExposedAt: new Date("2026-06-11T00:00:00.000Z") }),
+              makeVocabulary("weak_unsure", { lastExposedAt: new Date("2026-06-11T00:00:00.000Z") }),
+            ],
+          }),
+        ],
+        reviewAnswers: [
+          { vocabularyItemId: "weak_unsure", result: "unsure", answeredAt: new Date("2026-06-12T00:10:00.000Z") },
+          { vocabularyItemId: "weak_unknown", result: "unknown", answeredAt: new Date("2026-06-12T00:00:00.000Z") },
+        ],
+      }),
+      repository: fakeRepository(async (plan) => {
+        persistedPlans.push(plan);
+        return {
+          createdBatches: plan.batches,
+          skippedExistingCount: 0,
+        };
+      }),
+      now: () => new Date("2026-06-12T00:00:00.000Z"),
+    });
+
+    await runner.runOnce();
+
+    expect(persistedPlans[0]?.batches[0]?.items.map((item) => item.id)).toEqual(["weak_unknown", "weak_unsure", "v1", "v2"]);
+    expect(calls[1]).toMatchObject({
+      where: {
+        reviewSession: {
+          userId: "user_1",
+        },
+        result: {
+          in: ["unsure", "unknown"],
+        },
+        vocabularyItem: {
+          status: "active",
+        },
+      },
+      orderBy: [{ answeredAt: "desc" }, { vocabularyItemId: "asc" }],
+      take: 20,
+    });
+  });
+
+  it("deduplicates review signals by latest answer per vocabulary item", async () => {
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({
+        users: [],
+        reviewAnswers: [
+          { vocabularyItemId: "v1", result: "unknown", answeredAt: new Date("2026-06-12T00:10:00.000Z") },
+          { vocabularyItemId: "v1", result: "unsure", answeredAt: new Date("2026-06-12T00:00:00.000Z") },
+          { vocabularyItemId: "v2", result: "unsure", answeredAt: new Date("2026-06-12T00:05:00.000Z") },
+        ],
+      }),
+      repository: fakeRepository(async (plan) => ({ createdBatches: plan.batches, skippedExistingCount: 0 })),
+      now: () => new Date("2026-06-12T00:00:00.000Z"),
+    });
+
+    await expect(runner.listReviewSignals("user_1", 20)).resolves.toEqual([
+      { vocabularyItemId: "v1", result: "unknown", answeredAt: new Date("2026-06-12T00:10:00.000Z") },
+      { vocabularyItemId: "v2", result: "unsure", answeredAt: new Date("2026-06-12T00:05:00.000Z") },
+    ]);
+  });
+
   it("skips active users without vocabulary", async () => {
     const persistedPlans: ExposurePlan[] = [];
     const runner = new DailyExposurePlannerRunner({
@@ -151,12 +222,18 @@ describe("DailyExposurePlannerRunner", () => {
   });
 });
 
-function fakePrisma(input: { users: unknown[]; calls?: unknown[] }): PrismaClient {
+function fakePrisma(input: { users: unknown[]; calls?: unknown[]; reviewAnswers?: unknown[] }): PrismaClient {
   return {
     user: {
       findMany: async (query: unknown) => {
         input.calls?.push(query);
         return input.users;
+      },
+    },
+    reviewAnswer: {
+      findMany: async (query: unknown) => {
+        input.calls?.push(query);
+        return input.reviewAnswers ?? [];
       },
     },
   } as unknown as PrismaClient;
@@ -174,6 +251,7 @@ function makeUser(
     timezone?: string;
     settings?: ReturnType<typeof makeSettings> | null;
     vocabularyCount?: number;
+    vocabulary?: ReturnType<typeof makeVocabulary>[];
   } = {},
 ) {
   const id = input.id ?? "user_1";
@@ -181,14 +259,40 @@ function makeUser(
     id,
     timezone: input.timezone ?? "Asia/Seoul",
     settings: input.settings === undefined ? makeSettings(id) : input.settings,
-    vocabulary: Array.from({ length: input.vocabularyCount ?? 2 }, (_, index) => {
-      const sequence = index + 1;
-      return {
-        id: `${id}_vocab_${sequence}`,
-        term: `word${sequence}`,
-        meaning: `meaning${sequence}`,
-      };
-    }),
+    vocabulary:
+      input.vocabulary ??
+      Array.from({ length: input.vocabularyCount ?? 2 }, (_, index) => {
+        const sequence = index + 1;
+        return makeVocabulary(`${id}_vocab_${sequence}`, {
+          term: `word${sequence}`,
+          meaning: `meaning${sequence}`,
+          createdAt: new Date(`2026-06-${String(sequence).padStart(2, "0")}T00:00:00.000Z`),
+        });
+      }),
+  };
+}
+
+function makeVocabulary(
+  id: string,
+  input: {
+    term?: string;
+    meaning?: string;
+    status?: string;
+    lastExposedAt?: Date | null;
+    createdAt?: Date;
+    exposureCount?: number;
+    mistakeCount?: number;
+  } = {},
+) {
+  return {
+    id,
+    term: input.term ?? id,
+    meaning: input.meaning ?? `${id} meaning`,
+    status: input.status ?? "active",
+    lastExposedAt: input.lastExposedAt ?? null,
+    createdAt: input.createdAt ?? new Date("2026-06-01T00:00:00.000Z"),
+    exposureCount: input.exposureCount ?? 0,
+    mistakeCount: input.mistakeCount ?? 0,
   };
 }
 

@@ -41,4 +41,4 @@ The local environment still does not expose `node`/`npm` on PATH, so these comma
 
 1. Run full Node/Prisma verification when runtime tools are available.
 2. Add a small operational smoke checklist for exposure CTA/read/review callback flows.
-3. Continue toward carryover integration from review answers.
+3. Continue toward daily state count persistence for carryover/backlog.

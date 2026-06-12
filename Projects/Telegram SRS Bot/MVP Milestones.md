@@ -505,3 +505,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Opened state writes require a sent batch owned by the callback Telegram user.
 - Existing `opened_at` values are preserved.
 - Read-only callbacks never start review.
+
+## M16 Implementation Alignment Note
+
+- Daily planning now loads recent weak review answers for the planning user.
+- `unknown` and `unsure` review answers are fed into `selectNextExposureCandidates`.
+- Weak review items are prioritized before ordinary new or long-unexposed items.
+- Duplicate weak answers for the same vocabulary item are collapsed to the latest signal.
+- Planning-time daily state carryover/backlog counts remain a follow-up slice.
