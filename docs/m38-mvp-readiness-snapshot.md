@@ -1,17 +1,17 @@
 # M38 MVP Readiness Snapshot
 
-Status: draft
+Status: updated through M65
 
 ## Snapshot
 
-As of M38, the MVP is implementation-heavy but not runtime-proven.
+As of M65, the MVP is implementation-heavy but not runtime-proven.
 
 Current recommendation:
 
 ```text
 Do not start the 1-user pilot yet.
 Do not enable recurring scheduling.
-Next action: run M23 -> M36 -> M18 -> M37 -> M42 -> M20 on a real runtime machine.
+Next action: clear RUNTIME-BLOCKERS.md on a real runtime machine, then run M23 -> M36 -> M18 -> M37 -> M42 -> M20.
 ```
 
 For the shortest copy-ready command path, use [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md).
@@ -33,9 +33,11 @@ The current repo includes:
 - runtime preflight and local prerequisite diagnostics
 - local PostgreSQL Docker Compose path
 - evidence folder initializer
+- runtime evidence precheck
+- generated runtime blocker handoff card
 - sender state diagnostic
 - runtime evidence capture wrapper
-- evidence pack audit
+- evidence pack audit, named profiles, precheck summaries, and blocker-card checks
 
 ## Not Proven Yet
 
@@ -68,26 +70,30 @@ This workspace cannot produce the required runtime evidence because these tools 
 
 This is not a design blocker. It is an execution-environment blocker.
 
+`scripts/runtime-evidence-precheck.ps1` and generated `RUNTIME-BLOCKERS.md` now give the exact required fixes for the current machine. They are still triage only.
+
 ## Recommended Execution Order
 
 On a real runtime machine:
 
-1. Prepare `.env` with sandbox Telegram token and intended local PostgreSQL database.
-2. Run M23 local runtime bootstrap.
-3. Create an evidence folder with `scripts/new-evidence-run.ps1`.
-4. Run M36 runtime evidence capture for non-send gates.
-5. Start the bot in a separate terminal.
-6. Run the M21/M18 Telegram command smoke.
-7. Run M36 again with `-IncludeSend -FailOnSenderRisk`, or manually run `plan:once`, M34 sender-state diagnostic, and `send:once`.
-8. Exercise exposure read and review CTA callbacks.
-9. Capture SQL snapshots from M21.
-10. Run M37 evidence pack audit.
-11. Fill `DATA-NOTICE.md`, dry-review or run `STOP-DRILL.md`, and apply `M42-OPERATOR-MATRIX.md`.
-12. Fill `SENDER-RECOVERY-NOTE.md` if sender risk was observed.
-13. Fill `M20-DECISION.md`.
-14. Run the final pre-M20 audit with data notice, decision, and matrix requirements.
-15. Apply M20 go/no-go.
-16. Only after M20 passes, start the 1-user 7-day pilot.
+1. Run `scripts/runtime-evidence-precheck.ps1`.
+2. Create an evidence folder with `scripts/new-evidence-run.ps1`.
+3. Open `RUNTIME-BLOCKERS.md` and clear all required failures.
+4. Prepare `.env` with sandbox Telegram token and intended local PostgreSQL database.
+5. Run M23 local runtime bootstrap.
+6. Run M36 runtime evidence capture for non-send gates.
+7. Start the bot in a separate terminal.
+8. Run the M21/M18 Telegram command smoke.
+9. Run M36 again with `-IncludeSend -FailOnSenderRisk`, or manually run `plan:once`, M34 sender-state diagnostic, and `send:once`.
+10. Exercise exposure read and review CTA callbacks.
+11. Capture SQL snapshots from M21.
+12. Run M37 evidence pack audit.
+13. Fill `DATA-NOTICE.md`, dry-review or run `STOP-DRILL.md`, and apply `M42-OPERATOR-MATRIX.md`.
+14. Fill `SENDER-RECOVERY-NOTE.md` if sender risk was observed.
+15. Fill `M20-DECISION.md`.
+16. Run the final pre-M20 audit with data notice, decision, and matrix requirements.
+17. Apply M20 go/no-go.
+18. Only after M20 passes, start the 1-user 7-day pilot.
 
 ## Recurring Scheduler Position
 
@@ -105,6 +111,8 @@ Use manual `plan:once` and `send:once` until:
 
 Use these tools in order:
 
+Triage and handoff helpers do not prove runtime readiness.
+
 - M23: local runtime bootstrap
 - M30: evidence folder initializer
 - M36: runtime evidence capture
@@ -114,6 +122,12 @@ Use these tools in order:
 - M42: pre-M20 operator decision matrix
 - M44: operator stop drill
 - M45: sender recovery note when needed
+- M49: generated evidence next-steps card
+- M60: runtime evidence precheck
+- M61: precheck capture in evidence folders
+- M62: precheck audit summary
+- M63: precheck action hints
+- M64: generated runtime blocker card
 - M20: pilot go/no-go gate
 - M46: daily pilot log and final metrics after M20 go
 - M6: 7-day pilot runbook

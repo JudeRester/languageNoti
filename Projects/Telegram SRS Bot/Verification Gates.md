@@ -6,7 +6,7 @@ Status: draft
 
 Define the evidence required before calling the Telegram SRS bot MVP complete enough for a 1-user pilot.
 
-This document reflects the current implementation through M64 and evidence tooling through M64:
+This document reflects the current implementation and evidence tooling through M64, with readiness documentation refreshed through M65:
 
 - User commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
@@ -243,6 +243,7 @@ Use these documents as the authoritative collection flow:
 - `scripts/preflight-diagnostics.ps1`: prerequisite diagnostics only
 - `scripts/new-evidence-run.ps1`: local evidence folder initializer
 - generated `NEXT-STEPS.md`: local evidence-folder operator card
+- generated `RUNTIME-BLOCKERS.md`: local runtime blocker handoff card
 - `scripts/capture-runtime-evidence.ps1`: repeatable runtime command capture
 - `scripts/check-sender-state.ps1`: read-only pre-send sender state diagnostic
 - `scripts/audit-evidence-pack.ps1`: read-only evidence folder audit
@@ -257,6 +258,11 @@ Use these documents as the authoritative collection flow:
 - `docs/m47-evidence-audit-profiles.md`: named evidence audit profiles
 - `docs/m48-audit-profile-discovery.md`: audit profile listing command
 - `docs/m49-evidence-next-steps-card.md`: generated evidence-folder operator card
+- `docs/m60-runtime-evidence-precheck.md`: runtime evidence precheck
+- `docs/m61-evidence-precheck-capture.md`: precheck capture in evidence folders
+- `docs/m62-precheck-audit-summary.md`: precheck summary in evidence audit
+- `docs/m63-precheck-action-hints.md`: blocker action hints
+- `docs/m64-runtime-blocker-card.md`: generated runtime blocker card
 - `docs/m51-unrecorded-send-outcome.md`: sender unrecorded outcome handling
 - `docs/m52-exposure-once-unrecorded-exit.md`: shared sender exit semantics for `send:once` and `exposure:once`
 - `docs/m53-capture-manifest-on-failure.md`: runtime capture manifest preservation on failure

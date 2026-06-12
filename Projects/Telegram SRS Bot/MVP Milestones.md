@@ -847,3 +847,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/new-evidence-run.ps1` now generates `RUNTIME-BLOCKERS.md` from the runtime precheck JSON.
 - The card lists required failures, warnings, and `Next:` actions for runtime handoff.
 - `scripts/audit-evidence-pack.ps1` checks the card as optional context, not pass evidence.
+
+## M65 Implementation Alignment Note
+
+- Refreshed `docs/m38-mvp-readiness-snapshot.md` so it reflects evidence tooling through M64.
+- The recommended execution order now starts with runtime precheck and `RUNTIME-BLOCKERS.md`.
+- Verification Gates and README now link the M60-M65 readiness/evidence handoff documents.
