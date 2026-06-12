@@ -853,3 +853,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Refreshed `docs/m38-mvp-readiness-snapshot.md` so it reflects evidence tooling through M64.
 - The recommended execution order now starts with runtime precheck and `RUNTIME-BLOCKERS.md`.
 - Verification Gates and README now link the M60-M65 readiness/evidence handoff documents.
+
+## M66 Implementation Alignment Note
+
+- Added `scripts/static-contract-audit.ps1` for PowerShell-only package/schema/evidence-helper contract checks.
+- Runtime evidence precheck now runs the static contract audit as a required precheck.
+- Evidence folders capture static audit text, JSON, and exit-code files.
+- Evidence audit checks static audit files as optional triage records.

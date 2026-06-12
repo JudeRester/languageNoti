@@ -989,6 +989,21 @@ Record any M20 no-go criteria that are true:
 Write-TextFile (Join-Path $evidence "M20-DECISION.md") $decisionRecord
 
 if (!$SkipDiagnostics) {
+  $staticAudit = Join-Path "scripts" "static-contract-audit.ps1"
+  if (Test-Path -LiteralPath $staticAudit) {
+    $staticTextExitCode = Invoke-Capture (Join-Path $evidence "00-static-contract-audit.txt") {
+      powershell -NoProfile -ExecutionPolicy Bypass -File $staticAudit
+    }
+    $staticJsonExitCode = Invoke-Capture (Join-Path $evidence "00-static-contract-audit.json") {
+      powershell -NoProfile -ExecutionPolicy Bypass -File $staticAudit -Json
+    }
+    Write-TextFile (Join-Path $evidence "00-static-contract-audit-exit-codes.txt") "text=$staticTextExitCode`njson=$staticJsonExitCode"
+  } else {
+    Write-TextFile (Join-Path $evidence "00-static-contract-audit.txt") "scripts/static-contract-audit.ps1 not found."
+    Write-TextFile (Join-Path $evidence "00-static-contract-audit.json") '{"ok":false,"error":"scripts/static-contract-audit.ps1 not found"}'
+    Write-TextFile (Join-Path $evidence "00-static-contract-audit-exit-codes.txt") "text=missing`njson=missing"
+  }
+
   $precheck = Join-Path "scripts" "runtime-evidence-precheck.ps1"
   $precheckJsonPath = Join-Path $evidence "00-runtime-evidence-precheck.json"
   if (Test-Path -LiteralPath $precheck) {

@@ -6,12 +6,12 @@ Status: draft
 
 Define the evidence required before calling the Telegram SRS bot MVP complete enough for a 1-user pilot.
 
-This document reflects the current implementation and evidence tooling through M64, with readiness documentation refreshed through M65:
+This document reflects the current implementation and evidence tooling through M66:
 
 - User commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
 - Runtime verification is still pending because the current workspace does not expose Node.js/npm, Docker/PostgreSQL, or a Telegram sandbox bot
-- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M64 helpers, but these helpers do not replace real runtime or Telegram evidence
+- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M66 helpers, but these helpers do not replace real runtime or Telegram evidence
 
 ## Evidence Levels
 
@@ -52,6 +52,7 @@ Required evidence:
 - Evidence audit summarizes precheck blockers without treating them as runtime proof.
 - Runtime precheck and diagnostics can print action hints for clearing blockers.
 - Generated evidence folders include `RUNTIME-BLOCKERS.md` as optional handoff context.
+- Static contract audit catches package/schema/evidence-helper drift before runtime capture.
 
 Pass conditions:
 
@@ -241,6 +242,7 @@ Use these documents as the authoritative collection flow:
 
 - `docs/m23-local-runtime-bootstrap.md`: local runtime setup
 - `scripts/preflight-diagnostics.ps1`: prerequisite diagnostics only
+- `scripts/static-contract-audit.ps1`: static repository contract triage only
 - `scripts/new-evidence-run.ps1`: local evidence folder initializer
 - generated `NEXT-STEPS.md`: local evidence-folder operator card
 - generated `RUNTIME-BLOCKERS.md`: local runtime blocker handoff card
@@ -263,6 +265,8 @@ Use these documents as the authoritative collection flow:
 - `docs/m62-precheck-audit-summary.md`: precheck summary in evidence audit
 - `docs/m63-precheck-action-hints.md`: blocker action hints
 - `docs/m64-runtime-blocker-card.md`: generated runtime blocker card
+- `docs/m65-readiness-snapshot-refresh.md`: readiness snapshot refresh
+- `docs/m66-static-contract-audit.md`: static repository contract audit
 - `docs/m51-unrecorded-send-outcome.md`: sender unrecorded outcome handling
 - `docs/m52-exposure-once-unrecorded-exit.md`: shared sender exit semantics for `send:once` and `exposure:once`
 - `docs/m53-capture-manifest-on-failure.md`: runtime capture manifest preservation on failure

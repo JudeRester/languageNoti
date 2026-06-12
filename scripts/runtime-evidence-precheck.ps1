@@ -77,9 +77,43 @@ function Invoke-DiagnosticsJson {
   }
 }
 
+function Invoke-StaticContractJson {
+  $staticAudit = Join-Path "scripts" "static-contract-audit.ps1"
+  if (!(Test-Path -LiteralPath $staticAudit)) {
+    return [pscustomobject]@{
+      ok = $false
+      exitCode = 1
+      output = ""
+      checks = @((New-Check "static-contract-audit script" $false "missing" "Missing $staticAudit." $true "Restore scripts/static-contract-audit.ps1 before runtime capture."))
+    }
+  }
+
+  $output = powershell -NoProfile -ExecutionPolicy Bypass -File $staticAudit -Json 2>&1 | Out-String
+  $exitCode = $LASTEXITCODE
+  try {
+    $parsed = $output | ConvertFrom-Json
+    return [pscustomobject]@{
+      ok = [bool]$parsed.ok
+      exitCode = $exitCode
+      output = $output.Trim()
+      checks = @($parsed.checks)
+    }
+  } catch {
+    return [pscustomobject]@{
+      ok = $false
+      exitCode = $exitCode
+      output = $output.Trim()
+      checks = @((New-Check "static-contract-audit json" $false "invalid-json" "Could not parse static contract audit JSON." $true "Run scripts/static-contract-audit.ps1 without -Json and fix the reported error."))
+    }
+  }
+}
+
 $gitStatus = Get-GitText @("status", "--porcelain")
 $gitHead = Get-GitText @("rev-parse", "HEAD")
+$staticContract = Invoke-StaticContractJson
 $diagnostics = Invoke-DiagnosticsJson $EnvPath
+$staticContractRequiredFailures = @($staticContract.checks | Where-Object { $_.required -and !$_.ok })
+$staticContractWarnings = @($staticContract.checks | Where-Object { !$_.required -and !$_.ok })
 $diagnosticRequiredFailures = @($diagnostics.checks | Where-Object { $_.required -and !$_.ok })
 $diagnosticWarnings = @($diagnostics.checks | Where-Object { !$_.required -and !$_.ok })
 
@@ -97,6 +131,10 @@ $checks += New-Check "runtime capture" (Test-Path -LiteralPath "scripts/capture-
 $checks += New-Check "evidence audit" (Test-Path -LiteralPath "scripts/audit-evidence-pack.ps1") "presence" "scripts/audit-evidence-pack.ps1 exists." $true "Restore scripts/audit-evidence-pack.ps1 before evidence review."
 $checks += New-Check "runtime capture guide" (Test-Path -LiteralPath "docs/m36-runtime-evidence-capture.md") "presence" "docs/m36-runtime-evidence-capture.md exists." $true "Restore docs/m36-runtime-evidence-capture.md before handoff."
 $checks += New-Check "evidence audit guide" (Test-Path -LiteralPath "docs/m37-evidence-pack-audit.md") "presence" "docs/m37-evidence-pack-audit.md exists." $true "Restore docs/m37-evidence-pack-audit.md before handoff."
+$checks += New-Check "static contract audit" ($staticContract.ok -and $staticContract.exitCode -eq 0) "static-contract" "static-contract-audit exit=$($staticContract.exitCode); requiredFailures=$($staticContractRequiredFailures.Count); warnings=$($staticContractWarnings.Count)" $true "Fix required static contract failures listed below."
+$checks += @($staticContract.checks | Where-Object { !$_.ok } | ForEach-Object {
+  New-Check "static:$($_.name)" ([bool]$_.ok) $_.status $_.detail ([bool]$_.required)
+})
 $checks += New-Check "preflight diagnostics" ($diagnostics.ok -and $diagnostics.exitCode -eq 0) "diagnostics" "preflight-diagnostics exit=$($diagnostics.exitCode); requiredFailures=$($diagnosticRequiredFailures.Count); warnings=$($diagnosticWarnings.Count)" $true "Fix required diagnostic failures listed below."
 $checks += @($diagnostics.checks | ForEach-Object {
   New-Check "diagnostic:$($_.name)" ([bool]$_.ok) $_.status $_.detail ([bool]$_.required) $_.action
@@ -111,6 +149,9 @@ $result = [pscustomobject]@{
   envPath = $EnvPath
   requiredFailures = $requiredFailures.Count
   warnings = @($checks | Where-Object { !$_.required -and !$_.ok }).Count
+  staticContractExitCode = $staticContract.exitCode
+  staticContractRequiredFailures = $staticContractRequiredFailures.Count
+  staticContractWarnings = $staticContractWarnings.Count
   diagnosticsExitCode = $diagnostics.exitCode
   diagnosticsRequiredFailures = $diagnosticRequiredFailures.Count
   diagnosticsWarnings = $diagnosticWarnings.Count

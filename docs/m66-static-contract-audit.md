@@ -1,0 +1,51 @@
+# M66 Static Contract Audit
+
+Status: draft
+
+## Purpose
+
+Catch repository contract drift before runtime evidence collection.
+
+This workspace cannot run Node.js, npm, Docker, or PostgreSQL, but it can still verify that the files, package scripts, Prisma schema names, table mappings, and key uniqueness constraints expected by the MVP evidence flow are present.
+
+## Command
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-audit.ps1
+```
+
+JSON output:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-audit.ps1 -Json
+```
+
+## Behavior
+
+The audit checks:
+
+- required evidence scripts and docs
+- M60-M66 evidence handoff docs
+- `package.json` Node/npm engines
+- required npm scripts for preflight, planning, sending, build, tests, Docker database, and Prisma
+- required Prisma models and enums
+- required Prisma table mappings
+- key uniqueness contracts for vocabulary, daily state, exposure batches, batch items, review sessions, and review answers
+
+`scripts/runtime-evidence-precheck.ps1` now runs the static contract audit as a required precheck.
+
+`scripts/new-evidence-run.ps1` captures the static audit output as:
+
+- `00-static-contract-audit.txt`
+- `00-static-contract-audit.json`
+- `00-static-contract-audit-exit-codes.txt`
+
+`scripts/audit-evidence-pack.ps1` checks those files as optional triage records.
+
+## Boundary
+
+Passing M66 means the repository still matches the expected static MVP contracts checked by this script.
+
+The Prisma checks are string-based guardrails. They can catch obvious drift, but they can still miss schema errors or report false confidence.
+
+It does not prove Prisma validation, migrations, build, tests, Telegram delivery, M20 approval, or pilot readiness.
