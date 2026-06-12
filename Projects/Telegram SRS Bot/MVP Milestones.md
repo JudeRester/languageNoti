@@ -878,3 +878,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/audit-evidence-pack.ps1` now summarizes `00-static-contract-audit.json`.
 - The summary reports optional OK/WARN contract context without changing runtime evidence requirements.
 - Added `docs/m69-static-audit-summary.md`.
+
+## M70 Implementation Alignment Note
+
+- `scripts/audit-evidence-pack.ps1` now reports `nextActions` for required failures.
+- Text audit output prints a concise `Next actions for required failures` section.
+- Optional warnings, precheck summaries, and static summaries remain context only and are not promoted into gate failures.
+- Added `docs/m70-audit-next-actions.md`.

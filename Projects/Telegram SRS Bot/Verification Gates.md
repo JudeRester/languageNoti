@@ -6,12 +6,12 @@ Status: draft
 
 Define the evidence required before calling the Telegram SRS bot MVP complete enough for a 1-user pilot.
 
-This document reflects the current implementation and evidence tooling through M69:
+This document reflects the current implementation and evidence tooling through M70:
 
 - User commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
 - Runtime verification is still pending because the current workspace does not expose Node.js/npm, Docker/PostgreSQL, or a Telegram sandbox bot
-- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M69 helpers, but these helpers do not replace real runtime or Telegram evidence
+- Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M70 helpers, but these helpers do not replace real runtime or Telegram evidence
 
 ## Evidence Levels
 
@@ -53,6 +53,7 @@ Required evidence:
 - Runtime precheck and diagnostics can print action hints for clearing blockers.
 - Generated evidence folders include `RUNTIME-BLOCKERS.md` as optional handoff context.
 - Static contract audit catches package/schema/evidence-helper drift before runtime capture.
+- Evidence audit prints next actions for required failures without promoting optional warnings into gate failures.
 
 Pass conditions:
 
@@ -270,6 +271,7 @@ Use these documents as the authoritative collection flow:
 - `docs/m67-static-audit-runbook-surface.md`: static audit runbook placement
 - `docs/m68-migration-static-guardrail.md`: initial migration static guardrail
 - `docs/m69-static-audit-summary.md`: static audit summary in evidence audit
+- `docs/m70-audit-next-actions.md`: next-action summary for required evidence audit failures
 - `docs/m51-unrecorded-send-outcome.md`: sender unrecorded outcome handling
 - `docs/m52-exposure-once-unrecorded-exit.md`: shared sender exit semantics for `send:once` and `exposure:once`
 - `docs/m53-capture-manifest-on-failure.md`: runtime capture manifest preservation on failure

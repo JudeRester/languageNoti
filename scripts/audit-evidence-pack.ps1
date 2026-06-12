@@ -37,6 +37,107 @@ function New-Check {
   }
 }
 
+function New-NextAction {
+  param(
+    [string]$Check,
+    [string]$Action,
+    [string]$Reference
+  )
+
+  [pscustomobject]@{
+    check = $Check
+    action = $Action
+    reference = $Reference
+  }
+}
+
+function Get-NextActionForFailure {
+  param($Check)
+
+  switch -Regex ($Check.name) {
+    "^commit metadata$|^git status metadata$|^git diff metadata$|^evidence README$" {
+      return New-NextAction $Check.name "Recreate the evidence folder with scripts/new-evidence-run.ps1 from the tested commit." "NEXT-RUNTIME-STEPS.md"
+    }
+    "^npm install$" {
+      return New-NextAction $Check.name "Run npm install on the real runtime machine and capture 01-npm-install.txt." "docs/m36-runtime-evidence-capture.md"
+    }
+    "^prisma validate$" {
+      return New-NextAction $Check.name "Run npm run prisma:validate and capture 02-prisma-validate.txt." "docs/m21-runtime-evidence-queries.md"
+    }
+    "^prisma generate$" {
+      return New-NextAction $Check.name "Run npm run prisma:generate and capture 03-prisma-generate.txt." "docs/m21-runtime-evidence-queries.md"
+    }
+    "^prisma migrate deploy$" {
+      return New-NextAction $Check.name "Run npm run prisma:migrate:deploy against the intended PostgreSQL database and capture 04-prisma-migrate-deploy.txt." "docs/m21-runtime-evidence-queries.md"
+    }
+    "^preflight$|^preflight ok$" {
+      return New-NextAction $Check.name "Run npm run preflight after migrations; fix any app, token, database, model, or migration failure until 05-preflight.txt reports ok=true." "docs/m21-runtime-evidence-queries.md"
+    }
+    "^build$" {
+      return New-NextAction $Check.name "Run npm run build and capture 06-build.txt." "docs/m36-runtime-evidence-capture.md"
+    }
+    "^test$" {
+      return New-NextAction $Check.name "Run npm test and capture 07-test.txt." "docs/m36-runtime-evidence-capture.md"
+    }
+    "^runtime manifest" {
+      return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 from a clean worktree; do not treat dry-run, dirty, stopped, or failed manifests as passing evidence." "docs/m36-runtime-evidence-capture.md"
+    }
+    "^plan once$|^sender state before send$|^send once$" {
+      return New-NextAction $Check.name "Collect send-path evidence with plan:once, sender-state diagnostic, and send:once; prefer capture-runtime-evidence.ps1 -IncludeSend -FailOnSenderRisk." "NEXT-RUNTIME-STEPS.md"
+    }
+    "^exposure once$" {
+      return New-NextAction $Check.name "Collect exposure:once evidence and Telegram callback smoke before using the exposure-callback profile." "docs/m21-runtime-evidence-queries.md"
+    }
+    "^unrecorded send outcome$|^unrecorded exposure once outcome$" {
+      return New-NextAction $Check.name "Stop sending, inspect DB and Telegram evidence, and fill sender recovery evidence before retrying." "docs/m45-sender-recovery-note.md"
+    }
+    "^telegram " {
+      return New-NextAction $Check.name "Attach redacted Telegram sandbox screenshots or logs for the required command/callback smoke path." "docs/m18-mvp-smoke-checklist.md"
+    }
+    "^pilot decision record$" {
+      return New-NextAction $Check.name "Fill M20-DECISION.md only after runtime, Telegram, M42, data notice, and stop-drill evidence are ready." "docs/m20-pilot-readiness-gate.md"
+    }
+    "^data notice evidence$" {
+      return New-NextAction $Check.name "Fill DATA-NOTICE.md or attach proof that the pilot user received the data notice." "docs/m20-pilot-readiness-gate.md"
+    }
+    "^operator decision matrix$" {
+      return New-NextAction $Check.name "Fill M42-OPERATOR-MATRIX.md with no unresolved no-go item before final M20 review." "docs/m42-pre-m20-operator-decision-matrix.md"
+    }
+    "^operator stop drill$" {
+      return New-NextAction $Check.name "Dry-review or execute STOP-DRILL.md so the operator can pause sends within the required window." "docs/m44-operator-stop-drill.md"
+    }
+    "^sender recovery note$" {
+      return New-NextAction $Check.name "Fill SENDER-RECOVERY-NOTE.md for stale sending, failed, blocked, rate-limited, network, unknown, or duplicate-send risk." "docs/m45-sender-recovery-note.md"
+    }
+    "^daily pilot log$" {
+      return New-NextAction $Check.name "Fill M46-DAILY-PILOT-LOG.md during the 7-day pilot after M20 go." "docs/m46-pilot-daily-evidence.md"
+    }
+    "^final pilot metrics$" {
+      return New-NextAction $Check.name "Fill M46-FINAL-METRICS.md after the 7-day pilot." "docs/m46-pilot-daily-evidence.md"
+    }
+    "^evidence checklist$" {
+      return New-NextAction $Check.name "Complete or deliberately leave unchecked checklist items before using -Strict as a gate." "docs/m37-evidence-pack-audit.md"
+    }
+    default {
+      return New-NextAction $Check.name "Open the evidence folder NEXT-STEPS.md, fill the missing required artifact, then rerun this audit." "docs/m37-evidence-pack-audit.md"
+    }
+  }
+}
+
+function Get-NextActions {
+  param($Failures)
+
+  $actions = @()
+  foreach ($failure in $Failures) {
+    $action = Get-NextActionForFailure $failure
+    if ($null -ne $action -and -not ($actions | Where-Object { $_.check -eq $action.check })) {
+      $actions += $action
+    }
+  }
+
+  return $actions
+}
+
 function Get-AuditProfiles {
   return @(
     [pscustomobject]@{
@@ -481,6 +582,7 @@ if ($RequireFinalMetrics) {
 
 $failures = @($checks | Where-Object { $_.required -and $_.status -eq "fail" })
 $warnings = @($checks | Where-Object { $_.status -eq "warn" })
+$nextActions = @(Get-NextActions $failures)
 
 $result = [pscustomobject]@{
   ok = ($failures.Count -eq 0)
@@ -488,6 +590,7 @@ $result = [pscustomobject]@{
   evidencePath = $EvidencePath
   requiredFailures = $failures.Count
   warnings = $warnings.Count
+  nextActions = $nextActions
   checks = $checks
 }
 
@@ -509,6 +612,13 @@ if ($Json) {
     Write-Host "No required evidence failures found. Manual review may still be required."
   } else {
     Write-Host "Required evidence failures found. Do not treat this pack as gate-passing."
+    if ($nextActions.Count -gt 0) {
+      Write-Host ""
+      Write-Host "Next actions for required failures:"
+      foreach ($item in $nextActions) {
+        Write-Host ("- {0}: {1} ({2})" -f $item.check, $item.action, $item.reference)
+      }
+    }
   }
 }
 

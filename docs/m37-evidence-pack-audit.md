@@ -161,6 +161,10 @@ With `-AllowSkipInstall`, a missing `01-npm-install.txt` is reported as a warnin
 
 With `-WarnOnly`, the audit prints failures without returning a failing exit code.
 
+When required failures are present, the text output includes a `Next actions for required failures` section.
+JSON output includes the same guidance as `nextActions`.
+These actions are operator guidance only and are derived from required `fail` checks, not optional warnings.
+
 ## Boundaries
 
 The audit does not:
