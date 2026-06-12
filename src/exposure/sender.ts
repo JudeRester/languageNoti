@@ -40,7 +40,12 @@ export class ExposureSender {
         sentAt: now,
       });
       if (!recorded) {
-        return { status: "no_due_batch" };
+        return {
+          status: "sent_unrecorded",
+          batchId: batch.id,
+          telegramMessageId: result.telegramMessageId,
+          error: "Telegram send succeeded but the sent state was not recorded.",
+        };
       }
       return {
         status: "sent",
@@ -58,7 +63,13 @@ export class ExposureSender {
       ...(result.retryAfterSeconds !== undefined ? { retryAfterSeconds: result.retryAfterSeconds } : {}),
     });
     if (!recorded) {
-      return { status: "no_due_batch" };
+      return {
+        status: "failed_unrecorded",
+        batchId: batch.id,
+        reason: result.reason,
+        error: result.error,
+        recordError: "Telegram send failed but the failed state was not recorded.",
+      };
     }
 
     return {

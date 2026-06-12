@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { InMemoryExposureSenderRepository } from "../../src/exposure/in-memory-sender-repository.js";
 import { ExposureSender } from "../../src/exposure/sender.js";
+import type { ExposureSenderRepository } from "../../src/exposure/sender-repository.js";
 import type { TelegramApiLike } from "../../src/telegram/send-wrapper.js";
 
 const dueDate = new Date("2026-06-12T00:00:00.000Z");
@@ -104,6 +105,77 @@ describe("ExposureSender", () => {
       status: "sending",
       lockOwner: "owner_a",
     });
+  });
+
+  it("reports a sent but unrecorded batch when the post-send DB write fails", async () => {
+    const batch = {
+      ...makeBatch(),
+      status: "sending" as const,
+      attemptCount: 1,
+      userStatus: "active" as const,
+    };
+    const repository: ExposureSenderRepository = {
+      async claimNextDueBatch() {
+        return batch;
+      },
+      async markBatchSent() {
+        return false;
+      },
+      async markBatchFailed() {
+        return false;
+      },
+    };
+    const telegram = createTelegram({ messageId: 100 });
+    const sender = new ExposureSender({
+      repository,
+      telegram,
+      lockOwner: "test",
+      now: () => new Date("2026-06-12T00:01:00.000Z"),
+    });
+
+    await expect(sender.sendNextDueBatch()).resolves.toEqual({
+      status: "sent_unrecorded",
+      batchId: "batch_1",
+      telegramMessageId: "100",
+      error: "Telegram send succeeded but the sent state was not recorded.",
+    });
+    expect(telegram.sentMessages).toHaveLength(1);
+  });
+
+  it("reports a failed but unrecorded batch when the failure DB write fails", async () => {
+    const batch = {
+      ...makeBatch(),
+      status: "sending" as const,
+      attemptCount: 1,
+      userStatus: "active" as const,
+    };
+    const repository: ExposureSenderRepository = {
+      async claimNextDueBatch() {
+        return batch;
+      },
+      async markBatchSent() {
+        return false;
+      },
+      async markBatchFailed() {
+        return false;
+      },
+    };
+    const telegram = createTelegram({ error: { error_code: 403, description: "Forbidden: bot was blocked by the user" } });
+    const sender = new ExposureSender({
+      repository,
+      telegram,
+      lockOwner: "test",
+      now: () => new Date("2026-06-12T00:01:00.000Z"),
+    });
+
+    await expect(sender.sendNextDueBatch()).resolves.toEqual({
+      status: "failed_unrecorded",
+      batchId: "batch_1",
+      reason: "blocked",
+      error: "Forbidden: bot was blocked by the user",
+      recordError: "Telegram send failed but the failed state was not recorded.",
+    });
+    expect(telegram.sentMessages).toHaveLength(1);
   });
 });
 

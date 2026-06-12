@@ -143,6 +143,7 @@ Use `NEXT-STEPS.md` in this evidence folder for the local operator command card.
 - docs/m47-evidence-audit-profiles.md
 - docs/m48-audit-profile-discovery.md
 - docs/m49-evidence-next-steps-card.md
+- docs/m51-unrecorded-send-outcome.md
 - docs/m18-mvp-smoke-checklist.md
 - docs/m20-pilot-readiness-gate.md
 - docs/m6-pilot-runbook.md
@@ -173,6 +174,7 @@ Do not send Telegram messages if any item is true:
 - build or tests fail.
 - Prisma migration targets the wrong database.
 - sender state diagnostic reports unexplained risk rows.
+- `send:once` reports `unrecordedCount` greater than 0 or an unrecorded outcome.
 - the pilot user has not received the data notice.
 
 ## 1. Runtime Gates
@@ -330,6 +332,7 @@ This checklist starts unchecked by design. Creating this folder does not satisfy
 - [ ] repeated plan:once is idempotent
 - [ ] pre-send operator sender-state inspection captured
 - [ ] send:once sends expected batches
+- [ ] send:once unrecordedCount: 0
 - [ ] repeated send:once does not duplicate sends
 - [ ] paused user is not sent messages
 

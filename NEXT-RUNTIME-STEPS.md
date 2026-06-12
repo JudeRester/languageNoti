@@ -15,6 +15,7 @@ Stop and do not send Telegram messages if any item is true:
 - Prisma migration targets the wrong database.
 - M37 audit has required failures.
 - sender state diagnostic reports unexplained stale, duplicate, window, max-pings, or paused-user risk rows.
+- `send:once` reports `unrecordedCount` greater than 0 or an unrecorded outcome.
 - the pilot user has not received the data notice.
 
 Recurring scheduling remains off.

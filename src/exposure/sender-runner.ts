@@ -9,6 +9,7 @@ export type ExposureSenderRunResult = {
   attemptedBatchCount: number;
   sentCount: number;
   failedCount: number;
+  unrecordedCount: number;
   noDueBatch: boolean;
   outcomes: ExposureSendOutcome[];
 };
@@ -21,6 +22,7 @@ export class ExposureSenderRunner {
       attemptedBatchCount: 0,
       sentCount: 0,
       failedCount: 0,
+      unrecordedCount: 0,
       noDueBatch: false,
       outcomes: [],
     };
@@ -38,6 +40,10 @@ export class ExposureSenderRunner {
       }
       if (outcome.status === "failed") {
         result.failedCount += 1;
+      }
+      if (outcome.status === "sent_unrecorded" || outcome.status === "failed_unrecorded") {
+        result.unrecordedCount += 1;
+        break;
       }
     }
 

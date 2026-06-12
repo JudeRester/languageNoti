@@ -762,3 +762,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Refreshed `Projects/Telegram SRS Bot/Verification Gates.md` so it reflects evidence tooling through M49.
 - Added M42 operator matrix completion as an explicit MVP completion requirement.
 - Added M44, M45, M46, M47, M48, and M49 evidence helpers to the gate evidence index without weakening runtime or pilot evidence requirements.
+
+## M51 Implementation Alignment Note
+
+- `ExposureSender` now returns `sent_unrecorded` when Telegram send succeeds but the DB sent-state write is not recorded.
+- `ExposureSender` now returns `failed_unrecorded` when Telegram send fails but the DB failed-state write is not recorded.
+- `ExposureSenderRunner` reports `unrecordedCount` and stops draining more batches after an unrecorded outcome.
+- Unrecorded outcomes remain operator stop/recovery conditions, not automatic retry or stale-lock recovery.

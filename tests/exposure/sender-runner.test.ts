@@ -10,6 +10,7 @@ describe("ExposureSenderRunner", () => {
       attemptedBatchCount: 1,
       sentCount: 1,
       failedCount: 0,
+      unrecordedCount: 0,
       noDueBatch: true,
     });
   });
@@ -31,7 +32,37 @@ describe("ExposureSenderRunner", () => {
       attemptedBatchCount: 1,
       sentCount: 0,
       failedCount: 1,
+      unrecordedCount: 0,
       noDueBatch: true,
+    });
+  });
+
+  it("stops after an unrecorded send outcome", async () => {
+    const runner = new ExposureSenderRunner(
+      fakeSender([
+        {
+          status: "sent_unrecorded",
+          batchId: "b1",
+          telegramMessageId: "100",
+          error: "Telegram send succeeded but the sent state was not recorded.",
+        },
+        { status: "sent", batchId: "b2", telegramMessageId: "101" },
+      ]),
+    );
+
+    await expect(runner.run({ maxBatches: 5 })).resolves.toMatchObject({
+      attemptedBatchCount: 1,
+      sentCount: 0,
+      failedCount: 0,
+      unrecordedCount: 1,
+      noDueBatch: false,
+      outcomes: [
+        {
+          status: "sent_unrecorded",
+          batchId: "b1",
+          telegramMessageId: "100",
+        },
+      ],
     });
   });
 
@@ -48,6 +79,7 @@ describe("ExposureSenderRunner", () => {
       attemptedBatchCount: 1,
       sentCount: 1,
       failedCount: 0,
+      unrecordedCount: 0,
       noDueBatch: false,
     });
   });

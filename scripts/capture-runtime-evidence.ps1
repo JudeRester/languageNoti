@@ -140,17 +140,6 @@ function Invoke-CapturedStep {
     if ($null -eq $exitCode) {
       $exitCode = 0
     }
-    Write-TextFile (Join-Path $script:Evidence $OutputFile) (Redact-Text $output $script:Secrets)
-    $script:StepResults += [pscustomobject]@{
-      step = $StepName
-      output = $OutputFile
-      exitCode = $exitCode
-      skipped = $false
-      sendStep = $IsSendStep
-    }
-    if ($exitCode -ne 0 -and !$ContinueOnFailure) {
-      throw "$StepName failed with exit code $exitCode. See $OutputFile."
-    }
   } catch {
     $message = $_.Exception.Message
     Write-TextFile (Join-Path $script:Evidence $OutputFile) (Redact-Text $message $script:Secrets)
@@ -164,6 +153,19 @@ function Invoke-CapturedStep {
     if (!$ContinueOnFailure) {
       throw
     }
+    return
+  }
+
+  Write-TextFile (Join-Path $script:Evidence $OutputFile) (Redact-Text $output $script:Secrets)
+  $script:StepResults += [pscustomobject]@{
+    step = $StepName
+    output = $OutputFile
+    exitCode = $exitCode
+    skipped = $false
+    sendStep = $IsSendStep
+  }
+  if ($exitCode -ne 0 -and !$ContinueOnFailure) {
+    throw "$StepName failed with exit code $exitCode. See $OutputFile."
   }
 }
 

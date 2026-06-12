@@ -228,6 +228,28 @@ function Test-FileContains {
   return New-Check $Name "fail" "$RelativePath does not contain required pattern: $Pattern"
 }
 
+function Test-FileDoesNotContain {
+  param(
+    [string]$Name,
+    [string]$RelativePath,
+    [string]$Pattern,
+    [bool]$Required = $true
+  )
+
+  $path = Join-Path $EvidencePath $RelativePath
+  if (!(Test-Path -LiteralPath $path)) {
+    return New-Check $Name "warn" "Missing $RelativePath" $false
+  }
+
+  $content = Get-Content -LiteralPath $path -Raw
+  if ($content -match $Pattern) {
+    $status = if ($Required) { "fail" } else { "warn" }
+    return New-Check $Name $status "$RelativePath contains blocked pattern: $Pattern" $Required
+  }
+
+  return New-Check $Name "pass" "$RelativePath does not contain blocked pattern."
+}
+
 function Test-Checklist {
   $path = Join-Path $EvidencePath "CHECKLIST.md"
   if (!(Test-Path -LiteralPath $path)) {
@@ -319,6 +341,7 @@ if ($RequireSend) {
   $checks += Test-File "plan once" "11-plan-once.txt"
   $checks += Test-File "sender state before send" "12-sender-state-before-send.txt"
   $checks += Test-File "send once" "13-send-once.txt"
+  $checks += Test-FileDoesNotContain "unrecorded send outcome" "13-send-once.txt" '("unrecordedCount"\s*:\s*[1-9]|"status"\s*:\s*"(sent_unrecorded|failed_unrecorded)")'
 }
 
 if ($RequireExposureOnce) {

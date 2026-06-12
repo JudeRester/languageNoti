@@ -42,5 +42,18 @@ export type ExposureSendOutcome =
       error: string;
     }
   | {
+      status: "sent_unrecorded";
+      batchId: string;
+      telegramMessageId: string;
+      error: string;
+    }
+  | {
+      status: "failed_unrecorded";
+      batchId: string;
+      reason: TelegramSendFailureReason;
+      error: string;
+      recordError: string;
+    }
+  | {
       status: "no_due_batch";
     };

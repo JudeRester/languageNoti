@@ -108,6 +108,7 @@ With `-RequireSend`:
 - `11-plan-once.txt`
 - `12-sender-state-before-send.txt`
 - `13-send-once.txt`
+- no `sent_unrecorded`, `failed_unrecorded`, or positive `unrecordedCount` in `13-send-once.txt`
 
 With `-RequireExposureOnce`:
 
