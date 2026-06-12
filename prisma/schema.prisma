@@ -98,6 +98,7 @@ model VocabularyItem {
   id             String           @id @default(cuid())
   userId         String           @map("user_id")
   term           String           @db.VarChar(255)
+  normalizedTerm String           @map("normalized_term") @db.VarChar(255)
   meaning        String
   note           String?
   level          String?          @db.VarChar(64)
@@ -114,7 +115,7 @@ model VocabularyItem {
   exposureEvents  ExposureEvent[]
   reviewAnswers   ReviewAnswer[]
 
-  @@unique([userId, term])
+  @@unique([userId, normalizedTerm])
   @@index([userId, status])
   @@map("vocabulary_items")
 }
