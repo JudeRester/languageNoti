@@ -19,6 +19,8 @@ The sender runner counts these as `unrecordedCount` and stops draining more batc
 
 M37 audit with `-RequireSend` also fails if `13-send-once.txt` contains `sent_unrecorded`, `failed_unrecorded`, or a positive `unrecordedCount`.
 
+M52 later added the same audit behavior for `-RequireExposureOnce` and `38-exposure-once.txt`.
+
 `capture-runtime-evidence.ps1` preserves the captured command output for nonzero exits so the unrecorded sender JSON remains available for review.
 
 ## Operator Meaning

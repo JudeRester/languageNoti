@@ -781,3 +781,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - `scripts/capture-runtime-evidence.ps1` now writes `runtime-capture-manifest.json` even when stopping on the first failed command.
 - The manifest records `stoppedByFailure` and `failureMessage`.
 - Failed captures still exit nonzero and do not count as passing runtime evidence.
+
+## M54 Implementation Alignment Note
+
+- Runtime stop-rule docs now mention both `send:once` and `exposure:once` for unrecorded sender outcomes.
+- Generated evidence `NEXT-STEPS.md` cards now use the same wording.
+- Command behavior is unchanged from M51/M52.

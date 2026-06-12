@@ -23,6 +23,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Unrecorded send outcomes: [docs/m51-unrecorded-send-outcome.md](./docs/m51-unrecorded-send-outcome.md)
 - Exposure once unrecorded exit: [docs/m52-exposure-once-unrecorded-exit.md](./docs/m52-exposure-once-unrecorded-exit.md)
 - Capture manifest on failure: [docs/m53-capture-manifest-on-failure.md](./docs/m53-capture-manifest-on-failure.md)
+- Unrecorded stop rule sync: [docs/m54-unrecorded-stop-rule-sync.md](./docs/m54-unrecorded-stop-rule-sync.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 
@@ -70,6 +71,7 @@ These commands are evidence only when they run against the intended commit, data
 - Never commit `.env`.
 - Never commit `evidence/`.
 - Stop before any Telegram send if preflight, build, tests, migrations, sender diagnostics, or M37 audit fail.
+- Stop before any further Telegram send if `send:once` or `exposure:once` reports an unrecorded outcome.
 - Send a data notice to the pilot user before treating M20 as passed.
 - Keep recurring scheduling off until M33 scheduler readiness is accepted with evidence.
 
