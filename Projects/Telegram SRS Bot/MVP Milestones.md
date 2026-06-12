@@ -573,3 +573,10 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Extracted unit-testable preflight checks into `src/jobs/preflight-checks.ts`.
 - Added tests for Telegram token validation, final preflight `ok` evaluation, and error message formatting.
 - Runtime DB/Prisma checks remain in `src/jobs/preflight.ts`.
+
+## M25 Implementation Alignment Note
+
+- Added GitHub Actions CI for Node.js 22 and PostgreSQL 16.
+- CI runs install, Prisma validate/generate/migrate deploy, runtime preflight, TypeScript build, and unit tests.
+- CI uses a non-secret dummy Telegram token with valid shape and does not send Telegram messages.
+- CI remains supporting evidence; M18/M20 still require real sandbox smoke before pilot go/no-go.

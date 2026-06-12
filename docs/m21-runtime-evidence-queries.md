@@ -10,6 +10,8 @@ Use this document during runtime verification. Save command output and query out
 
 If local PostgreSQL is not ready yet, start with [M23 Local Runtime Bootstrap](./m23-local-runtime-bootstrap.md).
 
+CI now runs the core non-Telegram runtime gates. Use CI output as supporting evidence, then still run the Telegram sandbox smoke checks manually.
+
 ## Assumptions
 
 - PowerShell shell
