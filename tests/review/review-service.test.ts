@@ -3,7 +3,6 @@ import { InMemoryReviewRepository } from "../../src/review/in-memory-review-repo
 import { formatReviewQuestion, formatReviewSummary } from "../../src/review/messages.js";
 import type { ReviewRepository } from "../../src/review/review-repository.js";
 import { ReviewService } from "../../src/review/review-service.js";
-import type { ReviewSessionStatus } from "../../src/review/review-types.js";
 
 describe("ReviewService", () => {
   it("starts a lightweight session with at most five default items", async () => {
@@ -169,10 +168,45 @@ describe("ReviewService", () => {
     expect(stale.status).toBe("stale");
   });
 
-  it("does not show the next question when current sequence recording fails", async () => {
+  it("asks the repository to save an answer and advance the session together", async () => {
     const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const baseRepository = new InMemoryReviewRepository();
-    const repository = new TransitionFailingReviewRepository(baseRepository, { failSetCurrentSequence: true });
+    const repository = new RecordingReviewRepository(new InMemoryReviewRepository());
+    const service = new ReviewService({ repository, now: () => now.value });
+    const started = await service.startSession({ userId: "user_1", candidates: makeItems(2), requestedCount: 2 });
+    if (started.status !== "question") throw new Error("Expected question");
+
+    const answered = await service.answer({
+      sessionId: started.question.sessionId,
+      sequence: 1,
+      result: "known",
+      questionSentAt: started.question.sentAt,
+    });
+
+    expect(answered.status).toBe("question");
+    expect(repository.saveAnswerInputs).toMatchObject([{ transition: { type: "advance", nextSequence: 2 } }]);
+  });
+
+  it("asks the repository to save a final answer and complete the session together", async () => {
+    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
+    const repository = new RecordingReviewRepository(new InMemoryReviewRepository());
+    const service = new ReviewService({ repository, now: () => now.value });
+    const started = await service.startSession({ userId: "user_1", candidates: makeItems(1), requestedCount: 1 });
+    if (started.status !== "question") throw new Error("Expected question");
+
+    const answered = await service.answer({
+      sessionId: started.question.sessionId,
+      sequence: 1,
+      result: "known",
+      questionSentAt: started.question.sentAt,
+    });
+
+    expect(answered.status).toBe("completed");
+    expect(repository.saveAnswerInputs).toMatchObject([{ transition: { type: "complete" } }]);
+  });
+
+  it("does not show success when answer save and transition returns stale", async () => {
+    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
+    const repository = new RecordingReviewRepository(new InMemoryReviewRepository(), { saveAnswerResult: "stale" });
     const service = new ReviewService({ repository, now: () => now.value });
     const started = await service.startSession({ userId: "user_1", candidates: makeItems(2), requestedCount: 2 });
     if (started.status !== "question") throw new Error("Expected question");
@@ -188,34 +222,11 @@ describe("ReviewService", () => {
       status: "stale",
       message: "This review is no longer active.\nKeep going from the next notification.",
     });
-    expect(await baseRepository.listAnswers(started.question.sessionId)).toHaveLength(1);
-  });
-
-  it("does not report completion when completion recording fails", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const baseRepository = new InMemoryReviewRepository();
-    const repository = new TransitionFailingReviewRepository(baseRepository, { failCompleteSession: true });
-    const service = new ReviewService({ repository, now: () => now.value });
-    const started = await service.startSession({ userId: "user_1", candidates: makeItems(1), requestedCount: 1 });
-    if (started.status !== "question") throw new Error("Expected question");
-
-    const answered = await service.answer({
-      sessionId: started.question.sessionId,
-      sequence: 1,
-      result: "known",
-      questionSentAt: started.question.sentAt,
-    });
-
-    expect(answered).toEqual({
-      status: "stale",
-      message: "This review is no longer active.\nKeep going from the next notification.",
-    });
-    expect(await baseRepository.listAnswers(started.question.sessionId)).toHaveLength(1);
   });
 
   it("does not report abandoned completion when abandon recording fails", async () => {
     const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const repository = new TransitionFailingReviewRepository(new InMemoryReviewRepository(), { failSetSessionStatus: true });
+    const repository = new RecordingReviewRepository(new InMemoryReviewRepository(), { failSetSessionStatus: true });
     const service = new ReviewService({ repository, now: () => now.value });
     const started = await service.startSession({ userId: "user_1", candidates: makeItems(1), requestedCount: 1 });
     if (started.status !== "question") throw new Error("Expected question");
@@ -249,14 +260,15 @@ function makeItems(count: number) {
   });
 }
 
-class TransitionFailingReviewRepository implements ReviewRepository {
+class RecordingReviewRepository implements ReviewRepository {
+  readonly saveAnswerInputs: Parameters<ReviewRepository["saveAnswer"]>[0][] = [];
+
   constructor(
     private readonly inner: ReviewRepository,
-    private readonly failures: {
-      failSetCurrentSequence?: boolean;
-      failCompleteSession?: boolean;
+    private readonly options: {
       failSetSessionStatus?: boolean;
-    },
+      saveAnswerResult?: Awaited<ReturnType<ReviewRepository["saveAnswer"]>>;
+    } = {},
   ) {}
 
   createSession(input: Parameters<ReviewRepository["createSession"]>[0]) {
@@ -271,10 +283,7 @@ class TransitionFailingReviewRepository implements ReviewRepository {
     return this.inner.findSessionBySourceExposureBatch(sourceExposureBatchId);
   }
 
-  async setCurrentSequence(sessionId: string, sequence: number, now: Date) {
-    if (this.failures.failSetCurrentSequence) {
-      return false;
-    }
+  setCurrentSequence(sessionId: string, sequence: number, now: Date) {
     return this.inner.setCurrentSequence(sessionId, sequence, now);
   }
 
@@ -286,20 +295,21 @@ class TransitionFailingReviewRepository implements ReviewRepository {
     return this.inner.getFirstInteractionAt(sessionId, sequence);
   }
 
-  saveAnswer(input: Parameters<ReviewRepository["saveAnswer"]>[0]) {
+  async saveAnswer(input: Parameters<ReviewRepository["saveAnswer"]>[0]) {
+    this.saveAnswerInputs.push(input);
+    if (this.options.saveAnswerResult) {
+      return this.options.saveAnswerResult;
+    }
     return this.inner.saveAnswer(input);
   }
 
-  async completeSession(sessionId: string, now: Date) {
-    if (this.failures.failCompleteSession) {
-      return false;
-    }
+  completeSession(sessionId: string, now: Date) {
     return this.inner.completeSession(sessionId, now);
   }
 
-  async setSessionStatus(sessionId: string, status: Extract<ReviewSessionStatus, "abandoned" | "expired">, now: Date) {
-    if (this.failures.failSetSessionStatus) {
-      return false;
+  setSessionStatus(sessionId: string, status: Parameters<ReviewRepository["setSessionStatus"]>[1], now: Date) {
+    if (this.options.failSetSessionStatus) {
+      return Promise.resolve(false);
     }
     return this.inner.setSessionStatus(sessionId, status, now);
   }

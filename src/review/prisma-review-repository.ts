@@ -151,114 +151,131 @@ export class PrismaReviewRepository implements ReviewRepository {
   }
 
   async saveAnswer(input: SaveReviewAnswerInput): Promise<ReviewAnswerRecord | "duplicate" | "stale"> {
-    return this.prisma.$transaction(async (tx) => {
-      const session = await tx.reviewSession.findFirst({
-        where: {
-          id: input.sessionId,
-          status: "active",
-          currentSequence: input.sequence,
-        },
-        include: {
-          items: {
-            where: { sequence: input.sequence },
-          },
-          user: {
-            include: {
-              settings: true,
-            },
-          },
-        },
-      });
-      const item = session?.items[0];
-      if (!session || !item) {
-        return "stale";
-      }
-
-      try {
-        await tx.reviewSessionItem.updateMany({
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const session = await tx.reviewSession.findFirst({
           where: {
-            reviewSessionId: input.sessionId,
-            sequence: input.sequence,
+            id: input.sessionId,
+            status: "active",
+            currentSequence: input.sequence,
           },
-          data: {
-            hintUsed: input.hintUsed,
-          },
-        });
-        await tx.reviewSessionItem.updateMany({
-          where: {
-            reviewSessionId: input.sessionId,
-            sequence: input.sequence,
-            firstInteractionAt: null,
-          },
-          data: {
-            firstInteractionAt: input.answeredAt,
-          },
-        });
-        const answer = await tx.reviewAnswer.create({
-          data: {
-            reviewSessionId: input.sessionId,
-            vocabularyItemId: item.vocabularyItemId,
-            sequence: input.sequence,
-            result: input.result,
-            responseTimeMs: input.responseTimeMs,
-            hintUsed: input.hintUsed,
-            answeredAt: input.answeredAt,
-          },
-        });
-        await tx.reviewSession.update({
-          where: { id: input.sessionId },
-          data: { lastInteractionAt: input.answeredAt },
-        });
-        await tx.vocabularyItem.update({
-          where: { id: item.vocabularyItemId },
-          data: {
-            lastReviewedAt: input.answeredAt,
-            reviewCount: { increment: 1 },
-            ...(input.result === "known" ? {} : { mistakeCount: { increment: 1 } }),
-          },
-        });
-        const learningDate = localDateToDbDate(getLocalDate(input.answeredAt, session.user.timezone));
-        await tx.dailyLearningState.upsert({
-          where: {
-            userId_learningDate: {
-              userId: session.userId,
-              learningDate,
+          include: {
+            items: {
+              where: { sequence: input.sequence },
             },
-          },
-          create: {
-            userId: session.userId,
-            learningDate,
-            targetCount: session.user.settings?.dailyTargetCount ?? 0,
-            exposedCount: 0,
-            reviewedCount: 1,
-            carryoverCount: 0,
-            backlogCount: 0,
-          },
-          update: {
-            reviewedCount: {
-              increment: 1,
-            },
-          },
-        });
-        return mapAnswer(answer);
-      } catch (error) {
-        if (isUniqueConstraintError(error)) {
-          const existing = await tx.reviewAnswer.findUnique({
-            where: {
-              reviewSessionId_sequence: {
-                reviewSessionId: input.sessionId,
-                sequence: input.sequence,
+            user: {
+              include: {
+                settings: true,
               },
             },
-            select: { id: true },
-          });
-          if (existing) {
-            return "duplicate";
-          }
+          },
+        });
+        const item = session?.items[0];
+        if (!session || !item) {
+          return "stale";
         }
-        throw error;
+
+        try {
+          await tx.reviewSessionItem.updateMany({
+            where: {
+              reviewSessionId: input.sessionId,
+              sequence: input.sequence,
+            },
+            data: {
+              hintUsed: input.hintUsed,
+            },
+          });
+          await tx.reviewSessionItem.updateMany({
+            where: {
+              reviewSessionId: input.sessionId,
+              sequence: input.sequence,
+              firstInteractionAt: null,
+            },
+            data: {
+              firstInteractionAt: input.answeredAt,
+            },
+          });
+          const answer = await tx.reviewAnswer.create({
+            data: {
+              reviewSessionId: input.sessionId,
+              vocabularyItemId: item.vocabularyItemId,
+              sequence: input.sequence,
+              result: input.result,
+              responseTimeMs: input.responseTimeMs,
+              hintUsed: input.hintUsed,
+              answeredAt: input.answeredAt,
+            },
+          });
+          const transitionUpdated = await tx.reviewSession.updateMany({
+            where: {
+              id: input.sessionId,
+              status: "active",
+              currentSequence: input.sequence,
+            },
+            data:
+              input.transition.type === "complete"
+                ? { status: "completed", endedAt: input.answeredAt, lastInteractionAt: input.answeredAt }
+                : { currentSequence: input.transition.nextSequence, lastInteractionAt: input.answeredAt },
+          });
+          if (transitionUpdated.count !== 1) {
+            throw new ReviewTransitionFailed();
+          }
+          await tx.vocabularyItem.update({
+            where: { id: item.vocabularyItemId },
+            data: {
+              lastReviewedAt: input.answeredAt,
+              reviewCount: { increment: 1 },
+              ...(input.result === "known" ? {} : { mistakeCount: { increment: 1 } }),
+            },
+          });
+          const learningDate = localDateToDbDate(getLocalDate(input.answeredAt, session.user.timezone));
+          await tx.dailyLearningState.upsert({
+            where: {
+              userId_learningDate: {
+                userId: session.userId,
+                learningDate,
+              },
+            },
+            create: {
+              userId: session.userId,
+              learningDate,
+              targetCount: session.user.settings?.dailyTargetCount ?? 0,
+              exposedCount: 0,
+              reviewedCount: 1,
+              carryoverCount: 0,
+              backlogCount: 0,
+            },
+            update: {
+              reviewedCount: {
+                increment: 1,
+              },
+            },
+          });
+          return mapAnswer(answer);
+        } catch (error) {
+          if (isUniqueConstraintError(error)) {
+            const existing = await tx.reviewAnswer.findUnique({
+              where: {
+                reviewSessionId_sequence: {
+                  reviewSessionId: input.sessionId,
+                  sequence: input.sequence,
+                },
+              },
+              select: { id: true },
+            });
+            if (existing) {
+              return "duplicate";
+            }
+          }
+          throw error;
+        }
+      });
+    } catch (error) {
+      if (error instanceof ReviewTransitionFailed) {
+        return "stale";
       }
-    });
+      throw error;
+    }
   }
 
   async completeSession(sessionId: string, now: Date): Promise<boolean> {
@@ -365,3 +382,5 @@ function isUniqueConstraintError(error: unknown): boolean {
 function localDateToDbDate(date: LocalDate): Date {
   return new Date(`${date}T00:00:00.000Z`);
 }
+
+class ReviewTransitionFailed extends Error {}

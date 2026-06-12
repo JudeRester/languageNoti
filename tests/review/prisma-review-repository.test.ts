@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { PrismaReviewRepository } from "../../src/review/prisma-review-repository.js";
+import type { ReviewAnswerTransition } from "../../src/review/review-repository.js";
 
 const now = new Date("2026-06-12T00:00:00.000Z");
 const expiresAt = new Date("2026-06-12T00:30:00.000Z");
@@ -183,12 +184,17 @@ describe("PrismaReviewRepository", () => {
       answerCreate: [],
       dailyUpsert: [],
       itemUpdateMany: [],
+      sessionUpdateMany: [],
       sessionUpdate: [],
       vocabularyUpdate: [],
     };
     const repository = new PrismaReviewRepository(
       fakePrisma({
         reviewSessionFindFirst: async () => makeSession({ items: [makeSessionItem()] }),
+        reviewSessionUpdateMany: async (input) => {
+          calls.sessionUpdateMany.push(input);
+          return { count: 1 };
+        },
         reviewSessionItemUpdateMany: async (input) => {
           calls.itemUpdateMany.push(input);
           return { count: 1 };
@@ -234,6 +240,10 @@ describe("PrismaReviewRepository", () => {
       where: { reviewSessionId: "review_1", sequence: 1, firstInteractionAt: null },
       data: { firstInteractionAt: now },
     });
+    expect(calls.sessionUpdateMany[0]).toMatchObject({
+      where: { id: "review_1", status: "active", currentSequence: 1 },
+      data: { currentSequence: 2, lastInteractionAt: now },
+    });
     expect(calls.vocabularyUpdate[0]).toMatchObject({
       where: { id: "vocab_1" },
       data: {
@@ -261,6 +271,27 @@ describe("PrismaReviewRepository", () => {
       update: {
         reviewedCount: { increment: 1 },
       },
+    });
+  });
+
+  it("can complete the session in the same answer save transaction", async () => {
+    const sessionUpdates: unknown[] = [];
+    const repository = new PrismaReviewRepository(
+      fakePrisma({
+        reviewSessionFindFirst: async () => makeSession({ items: [makeSessionItem()] }),
+        reviewSessionUpdateMany: async (input) => {
+          sessionUpdates.push(input);
+          return { count: 1 };
+        },
+      }),
+    );
+
+    await expect(repository.saveAnswer(makeSaveAnswerInput({ transition: { type: "complete" } }))).resolves.toMatchObject({
+      sessionId: "review_1",
+    });
+    expect(sessionUpdates[0]).toMatchObject({
+      where: { id: "review_1", status: "active", currentSequence: 1 },
+      data: { status: "completed", endedAt: now, lastInteractionAt: now },
     });
   });
 
@@ -354,6 +385,37 @@ describe("PrismaReviewRepository", () => {
 
     await expect(repository.saveAnswer(makeSaveAnswerInput())).resolves.toBe("duplicate");
     expect(dailyUpserts).toHaveLength(0);
+  });
+
+  it("returns stale and skips post-transition effects when answer transition updates no rows", async () => {
+    const calls: Record<string, unknown[]> = {
+      answerCreate: [],
+      dailyUpsert: [],
+      vocabularyUpdate: [],
+    };
+    const repository = new PrismaReviewRepository(
+      fakePrisma({
+        reviewSessionFindFirst: async () => makeSession({ items: [makeSessionItem()] }),
+        reviewSessionUpdateMany: async () => ({ count: 0 }),
+        reviewAnswerCreate: async (input) => {
+          calls.answerCreate.push(input);
+          return makeAnswer();
+        },
+        vocabularyItemUpdate: async (input) => {
+          calls.vocabularyUpdate.push(input);
+          return {};
+        },
+        dailyLearningStateUpsert: async (input) => {
+          calls.dailyUpsert.push(input);
+          return {};
+        },
+      }),
+    );
+
+    await expect(repository.saveAnswer(makeSaveAnswerInput())).resolves.toBe("stale");
+    expect(calls.answerCreate).toHaveLength(1);
+    expect(calls.vocabularyUpdate).toHaveLength(0);
+    expect(calls.dailyUpsert).toHaveLength(0);
   });
 
   it("updates terminal session statuses only from active sessions", async () => {
@@ -526,7 +588,7 @@ function makeAnswer() {
   };
 }
 
-function makeSaveAnswerInput(input: { answeredAt?: Date } = {}) {
+function makeSaveAnswerInput(input: { answeredAt?: Date; transition?: ReviewAnswerTransition } = {}) {
   return {
     sessionId: "review_1",
     sequence: 1,
@@ -534,5 +596,10 @@ function makeSaveAnswerInput(input: { answeredAt?: Date } = {}) {
     responseTimeMs: 5000,
     hintUsed: true,
     answeredAt: input.answeredAt ?? now,
+    transition: input.transition ?? makeTransition(),
   };
+}
+
+function makeTransition() {
+  return { type: "advance" as const, nextSequence: 2 };
 }

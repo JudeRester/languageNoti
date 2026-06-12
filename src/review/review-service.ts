@@ -85,6 +85,7 @@ export class ReviewService {
         ? null
         : Math.max(0, firstInteractionAt.getTime() - input.questionSentAt.getTime());
     const hintUsed = await this.dependencies.repository.wasHintUsed(input.sessionId, input.sequence);
+    const nextSequence = input.sequence + 1;
     const answer = await this.dependencies.repository.saveAnswer({
       sessionId: input.sessionId,
       sequence: input.sequence,
@@ -92,6 +93,7 @@ export class ReviewService {
       responseTimeMs,
       hintUsed,
       answeredAt: now,
+      transition: nextSequence > session.items.length ? { type: "complete" } : { type: "advance", nextSequence },
     });
 
     if (answer === "duplicate") {
@@ -101,19 +103,10 @@ export class ReviewService {
       return { status: "stale", message: staleReviewMessage() };
     }
 
-    const nextSequence = input.sequence + 1;
     if (nextSequence > session.items.length) {
-      const completed = await this.dependencies.repository.completeSession(input.sessionId, now);
-      if (!completed) {
-        return { status: "stale", message: staleReviewMessage() };
-      }
       return { status: "completed", summary: await this.summary(input.sessionId) };
     }
 
-    const advanced = await this.dependencies.repository.setCurrentSequence(input.sessionId, nextSequence, now);
-    if (!advanced) {
-      return { status: "stale", message: staleReviewMessage() };
-    }
     return { status: "question", question: questionView(session.id, nextSequence, session.items, false, now) };
   }
 

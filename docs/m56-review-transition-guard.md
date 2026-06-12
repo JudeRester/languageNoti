@@ -30,4 +30,6 @@ Ignoring that result can make Telegram show state that PostgreSQL did not record
 
 M56 does not roll back a saved answer if the later session transition fails.
 
-It only prevents the bot from presenting the next question or completion summary as confirmed. A future stronger design could combine answer save and session transition in a single repository transaction.
+It only prevents the bot from presenting the next question or completion summary as confirmed.
+
+M57 later combines answer save and answer-driven session transition in a single repository transaction.

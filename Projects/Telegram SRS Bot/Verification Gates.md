@@ -6,7 +6,7 @@ Status: draft
 
 Define the evidence required before calling the Telegram SRS bot MVP complete enough for a 1-user pilot.
 
-This document reflects the current implementation through M56 and evidence tooling through M49:
+This document reflects the current implementation through M57 and evidence tooling through M49:
 
 - User commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
@@ -162,6 +162,7 @@ Pass conditions:
 - Each answer creates at most one `review_answers` row per session sequence.
 - Duplicate answer taps do not double-increment reviewed count.
 - Review answers do not show the next question or completion unless the session transition write succeeds.
+- Review answer persistence and answer-driven advance/complete session transitions are one repository transaction.
 - Review abandon callbacks do not show completion unless the abandoned status write succeeds.
 - Response time is recorded only inside review answers.
 - Wrong-user review callbacks are rejected.

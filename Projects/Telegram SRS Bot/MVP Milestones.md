@@ -799,3 +799,9 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Review answer callbacks now require the next-sequence or completed session transition to be recorded before showing progress or completion.
 - Review abandon callbacks now require the abandoned status transition to be recorded before showing a completion summary.
 - If a transition write returns false, the service returns stale instead of presenting DB-unconfirmed success.
+
+## M57 Implementation Alignment Note
+
+- Review answer persistence now carries explicit advance or complete transition intent.
+- Prisma answer persistence records the answer and answer-driven session transition inside one transaction.
+- If the answer-driven transition updates no rows, the repository returns stale instead of committing vocabulary or daily reviewed-count effects.

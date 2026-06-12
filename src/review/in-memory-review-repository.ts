@@ -85,7 +85,7 @@ export class InMemoryReviewRepository implements ReviewRepository {
       answeredAt: input.answeredAt,
     };
     this.answers.set(key, answer);
-    this.sessions.set(input.sessionId, { ...session, lastInteractionAt: input.answeredAt });
+    this.sessions.set(input.sessionId, transitionSession(session, input.transition, input.answeredAt));
     return answer;
   }
 
@@ -120,4 +120,15 @@ export class InMemoryReviewRepository implements ReviewRepository {
 
 function answerKey(sessionId: string, sequence: number): string {
   return `${sessionId}:${sequence}`;
+}
+
+function transitionSession(
+  session: ReviewSessionRecord,
+  transition: SaveReviewAnswerInput["transition"],
+  now: Date,
+): ReviewSessionRecord {
+  if (transition.type === "complete") {
+    return { ...session, status: "completed", lastInteractionAt: now };
+  }
+  return { ...session, currentSequence: transition.nextSequence, lastInteractionAt: now };
 }

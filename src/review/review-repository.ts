@@ -15,7 +15,17 @@ export type SaveReviewAnswerInput = {
   responseTimeMs: number | null;
   hintUsed: boolean;
   answeredAt: Date;
+  transition: ReviewAnswerTransition;
 };
+
+export type ReviewAnswerTransition =
+  | {
+      type: "advance";
+      nextSequence: number;
+    }
+  | {
+      type: "complete";
+    };
 
 export type ReviewRepository = {
   createSession(input: CreateReviewSessionInput): Promise<ReviewSessionRecord>;
