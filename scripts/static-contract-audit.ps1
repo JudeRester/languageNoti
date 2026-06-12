@@ -408,6 +408,9 @@ if (Test-Path -LiteralPath "scripts/audit-evidence-pack.ps1") {
   $checks += Test-TextPattern "audit pre-m20 requires callback smoke" $evidenceAudit 'name = "pre-m20"[\s\S]*RequireCallbackSmoke' "pre-m20 profile requires callback smoke evidence."
   $checks += Test-TextPattern "audit pre-m42 requires exposure once" $evidenceAudit 'name = "pre-m42"[\s\S]*RequireExposureOnce' "pre-m42 profile requires exposure:once evidence before callback review."
   $checks += Test-TextPattern "audit pre-m20 requires exposure once" $evidenceAudit 'name = "pre-m20"[\s\S]*RequireExposureOnce' "pre-m20 profile requires exposure:once evidence before callback review."
+  $checks += Test-TextPattern "audit exposure once manifest flag" $evidenceAudit 'includeExposureOnce[\s\S]*exposure once manifest flag[\s\S]*RequireExposureOnce' "Evidence audit ties RequireExposureOnce to the runtime capture manifest flag."
+  $checks += Test-TextPattern "audit manifest required step coverage" $evidenceAudit 'runtime manifest required steps[\s\S]*Missing, skipped, failed, or mismatched required manifest steps' "Evidence audit requires manifest step records for required runtime evidence files."
+  $checks += Test-TextPattern "audit manifest exposure once step coverage" $evidenceAudit 'RequireExposureOnce[\s\S]*step = "exposure once"; output = "38-exposure-once\.txt"' "Evidence audit requires the exposure:once manifest step when exposure once is required."
   $checks += Test-TextPattern "audit exposure callback requires callback smoke" $evidenceAudit 'name = "exposure-callback"[\s\S]*RequireCallbackSmoke' "exposure-callback profile requires callback smoke evidence."
   $checks += Test-TextPattern "audit exposure callback evidence file" $evidenceAudit "39-exposure-callback-smoke" "Evidence audit checks exposure callback smoke file 39."
   $checks += Test-TextPattern "audit review callback evidence file" $evidenceAudit "40-review-callback-smoke" "Evidence audit checks review callback smoke file 40."
@@ -474,6 +477,12 @@ if (Test-Path -LiteralPath "scripts/runtime-evidence-precheck.ps1") {
   $checks += Test-TextPattern "precheck requires blocker refresh script" $runtimePrecheck 'runtime blocker refresh[\s\S]*scripts/update-runtime-blockers\.ps1 exists' "Runtime precheck requires the blocker refresh script."
   $checks += Test-TextPattern "precheck next commands include blocker refresh" $runtimePrecheck 'nextCommands[\s\S]*new-evidence-run\.ps1[\s\S]*update-runtime-blockers\.ps1[\s\S]*capture-runtime-evidence\.ps1' "Runtime precheck JSON nextCommands include the blocker refresh step before capture."
   $checks += Test-TextPattern "precheck text output includes blocker refresh" $runtimePrecheck 'Ready to create a runtime evidence folder[\s\S]*update-runtime-blockers\.ps1[\s\S]*RUNTIME-BLOCKERS\.md says PRECHECK PASSED' "Runtime precheck text output tells the operator to refresh blockers before capture."
+}
+
+if (Test-Path -LiteralPath "scripts/capture-runtime-evidence.ps1") {
+  $runtimeCapture = Read-RequiredText "scripts/capture-runtime-evidence.ps1"
+
+  $checks += Test-TextPattern "capture manifest exposure once flag" $runtimeCapture 'includeExposureOnce\s*=\s*\[bool\]\$IncludeExposureOnce' "Runtime capture records whether exposure:once was requested."
 }
 
 if (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") {

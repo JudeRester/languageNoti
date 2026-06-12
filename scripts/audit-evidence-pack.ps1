@@ -333,11 +333,61 @@ function Test-Manifest {
     $checks += New-Check "runtime manifest steps" "warn" "Dry-run or skipped steps: $names"
   }
 
+  $requiredSteps = @()
+  if (!$AllowSkipInstall) {
+    $requiredSteps += [pscustomobject]@{ step = "npm install"; output = "01-npm-install.txt" }
+  }
+  $requiredSteps += @(
+    [pscustomobject]@{ step = "prisma validate"; output = "02-prisma-validate.txt" },
+    [pscustomobject]@{ step = "prisma generate"; output = "03-prisma-generate.txt" },
+    [pscustomobject]@{ step = "prisma migrate deploy"; output = "04-prisma-migrate-deploy.txt" },
+    [pscustomobject]@{ step = "preflight"; output = "05-preflight.txt" },
+    [pscustomobject]@{ step = "build"; output = "06-build.txt" },
+    [pscustomobject]@{ step = "test"; output = "07-test.txt" }
+  )
+  if ($RequireSend) {
+    $requiredSteps += @(
+      [pscustomobject]@{ step = "plan once"; output = "11-plan-once.txt" },
+      [pscustomobject]@{ step = "sender state before send"; output = "12-sender-state-before-send.txt" },
+      [pscustomobject]@{ step = "send once"; output = "13-send-once.txt" }
+    )
+  }
+  if ($RequireExposureOnce) {
+    $requiredSteps += [pscustomobject]@{ step = "exposure once"; output = "38-exposure-once.txt" }
+  }
+
+  $missingRequiredSteps = @()
+  foreach ($requiredStep in $requiredSteps) {
+    $match = @($manifest.steps | Where-Object { $_.step -eq $requiredStep.step -and $_.output -eq $requiredStep.output })
+    if ($match.Count -eq 0) {
+      $missingRequiredSteps += "$($requiredStep.step) -> $($requiredStep.output)"
+      continue
+    }
+
+    $badMatch = @($match | Where-Object { $_.skipped -eq $true -or $null -eq $_.exitCode -or $_.exitCode -ne 0 })
+    if ($badMatch.Count -gt 0) {
+      $missingRequiredSteps += "$($requiredStep.step) -> $($requiredStep.output)"
+    }
+  }
+  if ($missingRequiredSteps.Count -eq 0) {
+    $checks += New-Check "runtime manifest required steps" "pass" "Manifest contains all required captured steps."
+  } else {
+    $names = $missingRequiredSteps -join ", "
+    $checks += New-Check "runtime manifest required steps" "fail" "Missing, skipped, failed, or mismatched required manifest steps: $names"
+  }
+
   if ($manifest.includeSend -eq $true) {
     $checks += New-Check "send manifest flag" "pass" "Manifest includes send steps." $false
   } else {
     $status = if ($RequireSend) { "fail" } else { "warn" }
     $checks += New-Check "send manifest flag" $status "Manifest does not include send steps." $RequireSend
+  }
+
+  if ($manifest.includeExposureOnce -eq $true) {
+    $checks += New-Check "exposure once manifest flag" "pass" "Manifest includes exposure:once steps." $false
+  } else {
+    $status = if ($RequireExposureOnce) { "fail" } else { "warn" }
+    $checks += New-Check "exposure once manifest flag" $status "Manifest does not include exposure:once steps." $RequireExposureOnce
   }
 
   return $checks

@@ -71,6 +71,7 @@ Always checks:
 - dry-run manifest status
 - dirty worktree status from `runtime-capture-manifest.json`
 - failed captured command exit codes
+- required manifest step records for required runtime evidence files
 - `"ok": true` in `05-preflight.txt`
 - unchecked checklist items as warnings by default
 
@@ -139,6 +140,8 @@ With `-RequireSend`:
 With `-RequireExposureOnce`:
 
 - `38-exposure-once.txt`
+- `includeExposureOnce: true` in `runtime-capture-manifest.json`
+- a passing `exposure once -> 38-exposure-once.txt` step in `runtime-capture-manifest.json`
 - no `sent_unrecorded`, `failed_unrecorded`, or positive `unrecordedCount` in `38-exposure-once.txt`
 
 With `-RequireTelegramSmoke`:

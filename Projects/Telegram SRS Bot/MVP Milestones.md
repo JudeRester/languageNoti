@@ -970,3 +970,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - Audit next actions route precheck/blocker failures to `scripts/update-runtime-blockers.ps1`.
 - Static audit verifies the precheck/blocker audit gate.
 - Added `docs/m81-precheck-blocker-audit-gate.md`.
+
+## M82 Implementation Alignment Note
+
+- `scripts/audit-evidence-pack.ps1` now requires matching manifest step records for required runtime evidence files.
+- Exposure-once evidence now requires `includeExposureOnce: true` and a passing `exposure once -> 38-exposure-once.txt` step in `runtime-capture-manifest.json`.
+- This prevents `38-exposure-once.txt` from satisfying callback-readiness audits unless the runtime capture manifest also proves `-IncludeExposureOnce` was used and completed.
+- Static audit verifies the manifest flag and required-step contracts.
+- Added `docs/m82-exposure-once-manifest-audit.md`.

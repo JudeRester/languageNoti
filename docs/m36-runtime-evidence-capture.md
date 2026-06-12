@@ -68,6 +68,8 @@ With `-IncludeSend`:
 With `-IncludeExposureOnce`:
 
 - `38-exposure-once.txt`
+- `runtime-capture-manifest.json` records `includeExposureOnce: true`
+- `runtime-capture-manifest.json` records a non-skipped `exposure once -> 38-exposure-once.txt` step with exit code `0`
 
 ## Options
 
@@ -121,3 +123,5 @@ Run M18 and M20 manually after this capture.
 Before review, audit the evidence folder with [M37 Evidence Pack Audit](./m37-evidence-pack-audit.md).
 
 Dry-run manifests are useful for checking script shape, but M37 treats them as non-passing evidence.
+
+After M82, M37 also treats `38-exposure-once.txt` as insufficient when `-RequireExposureOnce` is used unless `runtime-capture-manifest.json` records `includeExposureOnce: true` and a passing `exposure once -> 38-exposure-once.txt` step.

@@ -76,6 +76,8 @@ After M80, the static audit also checks that `runtime-evidence-precheck.ps1` req
 
 After M81, the static audit also checks that evidence audit fails missing or failed runtime prechecks and requires a passed `RUNTIME-BLOCKERS.md` status.
 
+After M82, the static audit also checks that required evidence files are tied to matching runtime capture manifest step records, and that `-RequireExposureOnce` is tied to both the `includeExposureOnce` manifest flag and the `exposure once -> 38-exposure-once.txt` manifest step.
+
 ## Boundary
 
 Passing M66 means the repository still matches the expected static MVP contracts checked by this script.
