@@ -87,6 +87,23 @@ function Get-GitStatusShort {
   }
 }
 
+function Get-GitCommitHead {
+  try {
+    $previousErrorActionPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    $output = git -c core.autocrlf=false rev-parse HEAD 2>&1 | Out-String
+    $exitCode = $LASTEXITCODE
+    $ErrorActionPreference = $previousErrorActionPreference
+    if ($exitCode -ne 0) {
+      return "git rev-parse failed"
+    }
+    return $output.Trim()
+  } catch {
+    $ErrorActionPreference = "Stop"
+    return "git unavailable"
+  }
+}
+
 function Redact-Text {
   param(
     [string]$Text,
@@ -188,6 +205,7 @@ function Invoke-CapturedStep {
 }
 
 $script:InitialGitStatus = Get-GitStatusShort
+$script:GitCommitAtStart = Get-GitCommitHead
 $script:WorktreeDirty = ($script:InitialGitStatus.Length -gt 0)
 $script:Secrets = Import-EnvFile $EnvPath
 $script:Evidence = New-EvidencePath
@@ -248,6 +266,8 @@ try {
 $manifest = [pscustomobject]@{
   capturedAt = (Get-Date).ToString("o")
   evidencePath = $script:Evidence
+  commit = $script:GitCommitAtStart
+  gitCommitAtStart = $script:GitCommitAtStart
   dryRun = [bool]$DryRun
   continueOnFailure = [bool]$ContinueOnFailure
   includeSend = [bool]$IncludeSend

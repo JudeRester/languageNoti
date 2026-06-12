@@ -308,6 +308,38 @@ function Read-JsonFile {
   }
 }
 
+function Read-TextFileTrimmed {
+  param([string]$RelativePath)
+
+  $path = Join-Path $EvidencePath $RelativePath
+  if (!(Test-Path -LiteralPath $path)) {
+    return ""
+  }
+
+  try {
+    return (Get-Content -LiteralPath $path -Raw).Trim()
+  } catch {
+    return ""
+  }
+}
+
+function Resolve-ComparablePath {
+  param([string]$Path)
+
+  if ([string]::IsNullOrWhiteSpace($Path)) {
+    return ""
+  }
+
+  try {
+    if (Test-Path -LiteralPath $Path) {
+      return (Resolve-Path -LiteralPath $Path).Path.TrimEnd([char[]]@("\", "/"))
+    }
+    return ([System.IO.Path]::GetFullPath($Path)).TrimEnd([char[]]@("\", "/"))
+  } catch {
+    return $Path.TrimEnd([char[]]@("\", "/"))
+  }
+}
+
 function Test-Manifest {
   $manifest = Read-JsonFile "runtime-capture-manifest.json"
   if ($null -eq $manifest) {
@@ -317,6 +349,37 @@ function Test-Manifest {
   }
 
   $checks = @()
+  $manifestPath = [string]$manifest.evidencePath
+  if ([string]::IsNullOrWhiteSpace($manifestPath)) {
+    $checks += New-Check "runtime manifest evidence path" "fail" "Manifest does not record evidencePath."
+  } else {
+    $expectedPath = Resolve-ComparablePath $EvidencePath
+    $actualPath = Resolve-ComparablePath $manifestPath
+    if ($expectedPath -eq $actualPath) {
+      $checks += New-Check "runtime manifest evidence path" "pass" "Manifest evidencePath matches the audited folder."
+    } else {
+      $checks += New-Check "runtime manifest evidence path" "fail" "Manifest evidencePath '$manifestPath' does not match audited folder '$EvidencePath'."
+    }
+  }
+
+  $commitText = Read-TextFileTrimmed "commit.txt"
+  $manifestCommit = [string]$manifest.commit
+  if ([string]::IsNullOrWhiteSpace($manifestCommit)) {
+    $manifestCommit = [string]$manifest.gitCommitAtStart
+  }
+  $commitPattern = "^[0-9a-fA-F]{40}$"
+  if ([string]::IsNullOrWhiteSpace($manifestCommit)) {
+    $checks += New-Check "runtime manifest commit" "fail" "Manifest does not record commit."
+  } elseif ($manifestCommit -notmatch $commitPattern) {
+    $checks += New-Check "runtime manifest commit" "fail" "Manifest commit is not a full git commit hash: $manifestCommit"
+  } elseif ($commitText -notmatch $commitPattern) {
+    $checks += New-Check "runtime manifest commit" "fail" "commit.txt is missing or is not a full git commit hash."
+  } elseif ($manifestCommit.ToLowerInvariant() -eq $commitText.ToLowerInvariant()) {
+    $checks += New-Check "runtime manifest commit" "pass" "Manifest commit matches commit.txt."
+  } else {
+    $checks += New-Check "runtime manifest commit" "fail" "Manifest commit $manifestCommit does not match commit.txt $commitText."
+  }
+
   if ($manifest.dryRun -eq $true) {
     $checks += New-Check "runtime manifest dry run" "fail" "Manifest was produced by -DryRun and is not runtime evidence."
   }

@@ -996,3 +996,11 @@ M3 이후부터는 Telegram 실제 토큰과 로컬 DB 실행 환경이 필요�
 - M37 docs now state that `-RequireSend` also requires `includeSend: true` and passing send step records in `runtime-capture-manifest.json`.
 - Static audit verifies the manual-command caveats and combined manifest capture commands.
 - Added `docs/m84-manual-command-manifest-alignment.md`.
+
+## M85 Implementation Alignment Note
+
+- `scripts/capture-runtime-evidence.ps1` now records the current git commit in `runtime-capture-manifest.json`.
+- `scripts/audit-evidence-pack.ps1` now fails when manifest `commit` does not match `commit.txt`.
+- `scripts/audit-evidence-pack.ps1` now fails when manifest `evidencePath` does not match the audited folder.
+- Static audit verifies the runtime manifest provenance checks.
+- Added `docs/m85-runtime-manifest-provenance.md`.

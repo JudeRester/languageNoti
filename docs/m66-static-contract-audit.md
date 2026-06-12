@@ -82,6 +82,8 @@ After M83, the static audit also checks that missing send and exposure-once mani
 
 After M84, the static audit also checks that manual send/exposure commands are documented as diagnostic-only and that callback/pre-M42 capture commands use one manifest-backed run with both `-IncludeSend` and `-IncludeExposureOnce`.
 
+After M85, the static audit also checks that runtime capture writes manifest commit provenance and that evidence audit compares manifest commit/path against `commit.txt` and the audited folder.
+
 ## Boundary
 
 Passing M66 means the repository still matches the expected static MVP contracts checked by this script.

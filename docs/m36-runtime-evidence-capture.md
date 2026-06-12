@@ -59,6 +59,8 @@ Default runtime gates:
 - `07-test.txt`
 - `runtime-capture-manifest.json`
 
+After M85, `runtime-capture-manifest.json` also records `commit`. M37 requires that commit to match `commit.txt`, and requires the manifest `evidencePath` to match the audited evidence folder.
+
 With `-IncludeSend`:
 
 - `11-plan-once.txt`

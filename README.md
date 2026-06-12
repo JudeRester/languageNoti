@@ -54,6 +54,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Exposure once manifest audit: [docs/m82-exposure-once-manifest-audit.md](./docs/m82-exposure-once-manifest-audit.md)
 - Manifest next actions: [docs/m83-manifest-next-actions.md](./docs/m83-manifest-next-actions.md)
 - Manual command manifest alignment: [docs/m84-manual-command-manifest-alignment.md](./docs/m84-manual-command-manifest-alignment.md)
+- Runtime manifest provenance: [docs/m85-runtime-manifest-provenance.md](./docs/m85-runtime-manifest-provenance.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 

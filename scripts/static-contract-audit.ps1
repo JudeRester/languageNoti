@@ -409,6 +409,8 @@ if (Test-Path -LiteralPath "scripts/audit-evidence-pack.ps1") {
   $checks += Test-TextPattern "audit pre-m42 requires exposure once" $evidenceAudit 'name = "pre-m42"[\s\S]*RequireExposureOnce' "pre-m42 profile requires exposure:once evidence before callback review."
   $checks += Test-TextPattern "audit pre-m20 requires exposure once" $evidenceAudit 'name = "pre-m20"[\s\S]*RequireExposureOnce' "pre-m20 profile requires exposure:once evidence before callback review."
   $checks += Test-TextPattern "audit exposure once manifest flag" $evidenceAudit 'includeExposureOnce[\s\S]*exposure once manifest flag[\s\S]*RequireExposureOnce' "Evidence audit ties RequireExposureOnce to the runtime capture manifest flag."
+  $checks += Test-TextPattern "audit manifest evidence path check" $evidenceAudit 'runtime manifest evidence path[\s\S]*evidencePath matches the audited folder' "Evidence audit checks manifest evidencePath against the audited folder."
+  $checks += Test-TextPattern "audit manifest commit check" $evidenceAudit 'manifest\.commit[\s\S]*runtime manifest commit[\s\S]*commit\.txt' "Evidence audit checks manifest commit against commit.txt."
   $checks += Test-TextPattern "audit manifest required step coverage" $evidenceAudit 'runtime manifest required steps[\s\S]*Missing, skipped, failed, or mismatched required manifest steps' "Evidence audit requires manifest step records for required runtime evidence files."
   $checks += Test-TextPattern "audit manifest exposure once step coverage" $evidenceAudit 'RequireExposureOnce[\s\S]*step = "exposure once"; output = "38-exposure-once\.txt"' "Evidence audit requires the exposure:once manifest step when exposure once is required."
   $checks += Test-TextPattern "audit manifest required steps next action" $evidenceAudit '\^runtime manifest required steps\$[\s\S]*matching non-skipped exitCode 0 step records' "Evidence audit gives a specific next action for missing or mismatched required manifest step records."
@@ -487,6 +489,7 @@ if (Test-Path -LiteralPath "scripts/capture-runtime-evidence.ps1") {
   $runtimeCapture = Read-RequiredText "scripts/capture-runtime-evidence.ps1"
 
   $checks += Test-TextPattern "capture manifest exposure once flag" $runtimeCapture 'includeExposureOnce\s*=\s*\[bool\]\$IncludeExposureOnce' "Runtime capture records whether exposure:once was requested."
+  $checks += Test-TextPattern "capture manifest commit" $runtimeCapture 'commit\s*=\s*\$script:GitCommitAtStart' "Runtime capture records the git commit in the manifest."
 }
 
 if (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") {

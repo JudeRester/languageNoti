@@ -67,6 +67,8 @@ Always checks:
 - runtime blocker card status
 - runtime command files `01` through `07`
 - `runtime-capture-manifest.json`
+- manifest `commit` matches `commit.txt`
+- manifest `evidencePath` matches the audited evidence folder
 - stopped capture failure state from `runtime-capture-manifest.json`
 - dry-run manifest status
 - dirty worktree status from `runtime-capture-manifest.json`
