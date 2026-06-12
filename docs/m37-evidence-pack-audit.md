@@ -45,6 +45,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pre-m42
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pre-m20
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile sender-risk
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile db-evidence
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pilot-daily -WarnOnly
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile post-pilot -WarnOnly
 ```
@@ -76,6 +77,7 @@ With `-Profile pre-m42`:
 
 - send evidence
 - Telegram smoke evidence
+- DB evidence
 - data notice evidence
 - stop drill evidence
 
@@ -83,10 +85,15 @@ With `-Profile pre-m20`:
 
 - send evidence
 - Telegram smoke evidence
+- DB evidence
 - pilot decision record
 - data notice evidence
 - operator decision matrix
 - stop drill evidence
+
+With `-Profile db-evidence`:
+
+- M21 DB files `14` through `33`
 
 With `-Profile sender-risk`:
 
@@ -126,6 +133,29 @@ With `-RequireTelegramSmoke`:
 
 - `09-telegram-command-smoke.*`
 - `10-telegram-settings-remove-pause.*`
+
+With `-RequireDbEvidence`:
+
+- `14-db-connect.txt`
+- `15-users.txt`
+- `16-user-settings.txt`
+- `17-vocabulary.txt`
+- `18-daily-state.txt`
+- `19-exposure-batches.txt`
+- `20-exposure-batch-items.txt`
+- `21-duplicate-batches.txt`
+- `22-exposure-events.txt`
+- `23-sent-batches.txt`
+- `24-duplicate-telegram-message-ids.txt`
+- `25-window-violations.txt`
+- `26-max-pings-violations.txt`
+- `27-opened-events.txt`
+- `28-review-sessions.txt`
+- `29-review-items.txt`
+- `30-review-answers.txt`
+- `31-duplicate-review-answers.txt`
+- `32-weak-review-answers.txt`
+- `33-next-plan-items.txt`
 
 With `-RequirePilotDecision`:
 

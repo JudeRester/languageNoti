@@ -40,6 +40,7 @@ Equivalent requirements:
 
 - `-RequireSend`
 - `-RequireTelegramSmoke`
+- `-RequireDbEvidence`
 - `-RequireDataNotice`
 - `-RequireStopDrill`
 
@@ -57,6 +58,7 @@ Equivalent requirements:
 
 - `-RequireSend`
 - `-RequireTelegramSmoke`
+- `-RequireDbEvidence`
 - `-RequirePilotDecision`
 - `-RequireDataNotice`
 - `-RequireDecisionMatrix`
@@ -81,6 +83,20 @@ Command:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile sender-risk
+```
+
+### `db-evidence` (`DbEvidence`, `DatabaseEvidence`)
+
+Use when checking M21 PostgreSQL snapshots and duplicate-check output.
+
+Equivalent requirements:
+
+- `-RequireDbEvidence`
+
+Command:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile db-evidence
 ```
 
 ### `pilot-daily` (`PilotDaily`)
@@ -134,6 +150,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 
 - Profiles are additive with explicit switches.
 - Use `-ListProfiles` when choosing between profile modes.
-- Profiles do not inspect screenshots, query PostgreSQL, or decide go/no-go.
+- Profiles do not inspect screenshots, query PostgreSQL, parse SQL result semantics, or decide go/no-go.
+- Profiles with DB evidence requirements only check that the captured M21 DB files exist and are non-empty.
 - Profiles do not weaken the default runtime file checks.
 - Use explicit `-Require*` switches if a run needs a custom combination.

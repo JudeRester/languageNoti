@@ -5,6 +5,7 @@ param(
   [switch]$RequireSend,
   [switch]$RequireExposureOnce,
   [switch]$RequireTelegramSmoke,
+  [switch]$RequireDbEvidence,
   [switch]$RequirePilotDecision,
   [switch]$RequireDataNotice,
   [switch]$RequireDecisionMatrix,
@@ -94,6 +95,9 @@ function Get-NextActionForFailure {
     "^telegram " {
       return New-NextAction $Check.name "Attach redacted Telegram sandbox screenshots or logs for the required command/callback smoke path." "docs/m18-mvp-smoke-checklist.md"
     }
+    "^db " {
+      return New-NextAction $Check.name "Collect the matching M21 SQL snapshot or duplicate-check output from the intended PostgreSQL database." "docs/m21-runtime-evidence-queries.md"
+    }
     "^pilot decision record$" {
       return New-NextAction $Check.name "Fill M20-DECISION.md only after runtime, Telegram, M42, data notice, and stop-drill evidence are ready." "docs/m20-pilot-readiness-gate.md"
     }
@@ -149,14 +153,20 @@ function Get-AuditProfiles {
     [pscustomobject]@{
       name = "pre-m42"
       aliases = @("PreM42")
-      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequireDataNotice", "RequireStopDrill")
+      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequireDbEvidence", "RequireDataNotice", "RequireStopDrill")
       when = "After runtime/send/Telegram evidence and before M42 review."
     },
     [pscustomobject]@{
       name = "pre-m20"
       aliases = @("PreM20")
-      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequirePilotDecision", "RequireDataNotice", "RequireDecisionMatrix", "RequireStopDrill")
+      requiresSwitches = @("RequireSend", "RequireTelegramSmoke", "RequireDbEvidence", "RequirePilotDecision", "RequireDataNotice", "RequireDecisionMatrix", "RequireStopDrill")
       when = "After M42 matrix and M20 decision are filled."
+    },
+    [pscustomobject]@{
+      name = "db-evidence"
+      aliases = @("DbEvidence", "DatabaseEvidence")
+      requiresSwitches = @("RequireDbEvidence")
+      when = "When checking M21 PostgreSQL snapshots and duplicate-check output."
     },
     [pscustomobject]@{
       name = "sender-risk"
@@ -209,6 +219,7 @@ function Enable-ProfileRequirement {
     "RequireSend" { $script:RequireSend = $true }
     "RequireExposureOnce" { $script:RequireExposureOnce = $true }
     "RequireTelegramSmoke" { $script:RequireTelegramSmoke = $true }
+    "RequireDbEvidence" { $script:RequireDbEvidence = $true }
     "RequirePilotDecision" { $script:RequirePilotDecision = $true }
     "RequireDataNotice" { $script:RequireDataNotice = $true }
     "RequireDecisionMatrix" { $script:RequireDecisionMatrix = $true }
@@ -550,6 +561,35 @@ if ($RequireExposureOnce) {
 if ($RequireTelegramSmoke) {
   $checks += Test-AnyFile "telegram command smoke evidence" @("09-telegram-command-smoke.*", "09-*telegram*.*") $true
   $checks += Test-AnyFile "telegram settings/remove/pause evidence" @("10-telegram-settings-remove-pause.*", "10-*telegram*.*") $true
+}
+
+if ($RequireDbEvidence) {
+  $dbEvidenceFiles = @(
+    @("db connect", "14-db-connect.txt"),
+    @("db users", "15-users.txt"),
+    @("db user settings", "16-user-settings.txt"),
+    @("db vocabulary", "17-vocabulary.txt"),
+    @("db daily state", "18-daily-state.txt"),
+    @("db exposure batches", "19-exposure-batches.txt"),
+    @("db exposure batch items", "20-exposure-batch-items.txt"),
+    @("db duplicate batches", "21-duplicate-batches.txt"),
+    @("db exposure events", "22-exposure-events.txt"),
+    @("db sent batches", "23-sent-batches.txt"),
+    @("db duplicate telegram message ids", "24-duplicate-telegram-message-ids.txt"),
+    @("db window violations", "25-window-violations.txt"),
+    @("db max pings violations", "26-max-pings-violations.txt"),
+    @("db opened events", "27-opened-events.txt"),
+    @("db review sessions", "28-review-sessions.txt"),
+    @("db review items", "29-review-items.txt"),
+    @("db review answers", "30-review-answers.txt"),
+    @("db duplicate review answers", "31-duplicate-review-answers.txt"),
+    @("db weak review answers", "32-weak-review-answers.txt"),
+    @("db next plan items", "33-next-plan-items.txt")
+  )
+
+  foreach ($file in $dbEvidenceFiles) {
+    $checks += Test-File $file[0] $file[1]
+  }
 }
 
 if ($RequirePilotDecision) {

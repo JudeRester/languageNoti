@@ -40,6 +40,7 @@ The project is optimized for notification-triggered reading exposure first. Revi
 - Migration static guardrail: [docs/m68-migration-static-guardrail.md](./docs/m68-migration-static-guardrail.md)
 - Static audit summary: [docs/m69-static-audit-summary.md](./docs/m69-static-audit-summary.md)
 - Audit next actions: [docs/m70-audit-next-actions.md](./docs/m70-audit-next-actions.md)
+- DB evidence audit: [docs/m71-db-evidence-audit.md](./docs/m71-db-evidence-audit.md)
 
 Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
 

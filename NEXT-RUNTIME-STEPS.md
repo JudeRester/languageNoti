@@ -207,6 +207,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 
 If this fails, do not treat the pack as passing.
 
+This profile requires the M21 DB snapshot and duplicate-check files `14` through `33`.
+
 ## 11. Apply Operator Decision Matrix
 
 Fill:
@@ -252,6 +254,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pac
 ```
 
 If this fails, do not treat the pack as passing.
+
+This profile requires the M21 DB snapshot and duplicate-check files `14` through `33`.
 
 ## 14. Decide
 
