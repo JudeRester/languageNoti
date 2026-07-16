@@ -56,12 +56,12 @@ describe("PrismaExposureSenderRepository", () => {
   });
 
   it("records sent batches only when the lock owner matches", async () => {
-    const calls: Record<string, unknown[]> = {
-      updateMany: [],
-      findUniqueOrThrow: [],
-      eventCreate: [],
-      vocabularyUpdate: [],
-      dailyUpsert: [],
+    const calls = {
+      updateMany: [] as unknown[],
+      findUniqueOrThrow: [] as unknown[],
+      eventCreate: [] as unknown[],
+      vocabularyUpdate: [] as unknown[],
+      dailyUpsert: [] as unknown[],
     };
     const repository = new PrismaExposureSenderRepository(
       fakePrisma({

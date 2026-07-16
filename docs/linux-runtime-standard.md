@@ -78,7 +78,7 @@ Currently absent but optional:
 - Docker/Podman
 - PowerShell
 
-Docker/Podman and PowerShell are not blockers. The remaining local verification blockers are TypeScript build errors and one failing repository test; Telegram and pilot evidence have not yet been collected.
+Docker/Podman and PowerShell are not blockers. TypeScript build and all 151 tests pass; Telegram and pilot evidence have not yet been collected.
 
 ## Canonical Commands
 

@@ -13,7 +13,7 @@ describe("PrismaReviewRepository", () => {
       fakePrisma({
         reviewSessionCreate: async (input) => {
           createCalls.push(input);
-          return makeSession();
+          return makeSession({ sourceExposureBatchId: "batch_1" });
         },
       }),
     );
@@ -180,13 +180,13 @@ describe("PrismaReviewRepository", () => {
   });
 
   it("creates answers and updates session item, session, and vocabulary state", async () => {
-    const calls: Record<string, unknown[]> = {
-      answerCreate: [],
-      dailyUpsert: [],
-      itemUpdateMany: [],
-      sessionUpdateMany: [],
-      sessionUpdate: [],
-      vocabularyUpdate: [],
+    const calls = {
+      answerCreate: [] as unknown[],
+      dailyUpsert: [] as unknown[],
+      itemUpdateMany: [] as unknown[],
+      sessionUpdateMany: [] as unknown[],
+      sessionUpdate: [] as unknown[],
+      vocabularyUpdate: [] as unknown[],
     };
     const repository = new PrismaReviewRepository(
       fakePrisma({
@@ -388,10 +388,10 @@ describe("PrismaReviewRepository", () => {
   });
 
   it("returns stale and skips post-transition effects when answer transition updates no rows", async () => {
-    const calls: Record<string, unknown[]> = {
-      answerCreate: [],
-      dailyUpsert: [],
-      vocabularyUpdate: [],
+    const calls = {
+      answerCreate: [] as unknown[],
+      dailyUpsert: [] as unknown[],
+      vocabularyUpdate: [] as unknown[],
     };
     const repository = new PrismaReviewRepository(
       fakePrisma({

@@ -77,7 +77,7 @@ export function createBot(
         telegramUserId: callbackTelegramUserId(ctx),
         messageDate: callbackMessageDate(ctx),
         service: reviewService,
-        accessChecker: reviewAccessChecker,
+        ...(reviewAccessChecker ? { accessChecker: reviewAccessChecker } : {}),
       });
       if (!result.handled) {
         return;

@@ -21,7 +21,7 @@ export type ReviewCallbackHandlerResult =
   | {
       handled: true;
       callbackText: string;
-      edit: ReviewMessage | { text: string; replyMarkup?: undefined };
+      edit: ReviewMessage | { text: string };
     };
 
 export async function handleReviewCallback(input: ReviewCallbackHandlerInput): Promise<ReviewCallbackHandlerResult> {

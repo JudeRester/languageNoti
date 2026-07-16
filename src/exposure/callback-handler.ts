@@ -7,7 +7,6 @@ const defaultExposureReviewCount = 3;
 
 type TextMessage = {
   text: string;
-  replyMarkup?: undefined;
 };
 
 export type ExposureCallbackHandlerInput = {

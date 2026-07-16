@@ -9,7 +9,7 @@ The MVP is implementation-heavy but not runtime-proven.
 ```text
 Do not start the 1-user pilot yet.
 Do not enable recurring scheduling.
-Next: clear build/test blockers, then run the Linux evidence path.
+Next: run the Linux evidence path and collect Telegram sandbox evidence.
 ```
 
 Use [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md).
@@ -32,11 +32,11 @@ Use [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md).
 - Prisma schema validation and the committed migration against `language_noti`
 - application preflight with `"ok": true`
 - Linux static contract audit with zero failures and warnings
+- TypeScript build
+- all 151 automated tests
 
 ## Not Proven
 
-- passing TypeScript build; current strict optional-property and test-index type errors remain
-- passing tests; 150 of 151 currently pass and one repository fixture fails
 - Telegram command and callback smoke
 - real `plan:once`, sender-state, and `send:once` evidence
 - M20 decision
@@ -62,19 +62,18 @@ Optional and absent:
 - Docker/Podman
 - PowerShell
 
-Docker and PowerShell are not blockers under the Linux standard. Build/test fixes and runtime evidence are still required.
+Docker and PowerShell are not blockers under the Linux standard. Runtime and Telegram evidence are still required.
 
 ## Execution Order
 
-1. Fix the TypeScript build errors and the failing repository fixture.
-2. Re-run build, tests, preflight, and the static audit from a clean commit.
-3. Create an evidence folder with `./scripts/new-evidence-run.sh --name runtime`.
-4. Refresh blockers until precheck passes.
-5. Capture non-send runtime gates.
-6. Run Telegram command smoke.
-7. Capture send and callback evidence.
-8. Audit pre-M42 and pre-M20 profiles.
-9. Start the manual 7-day pilot only after M20 go.
+1. Re-run preflight, build, tests, and the static audit from the clean commit.
+2. Create an evidence folder with `./scripts/new-evidence-run.sh --name runtime`.
+3. Refresh blockers until precheck passes.
+4. Capture non-send runtime gates.
+5. Run Telegram command smoke.
+6. Capture send and callback evidence.
+7. Audit pre-M42 and pre-M20 profiles.
+8. Start the manual 7-day pilot only after M20 go.
 
 ## Scheduler Position
 
@@ -82,4 +81,4 @@ Recurring scheduling remains no-go. Use manual `plan:once` and `send:once` until
 
 ## Decision
 
-Current decision: `no-go` for pilot and recurring scheduling because build/test, Telegram, runtime, and pilot evidence is still missing.
+Current decision: `no-go` for pilot and recurring scheduling because Telegram, runtime, and pilot evidence is still missing.
