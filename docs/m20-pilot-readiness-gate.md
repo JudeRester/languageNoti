@@ -60,7 +60,7 @@ Operator:
 
 Commands:
 
-```powershell
+```bash
 npm install
 npm run prisma:validate
 npm run prisma:generate
@@ -143,7 +143,7 @@ Before first send:
 - Confirm active vocabulary count.
 - Run `npm run plan:once`.
 - Inspect planned batches and daily state.
-- Run `.\scripts\check-sender-state.ps1`.
+- Run `./scripts/check-sender-state.sh`.
 - Run `npm run send:once`.
 - Confirm Telegram message count.
 
@@ -175,7 +175,7 @@ Manual pilot launch:
 5. Confirm `/start`, `/settings`, `/remove`, `/today`, `/pause`, and `/resume` work from the sandbox Telegram user.
 6. Run `npm run plan:once`.
 7. Inspect planned batches before sending.
-8. Run `.\scripts\check-sender-state.ps1`.
+8. Run `./scripts/check-sender-state.sh`.
 9. Run `npm run send:once`.
 10. Confirm Telegram delivery and DB status.
 

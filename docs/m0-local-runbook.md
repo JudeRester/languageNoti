@@ -9,7 +9,7 @@ The scaffold is written so it can be verified once Node.js is installed or provi
 
 ## Expected Setup
 
-```powershell
+```bash
 npm install
 npm run build
 npm test
@@ -17,8 +17,8 @@ npm test
 
 ## Prisma Setup
 
-```powershell
-Copy-Item .env.example .env
+```bash
+cp .env.example .env
 npm run prisma:generate
 npm run prisma:migrate
 ```

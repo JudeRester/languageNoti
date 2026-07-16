@@ -12,10 +12,10 @@ The runbooks now also call out that `38-exposure-once.txt` must be collected bef
 
 ## Behavior
 
-`scripts/audit-evidence-pack.ps1` now supports:
+`scripts/audit-evidence-pack.sh` now supports:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireCallbackSmoke
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --require-callback-smoke
 ```
 
 The switch requires:
@@ -38,7 +38,7 @@ Use these files in the evidence folder:
 
 Redacted text logs are acceptable when screenshots are not practical.
 
-Collect `38-exposure-once.txt` with `capture-runtime-evidence.ps1 -IncludeExposureOnce` before running the `exposure-callback` profile. A manual `npm run exposure:once` capture can help diagnose failures, but it does not create the manifest flag or required manifest step records that M82/M37 require for profile-passing evidence.
+Collect `38-exposure-once.txt` with `capture-runtime-evidence.sh --include-exposure-once` before running the `exposure-callback` profile. A manual `npm run exposure:once` capture can help diagnose failures, but it does not create the manifest flag or required manifest step records that M82/M37 require for profile-passing evidence.
 
 ## Boundary
 

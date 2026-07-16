@@ -10,21 +10,21 @@ M63 made precheck failures actionable with `action` hints. M64 copies the import
 
 ## Behavior
 
-`scripts/new-evidence-run.ps1` creates `RUNTIME-BLOCKERS.md` when diagnostics are not skipped.
+`scripts/new-evidence-run.sh` creates `RUNTIME-BLOCKERS.md` when diagnostics are not skipped.
 
 After M79, refresh the same evidence folder after fixing blockers:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
+```bash
+./scripts/update-runtime-blockers.sh --evidence-path $evidence
 ```
 
-The default env file is `.env`. If the runtime uses another env file, pass the same `-EnvPath` used for precheck:
+The default env file is `.env`. If the runtime uses another env file, pass the same `--env` used for precheck:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence -EnvPath .env.runtime
+```bash
+./scripts/update-runtime-blockers.sh --evidence-path $evidence --env .env.runtime
 ```
 
-The refresh command reruns `scripts/runtime-evidence-precheck.ps1`, rewrites:
+The refresh command reruns `scripts/runtime-evidence-precheck.sh`, rewrites:
 
 - `00-runtime-evidence-precheck.txt`
 - `00-runtime-evidence-precheck.json`

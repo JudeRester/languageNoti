@@ -9,6 +9,9 @@
   },
   "scripts": {
     "dev": "tsx src/main.ts",
+    "diagnostics": "bash ./scripts/preflight-diagnostics.sh",
+    "static:audit": "bash ./scripts/static-contract-audit.sh",
+    "evidence:precheck": "bash ./scripts/runtime-evidence-precheck.sh",
     "preflight": "tsx src/jobs/preflight.ts",
     "plan:once": "tsx src/jobs/plan-once.ts",
     "send:once": "tsx src/jobs/send-once.ts",

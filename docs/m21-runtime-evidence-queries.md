@@ -14,17 +14,18 @@ CI now runs the core non-Telegram runtime gates. Use CI output as supporting evi
 
 Before collecting evidence on a local machine, run:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
+```bash
+./scripts/preflight-diagnostics.sh
 ```
 
 This diagnostic only identifies missing local prerequisites. Do not treat it as M21 evidence that migrations, Prisma model checks, build, tests, or Telegram smoke have passed.
 
 ## Assumptions
 
-- PowerShell shell
+- Bash shell
 - PostgreSQL reachable through `DATABASE_URL`
-- host `psql` is available on PATH, or the M23 Docker Compose PostgreSQL service is running
+- PostgreSQL 16 client `psql` is available on PATH
+- Docker may provide PostgreSQL, but evidence commands still use `DATABASE_URL` and host `psql`
 - One sandbox Telegram user is used for verification
 - Runtime secrets are never committed
 
@@ -32,14 +33,14 @@ This diagnostic only identifies missing local prerequisites. Do not treat it as 
 
 Create one local evidence folder per verification run:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1
+```bash
+./scripts/new-evidence-run.sh
 ```
 
 The script prints the created folder path. Use that path as `$evidence` for the rest of this document:
 
-```powershell
-$evidence = "evidence/mvp-YYYYMMDD-HHMMSS"
+```bash
+evidence="evidence/mvp-YYYYMMDD-HHMMSS"
 ```
 
 Do not commit evidence files if they contain Telegram ids, message ids, DB URLs, screenshots, or other pilot data.
@@ -50,19 +51,21 @@ The initializer writes commit metadata, git status, diagnostics output, and a ch
 
 For a wrapper that captures the repeatable command outputs below, use [M36 Runtime Evidence Capture](./m36-runtime-evidence-capture.md).
 
-After M82, profile-passing M37 evidence for send or exposure-once paths must come from `capture-runtime-evidence.ps1` so `runtime-capture-manifest.json` records the matching `includeSend` or `includeExposureOnce` flag and non-skipped zero-exit step records. The Tee-Object commands below are useful for manual diagnosis and SQL context, but they do not replace the manifest-backed capture when `-RequireSend`, `-RequireExposureOnce`, `pre-m42`, `pre-m20`, or `exposure-callback` is used.
+After M82, profile-passing M37 evidence for send or exposure-once paths must come from `capture-runtime-evidence.sh` so `runtime-capture-manifest.json` records the matching `includeSend` or `includeExposureOnce` flag and non-skipped zero-exit step records. The tee commands below are useful for manual diagnosis and SQL context, but they do not replace the manifest-backed capture when `--require-send`, `--require-exposure-once`, `pre-m42`, `pre-m20`, or `exposure-callback` is used.
 
 Run these first:
 
-```powershell
-npm install *>&1 | Tee-Object "$evidence/01-npm-install.txt"
-npm run prisma:validate *>&1 | Tee-Object "$evidence/02-prisma-validate.txt"
-npm run prisma:generate *>&1 | Tee-Object "$evidence/03-prisma-generate.txt"
-npm run prisma:migrate:deploy *>&1 | Tee-Object "$evidence/04-prisma-migrate-deploy.txt"
-npm run preflight *>&1 | Tee-Object "$evidence/05-preflight.txt"
-npm run build *>&1 | Tee-Object "$evidence/06-build.txt"
-npm test *>&1 | Tee-Object "$evidence/07-test.txt"
+```bash
+npm install 2>&1 | tee "$evidence/01-npm-install.txt"
+npm run prisma:validate 2>&1 | tee "$evidence/02-prisma-validate.txt"
+npm run prisma:generate 2>&1 | tee "$evidence/03-prisma-generate.txt"
+npm run prisma:migrate:deploy 2>&1 | tee "$evidence/04-prisma-migrate-deploy.txt"
+npm run preflight 2>&1 | tee "$evidence/05-preflight.txt"
+npm run build 2>&1 | tee "$evidence/06-build.txt"
+npm test 2>&1 | tee "$evidence/07-test.txt"
 ```
+
+For final reproducible evidence, commit `package-lock.json` and replace `npm install` with `npm ci`.
 
 Pass evidence:
 
@@ -85,8 +88,8 @@ Fail evidence:
 
 Start the bot in a separate terminal:
 
-```powershell
-npm run dev *>&1 | Tee-Object "$evidence/08-bot-dev.txt"
+```bash
+npm run dev 2>&1 | tee "$evidence/08-bot-dev.txt"
 ```
 
 From Telegram, run:
@@ -121,21 +124,15 @@ Save screenshots or redacted logs:
 
 Run planning:
 
-```powershell
-npm run plan:once *>&1 | Tee-Object "$evidence/11-plan-once.txt"
+```bash
+npm run plan:once 2>&1 | tee "$evidence/11-plan-once.txt"
 ```
 
 Run sending:
 
-```powershell
-.\scripts\check-sender-state.ps1 -OutputPath "$evidence\12-sender-state-before-send.txt"
-npm run send:once *>&1 | Tee-Object "$evidence/13-send-once.txt"
-```
-
-If host `psql` is not installed and the M23 Docker Compose database is running, use:
-
-```powershell
-.\scripts\check-sender-state.ps1 -UseDockerCompose -OutputPath "$evidence\12-sender-state-before-send.txt"
+```bash
+./scripts/check-sender-state.sh --output "$evidence/12-sender-state-before-send.txt"
+npm run send:once 2>&1 | tee "$evidence/13-send-once.txt"
 ```
 
 The M36 capture wrapper uses this no-conflict numbering for opt-in send capture:
@@ -148,8 +145,8 @@ Recurring scheduling is not part of this evidence pack. Use [M33 Scheduler Readi
 
 Optional combined run:
 
-```powershell
-npm run exposure:once *>&1 | Tee-Object "$evidence/38-exposure-once.txt"
+```bash
+npm run exposure:once 2>&1 | tee "$evidence/38-exposure-once.txt"
 ```
 
 Pass evidence:
@@ -158,35 +155,20 @@ Pass evidence:
 - Re-running `plan:once` for the same local date reports skipped existing batches instead of creating duplicates.
 - `send:once` sends due batches and reports sent/failed/no-due counts.
 - Re-running `send:once` does not resend already sent batches.
-- `check-sender-state.ps1` output is captured before sending and investigated if risk rows appear.
+- `check-sender-state.sh` output is captured before sending and investigated if risk rows appear.
 
 ## psql Setup
 
 Use the same `DATABASE_URL` as the app:
 
-```powershell
-psql $env:DATABASE_URL -c "select now();" *>&1 | Tee-Object "$evidence/14-db-connect.txt"
+```bash
+source ./scripts/load-env.sh .env
+psql "$PSQL_DATABASE_URL" -c "select now();" 2>&1 | tee "$evidence/14-db-connect.txt"
 ```
 
 If this fails, stop verification before any pilot send.
 
-If host `psql` is not available but Docker Compose PostgreSQL is running from M23, use this form for the SQL snippets below:
-
-```powershell
-docker compose exec -T postgres psql -U postgres -d language_noti -c "select now();" *>&1 | Tee-Object "$evidence/14-db-connect.txt"
-```
-
-For the rest of this document, replace:
-
-```powershell
-psql $env:DATABASE_URL -c "<sql>"
-```
-
-with:
-
-```powershell
-docker compose exec -T postgres psql -U postgres -d language_noti -c "<sql>"
-```
+Docker users use the same commands because the optional Compose service publishes PostgreSQL through the configured `DATABASE_URL`.
 
 ## Core State Snapshot
 
@@ -194,41 +176,41 @@ Save all snapshots after `/start`, after `plan:once`, after `send:once`, and aft
 
 Users and settings:
 
-```powershell
-psql $env:DATABASE_URL -c "select id, telegram_user_id, username, first_name, timezone, status, created_at, updated_at from users order by created_at desc limit 5;" *>&1 | Tee-Object "$evidence/15-users.txt"
-psql $env:DATABASE_URL -c "select user_id, daily_target_count, allowed_window_start, allowed_window_end, max_pings_per_day, batch_size_mode, batch_size_override, min_ping_interval_minutes, carryover_enabled from user_settings order by updated_at desc limit 5;" *>&1 | Tee-Object "$evidence/16-user-settings.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select id, telegram_user_id, username, first_name, timezone, status, created_at, updated_at from users order by created_at desc limit 5;" 2>&1 | tee "$evidence/15-users.txt"
+psql "$PSQL_DATABASE_URL" -c "select user_id, daily_target_count, allowed_window_start, allowed_window_end, max_pings_per_day, batch_size_mode, batch_size_override, min_ping_interval_minutes, carryover_enabled from user_settings order by updated_at desc limit 5;" 2>&1 | tee "$evidence/16-user-settings.txt"
 ```
 
 Vocabulary:
 
-```powershell
-psql $env:DATABASE_URL -c "select user_id, term, normalized_term, status, exposure_count, review_count, mistake_count, last_exposed_at, last_reviewed_at from vocabulary_items order by created_at desc limit 50;" *>&1 | Tee-Object "$evidence/17-vocabulary.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select user_id, term, normalized_term, status, exposure_count, review_count, mistake_count, last_exposed_at, last_reviewed_at from vocabulary_items order by created_at desc limit 50;" 2>&1 | tee "$evidence/17-vocabulary.txt"
 ```
 
 Daily state:
 
-```powershell
-psql $env:DATABASE_URL -c "select user_id, learning_date, target_count, exposed_count, reviewed_count, carryover_count, backlog_count, created_at, updated_at from daily_learning_states order by learning_date desc, updated_at desc;" *>&1 | Tee-Object "$evidence/18-daily-state.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select user_id, learning_date, target_count, exposed_count, reviewed_count, carryover_count, backlog_count, created_at, updated_at from daily_learning_states order by learning_date desc, updated_at desc;" 2>&1 | tee "$evidence/18-daily-state.txt"
 ```
 
 ## Planning Evidence
 
 Exposure batches:
 
-```powershell
-psql $env:DATABASE_URL -c "select id, user_id, learning_date, scheduled_for, scheduled_local_time, status, item_count, idempotency_key, sent_at, telegram_message_id, attempt_count, last_error from exposure_batches order by scheduled_for desc, created_at desc limit 50;" *>&1 | Tee-Object "$evidence/19-exposure-batches.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select id, user_id, learning_date, scheduled_for, scheduled_local_time, status, item_count, idempotency_key, sent_at, telegram_message_id, attempt_count, last_error from exposure_batches order by scheduled_for desc, created_at desc limit 50;" 2>&1 | tee "$evidence/19-exposure-batches.txt"
 ```
 
 Batch items:
 
-```powershell
-psql $env:DATABASE_URL -c "select batch_id, sequence, vocabulary_item_id, source, term_snapshot, meaning_snapshot from exposure_batch_items order by batch_id, sequence limit 100;" *>&1 | Tee-Object "$evidence/20-exposure-batch-items.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select batch_id, sequence, vocabulary_item_id, source, term_snapshot, meaning_snapshot from exposure_batch_items order by batch_id, sequence limit 100;" 2>&1 | tee "$evidence/20-exposure-batch-items.txt"
 ```
 
 Duplicate planning check:
 
-```powershell
-psql $env:DATABASE_URL -c "select idempotency_key, count(*) as count from exposure_batches group by idempotency_key having count(*) > 1;" *>&1 | Tee-Object "$evidence/21-duplicate-batches.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select idempotency_key, count(*) as count from exposure_batches group by idempotency_key having count(*) > 1;" 2>&1 | tee "$evidence/21-duplicate-batches.txt"
 ```
 
 Pass evidence:
@@ -241,27 +223,27 @@ Pass evidence:
 
 Exposure events:
 
-```powershell
-psql $env:DATABASE_URL -c "select batch_id, sequence, vocabulary_item_id, status, sent_at, opened_at, telegram_message_id from exposure_events order by sent_at desc nulls last, created_at desc limit 100;" *>&1 | Tee-Object "$evidence/22-exposure-events.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select batch_id, sequence, vocabulary_item_id, status, sent_at, opened_at, telegram_message_id from exposure_events order by sent_at desc nulls last, created_at desc limit 100;" 2>&1 | tee "$evidence/22-exposure-events.txt"
 ```
 
 Duplicate send check:
 
-```powershell
-psql $env:DATABASE_URL -c "select id, user_id, learning_date, status, sent_at, telegram_message_id, attempt_count from exposure_batches where status = 'sent' order by sent_at desc;" *>&1 | Tee-Object "$evidence/23-sent-batches.txt"
-psql $env:DATABASE_URL -c "select telegram_message_id, count(*) as count from exposure_batches where telegram_message_id is not null group by telegram_message_id having count(*) > 1;" *>&1 | Tee-Object "$evidence/24-duplicate-telegram-message-ids.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select id, user_id, learning_date, status, sent_at, telegram_message_id, attempt_count from exposure_batches where status = 'sent' order by sent_at desc;" 2>&1 | tee "$evidence/23-sent-batches.txt"
+psql "$PSQL_DATABASE_URL" -c "select telegram_message_id, count(*) as count from exposure_batches where telegram_message_id is not null group by telegram_message_id having count(*) > 1;" 2>&1 | tee "$evidence/24-duplicate-telegram-message-ids.txt"
 ```
 
 Allowed-window check:
 
-```powershell
-psql $env:DATABASE_URL -c "select b.id, b.learning_date, b.scheduled_local_time, s.allowed_window_start, s.allowed_window_end from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' and (b.scheduled_local_time < s.allowed_window_start or b.scheduled_local_time > s.allowed_window_end) order by b.sent_at desc;" *>&1 | Tee-Object "$evidence/25-window-violations.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select b.id, b.learning_date, b.scheduled_local_time, s.allowed_window_start, s.allowed_window_end from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' and (b.scheduled_local_time < s.allowed_window_start or b.scheduled_local_time > s.allowed_window_end) order by b.sent_at desc;" 2>&1 | tee "$evidence/25-window-violations.txt"
 ```
 
 Max-pings check:
 
-```powershell
-psql $env:DATABASE_URL -c "select b.user_id, b.learning_date, count(*) as sent_count, max(s.max_pings_per_day) as max_pings_per_day from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' group by b.user_id, b.learning_date having count(*) > max(s.max_pings_per_day) order by b.learning_date desc;" *>&1 | Tee-Object "$evidence/26-max-pings-violations.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select b.user_id, b.learning_date, count(*) as sent_count, max(s.max_pings_per_day) as max_pings_per_day from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' group by b.user_id, b.learning_date having count(*) > max(s.max_pings_per_day) order by b.learning_date desc;" 2>&1 | tee "$evidence/26-max-pings-violations.txt"
 ```
 
 Pass evidence:
@@ -275,8 +257,8 @@ Pass evidence:
 
 Opened events:
 
-```powershell
-psql $env:DATABASE_URL -c "select batch_id, count(*) as item_count, count(opened_at) as opened_count, min(opened_at) as first_opened_at, max(opened_at) as last_opened_at from exposure_events group by batch_id order by last_opened_at desc nulls last;" *>&1 | Tee-Object "$evidence/27-opened-events.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select batch_id, count(*) as item_count, count(opened_at) as opened_count, min(opened_at) as first_opened_at, max(opened_at) as last_opened_at from exposure_events group by batch_id order by last_opened_at desc nulls last;" 2>&1 | tee "$evidence/27-opened-events.txt"
 ```
 
 Pass evidence:
@@ -293,21 +275,21 @@ Save Telegram screenshots or redacted logs as:
 
 Review sessions:
 
-```powershell
-psql $env:DATABASE_URL -c "select id, user_id, source_exposure_batch_id, status, item_count, current_sequence, started_at, ended_at, expires_at, last_interaction_at, telegram_message_id from review_sessions order by started_at desc limit 50;" *>&1 | Tee-Object "$evidence/28-review-sessions.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select id, user_id, source_exposure_batch_id, status, item_count, current_sequence, started_at, ended_at, expires_at, last_interaction_at, telegram_message_id from review_sessions order by started_at desc limit 50;" 2>&1 | tee "$evidence/28-review-sessions.txt"
 ```
 
 Review items and answers:
 
-```powershell
-psql $env:DATABASE_URL -c "select review_session_id, sequence, vocabulary_item_id, hint_used, first_interaction_at, term_snapshot, meaning_snapshot from review_session_items order by review_session_id, sequence limit 100;" *>&1 | Tee-Object "$evidence/29-review-items.txt"
-psql $env:DATABASE_URL -c "select review_session_id, sequence, vocabulary_item_id, result, response_time_ms, hint_used, answered_at from review_answers order by answered_at desc limit 100;" *>&1 | Tee-Object "$evidence/30-review-answers.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select review_session_id, sequence, vocabulary_item_id, hint_used, first_interaction_at, term_snapshot, meaning_snapshot from review_session_items order by review_session_id, sequence limit 100;" 2>&1 | tee "$evidence/29-review-items.txt"
+psql "$PSQL_DATABASE_URL" -c "select review_session_id, sequence, vocabulary_item_id, result, response_time_ms, hint_used, answered_at from review_answers order by answered_at desc limit 100;" 2>&1 | tee "$evidence/30-review-answers.txt"
 ```
 
 Duplicate answer check:
 
-```powershell
-psql $env:DATABASE_URL -c "select review_session_id, sequence, count(*) as count from review_answers group by review_session_id, sequence having count(*) > 1;" *>&1 | Tee-Object "$evidence/31-duplicate-review-answers.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select review_session_id, sequence, count(*) as count from review_answers group by review_session_id, sequence having count(*) > 1;" 2>&1 | tee "$evidence/31-duplicate-review-answers.txt"
 ```
 
 Pass evidence:
@@ -325,14 +307,14 @@ Save Telegram screenshots or redacted logs as:
 
 Recent weak answers:
 
-```powershell
-psql $env:DATABASE_URL -c "select vocabulary_item_id, result, answered_at from review_answers where result in ('unsure', 'unknown') order by answered_at desc limit 50;" *>&1 | Tee-Object "$evidence/32-weak-review-answers.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select vocabulary_item_id, result, answered_at from review_answers where result in ('unsure', 'unknown') order by answered_at desc limit 50;" 2>&1 | tee "$evidence/32-weak-review-answers.txt"
 ```
 
 Next plan candidates:
 
-```powershell
-psql $env:DATABASE_URL -c "select bi.batch_id, b.learning_date, bi.sequence, bi.vocabulary_item_id, bi.term_snapshot, bi.source from exposure_batch_items bi join exposure_batches b on b.id = bi.batch_id order by b.learning_date desc, bi.sequence limit 100;" *>&1 | Tee-Object "$evidence/33-next-plan-items.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select bi.batch_id, b.learning_date, bi.sequence, bi.vocabulary_item_id, bi.term_snapshot, bi.source from exposure_batch_items bi join exposure_batches b on b.id = bi.batch_id order by b.learning_date desc, bi.sequence limit 100;" 2>&1 | tee "$evidence/33-next-plan-items.txt"
 ```
 
 Pass evidence:
@@ -344,26 +326,26 @@ Pass evidence:
 
 Active days:
 
-```powershell
-psql $env:DATABASE_URL -c "select user_id, count(distinct learning_date) as active_days from exposure_batches where status = 'sent' group by user_id;" *>&1 | Tee-Object "$evidence/34-active-days.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select user_id, count(distinct learning_date) as active_days from exposure_batches where status = 'sent' group by user_id;" 2>&1 | tee "$evidence/34-active-days.txt"
 ```
 
 Delivery reliability:
 
-```powershell
-psql $env:DATABASE_URL -c "select user_id, count(*) filter (where status = 'sent') as sent_batches, count(*) filter (where scheduled_for <= now()) as due_batches from exposure_batches group by user_id;" *>&1 | Tee-Object "$evidence/35-delivery-reliability.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select user_id, count(*) filter (where status = 'sent') as sent_batches, count(*) filter (where scheduled_for <= now()) as due_batches from exposure_batches group by user_id;" 2>&1 | tee "$evidence/35-delivery-reliability.txt"
 ```
 
 Review start and completion:
 
-```powershell
-psql $env:DATABASE_URL -c "select rs.user_id, count(distinct rs.id) as review_sessions, count(rsi.id) as review_items, count(ra.id) as review_answers from review_sessions rs left join review_session_items rsi on rsi.review_session_id = rs.id left join review_answers ra on ra.review_session_id = rs.id group by rs.user_id;" *>&1 | Tee-Object "$evidence/36-review-completion.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select rs.user_id, count(distinct rs.id) as review_sessions, count(rsi.id) as review_items, count(ra.id) as review_answers from review_sessions rs left join review_session_items rsi on rsi.review_session_id = rs.id left join review_answers ra on ra.review_session_id = rs.id group by rs.user_id;" 2>&1 | tee "$evidence/36-review-completion.txt"
 ```
 
 Backlog trend:
 
-```powershell
-psql $env:DATABASE_URL -c "select user_id, learning_date, target_count, exposed_count, reviewed_count, carryover_count, backlog_count from daily_learning_states order by user_id, learning_date;" *>&1 | Tee-Object "$evidence/37-backlog-trend.txt"
+```bash
+psql "$PSQL_DATABASE_URL" -c "select user_id, learning_date, target_count, exposed_count, reviewed_count, carryover_count, backlog_count from daily_learning_states order by user_id, learning_date;" 2>&1 | tee "$evidence/37-backlog-trend.txt"
 ```
 
 ## Final Decision Inputs

@@ -10,45 +10,45 @@ This audit is read-only. It does not prove the Telegram MVP is complete; it only
 
 ## Command
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS"
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS"
 ```
 
 Require send evidence:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --require-send
 ```
 
 Require Telegram screenshots or logs before M42 review:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequireDataNotice -RequireStopDrill
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --require-send --require-telegram-smoke --require-data-notice --require-stop-drill
 ```
 
 Final pre-M20 audit after M42 and M20 decision are filled:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireSend -RequireTelegramSmoke -RequirePilotDecision -RequireDataNotice -RequireDecisionMatrix -RequireStopDrill
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --require-send --require-telegram-smoke --require-pilot-decision --require-data-notice --require-decision-matrix --require-stop-drill
 ```
 
 JSON output:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Json
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --json
 ```
 
 Named profiles:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pre-m42
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pre-m20
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile sender-risk
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile db-evidence
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile exposure-callback
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile pilot-daily -WarnOnly
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile post-pilot -WarnOnly
+```bash
+./scripts/audit-evidence-pack.sh --list-profiles
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --profile pre-m42
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --profile pre-m20
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --profile sender-risk
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --profile db-evidence
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --profile exposure-callback
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --profile pilot-daily --warn-only
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --profile post-pilot --warn-only
 ```
 
 See [M47 Evidence Audit Profiles](./m47-evidence-audit-profiles.md).
@@ -77,7 +77,7 @@ Always checks:
 - `"ok": true` in `05-preflight.txt`
 - unchecked checklist items as warnings by default
 
-With `-Profile pre-m42`:
+With `--profile pre-m42`:
 
 - passed runtime precheck and blocker-card status
 - send evidence
@@ -87,7 +87,7 @@ With `-Profile pre-m42`:
 - data notice evidence
 - stop drill evidence
 
-With `-Profile pre-m20`:
+With `--profile pre-m20`:
 
 - passed runtime precheck and blocker-card status
 - send evidence
@@ -99,28 +99,28 @@ With `-Profile pre-m20`:
 - operator decision matrix
 - stop drill evidence
 
-With `-Profile db-evidence`:
+With `--profile db-evidence`:
 
 - M21 DB files `14` through `33`
 
-With `-Profile sender-risk`:
+With `--profile sender-risk`:
 
 - stop drill evidence
 - sender recovery note
 
-With `-Profile pilot-daily`:
+With `--profile pilot-daily`:
 
 - daily pilot log
 - final pilot metrics
 
-With `-Profile post-pilot`:
+With `--profile post-pilot`:
 
 - pilot decision record
 - daily pilot log
 - final pilot metrics
 - M21 pilot metric files `34` through `37`
 
-With `-Profile exposure-callback`:
+With `--profile exposure-callback`:
 
 - passed runtime precheck and blocker-card status
 - send evidence
@@ -128,11 +128,11 @@ With `-Profile exposure-callback`:
 - Telegram smoke evidence
 - callback smoke evidence
 
-With the default audit or `-Profile runtime-base`:
+With the default audit or `--profile runtime-base`:
 
 - passed runtime precheck and blocker-card status
 
-With `-RequireSend`:
+With `--require-send`:
 
 - `11-plan-once.txt`
 - `12-sender-state-before-send.txt`
@@ -141,24 +141,24 @@ With `-RequireSend`:
 - passing `plan once`, `sender state before send`, and `send once` steps in `runtime-capture-manifest.json`
 - no `sent_unrecorded`, `failed_unrecorded`, or positive `unrecordedCount` in `13-send-once.txt`
 
-With `-RequireExposureOnce`:
+With `--require-exposure-once`:
 
 - `38-exposure-once.txt`
 - `includeExposureOnce: true` in `runtime-capture-manifest.json`
 - a passing `exposure once -> 38-exposure-once.txt` step in `runtime-capture-manifest.json`
 - no `sent_unrecorded`, `failed_unrecorded`, or positive `unrecordedCount` in `38-exposure-once.txt`
 
-With `-RequireTelegramSmoke`:
+With `--require-telegram-smoke`:
 
 - `09-telegram-command-smoke.*`
 - `10-telegram-settings-remove-pause.*`
 
-With `-RequireCallbackSmoke`:
+With `--require-callback-smoke`:
 
 - `39-exposure-callback-smoke.*`
 - `40-review-callback-smoke.*`
 
-With `-RequireDbEvidence`:
+With `--require-db-evidence`:
 
 - `14-db-connect.txt`
 - `15-users.txt`
@@ -181,46 +181,46 @@ With `-RequireDbEvidence`:
 - `32-weak-review-answers.txt`
 - `33-next-plan-items.txt`
 
-With `-RequirePilotDecision`:
+With `--require-pilot-decision`:
 
 - a local decision or go/no-go note
 
-With `-RequireDataNotice`:
+With `--require-data-notice`:
 
 - `DATA-NOTICE.md` or another data notice evidence file
 
-With `-RequireDecisionMatrix`:
+With `--require-decision-matrix`:
 
 - `M42-OPERATOR-MATRIX.md` or another operator matrix file
 
-With `-RequireStopDrill`:
+With `--require-stop-drill`:
 
 - `STOP-DRILL.md` or another stop drill file
 
-With `-RequireSenderRecoveryNote`:
+With `--require-sender-recovery-note`:
 
 - `SENDER-RECOVERY-NOTE.md` or another sender recovery note file
 
-With `-RequireDailyPilotLog`:
+With `--require-daily-pilot-log`:
 
 - `M46-DAILY-PILOT-LOG.md` or another daily pilot log file
 
-With `-RequireFinalMetrics`:
+With `--require-final-metrics`:
 
 - `M46-FINAL-METRICS.md` or another final pilot metrics file
 
-With `-RequirePilotMetrics`:
+With `--require-pilot-metrics`:
 
 - `34-active-days.txt`
 - `35-delivery-reliability.txt`
 - `36-review-completion.txt`
 - `37-backlog-trend.txt`
 
-With `-Strict`, unchecked checklist items become failures.
+With `--strict`, unchecked checklist items become failures.
 
-With `-AllowSkipInstall`, a missing `01-npm-install.txt` is reported as a warning instead of a required failure.
+With `--allow-skip-install`, a missing `01-npm-install.txt` is reported as a warning instead of a required failure.
 
-With `-WarnOnly`, the audit prints failures without returning a failing exit code.
+With `--warn-only`, the audit prints failures without returning a failing exit code.
 
 When required failures are present, the text output includes a `Next actions for required failures` section.
 JSON output includes the same guidance as `nextActions`.

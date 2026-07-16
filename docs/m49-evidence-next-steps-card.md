@@ -6,7 +6,7 @@ Status: draft
 
 Reduce runtime-day context switching by placing a compact operator command card inside each generated evidence folder.
 
-M40 keeps the canonical command path in `NEXT-RUNTIME-STEPS.md`. M49 makes `scripts/new-evidence-run.ps1` copy the immediate command sequence into the new evidence run as `NEXT-STEPS.md`.
+M40 keeps the canonical command path in `NEXT-RUNTIME-STEPS.md`. M49 makes `scripts/new-evidence-run.sh` copy the immediate command sequence into the new evidence run as `NEXT-STEPS.md`.
 
 ## Generated File
 
@@ -26,17 +26,17 @@ The card includes:
 - runtime evidence precheck command
 - runtime capture command
 - Telegram command smoke checklist
-- send capture commands for host `psql` and Docker Compose paths
+- send capture commands using host `psql` and `DATABASE_URL`
 - callback/template fill reminders
-- M48 `-ListProfiles` command
+- M48 `--list-profiles` command
 - pre-M42, pre-M20, and post-pilot audit commands
 
 ## When To Use
 
 After creating an evidence folder:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime
+```bash
+./scripts/new-evidence-run.sh --name runtime
 ```
 
 Open the generated `NEXT-STEPS.md` and follow it as the local operator card for that evidence folder.

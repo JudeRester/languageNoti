@@ -10,7 +10,7 @@ This is useful in the current workspace because PostgreSQL and Prisma runtime co
 
 ## Behavior
 
-`scripts/static-contract-audit.ps1` now checks the initial migration SQL for:
+`scripts/static-contract-audit.sh` now checks the initial migration SQL for:
 
 - required `CREATE TYPE` enum statements
 - required `CREATE TABLE` statements

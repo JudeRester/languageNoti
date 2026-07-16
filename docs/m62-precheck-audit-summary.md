@@ -10,7 +10,7 @@ M61 preserved the precheck files inside each generated evidence folder. M62 make
 
 ## Behavior
 
-`scripts/audit-evidence-pack.ps1` now reports:
+`scripts/audit-evidence-pack.sh` now reports:
 
 - whether the precheck JSON parsed
 - whether the precheck reported `ok=true`

@@ -1,18 +1,19 @@
 # Verification Gates
 
-Status: draft
+Status: active — Linux/Bash runtime standard
 
 ## Purpose
 
 Define the evidence required before calling the Telegram SRS bot MVP complete enough for a 1-user pilot.
 
-This document reflects the current implementation and evidence tooling through M77:
+This document reflects the current implementation and Linux evidence tooling:
 
 - User commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
 - Compatibility alias: `/archive` may behave like `/remove`, but it is not required MVP evidence
 - Exposure review starts from Telegram exposure CTA callbacks, not from a standalone `/review` command
-- Runtime verification is still pending because the current workspace does not expose Node.js/npm, Docker/PostgreSQL, or a Telegram sandbox bot
+- Runtime verification is still pending because the current workspace lacks Node.js/npm, a confirmed PostgreSQL server connection, `.env`, and a Telegram sandbox token
 - Evidence tooling now includes M30, M34, M36, M37, M42-M49, and M59-M81 helpers, but these helpers do not replace real runtime or Telegram evidence
+- Docker is optional and does not participate in the pass/fail decision
 
 ## Evidence Levels
 
@@ -22,7 +23,7 @@ This document reflects the current implementation and evidence tooling through M
 - DB evidence: redacted SQL snapshots from the runtime database
 - Pilot evidence: 7-day operator notes and metrics after M18 and M20 pass
 
-Diagnostics from `scripts/preflight-diagnostics.ps1` are blocker triage only. They do not prove runtime readiness.
+Diagnostics from `scripts/preflight-diagnostics.sh` are blocker triage only. They do not prove runtime readiness.
 
 ## MVP Completion Rule
 
@@ -48,7 +49,7 @@ Required evidence:
 - `npm test` exits 0.
 - The commit hash is recorded with the evidence.
 - Runtime capture starts from a clean `git status --short`, unless explicitly marked as a non-passing dirty debug capture.
-- `scripts/runtime-evidence-precheck.ps1` has no required failures before capture starts.
+- `scripts/runtime-evidence-precheck.sh` has no required failures before capture starts.
 - Generated evidence folders preserve `00-runtime-evidence-precheck.*` triage outputs.
 - Existing evidence folders can refresh `00-runtime-evidence-precheck.*` and `RUNTIME-BLOCKERS.md` after blockers are fixed.
 - Runtime precheck next-step output includes blocker refresh before runtime capture.
@@ -77,7 +78,7 @@ Current status:
 
 - Not proven in this workspace. Node.js/npm are not on PATH.
 - Runtime evidence capture now fails dirty worktrees before running runtime commands.
-- Runtime evidence precheck fails in this workspace until Node.js/npm/Docker/.env and a clean worktree are available.
+- Runtime evidence precheck fails in this workspace until Node.js/npm/`.env`, a reachable PostgreSQL 16 database, and a clean worktree are available.
 
 ## Gate B: User Command Loop
 
@@ -254,14 +255,14 @@ Stop the pilot and pause the user if any item happens:
 Use these documents as the authoritative collection flow:
 
 - `docs/m23-local-runtime-bootstrap.md`: local runtime setup
-- `scripts/preflight-diagnostics.ps1`: prerequisite diagnostics only
-- `scripts/static-contract-audit.ps1`: static repository contract triage only
-- `scripts/new-evidence-run.ps1`: local evidence folder initializer
+- `scripts/preflight-diagnostics.sh`: prerequisite diagnostics only
+- `scripts/static-contract-audit.sh`: static repository contract triage only
+- `scripts/new-evidence-run.sh`: local evidence folder initializer
 - generated `NEXT-STEPS.md`: local evidence-folder operator card
 - generated `RUNTIME-BLOCKERS.md`: local runtime blocker handoff card
-- `scripts/capture-runtime-evidence.ps1`: repeatable runtime command capture
-- `scripts/check-sender-state.ps1`: read-only pre-send sender state diagnostic
-- `scripts/audit-evidence-pack.ps1`: read-only evidence folder audit
+- `scripts/capture-runtime-evidence.sh`: repeatable runtime command capture
+- `scripts/check-sender-state.sh`: read-only pre-send sender state diagnostic
+- `scripts/audit-evidence-pack.sh`: read-only evidence folder audit
 - `docs/m21-runtime-evidence-queries.md`: command and SQL evidence pack
 - `docs/m36-runtime-evidence-capture.md`: capture wrapper instructions
 - `docs/m37-evidence-pack-audit.md`: evidence audit instructions

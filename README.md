@@ -2,70 +2,21 @@
 
 Status: MVP implementation is present, but runtime and pilot evidence are still missing.
 
-This project is a Telegram-based SRS word learning bot. The v0.1 goal is a reliable exposure loop:
+This project is a Telegram-based SRS word-learning bot. The v0.1 loop is:
 
 ```text
 Exposure -> optional Review -> records -> carryover/backlog -> next exposure plan
 ```
 
-The project is optimized for notification-triggered reading exposure first. Review sessions are explicit and optional; response time is measured only inside Review.
-
-## Start Here
-
-- Current runtime checklist: [NEXT-RUNTIME-STEPS.md](./NEXT-RUNTIME-STEPS.md)
-- MVP readiness snapshot: [docs/m38-mvp-readiness-snapshot.md](./docs/m38-mvp-readiness-snapshot.md)
-- Pre-M20 decision matrix: [docs/m42-pre-m20-operator-decision-matrix.md](./docs/m42-pre-m20-operator-decision-matrix.md)
-- Evidence next-steps card: [docs/m49-evidence-next-steps-card.md](./docs/m49-evidence-next-steps-card.md)
-- Product overview: [Projects/Telegram SRS Bot/Overview.md](./Projects/Telegram%20SRS%20Bot/Overview.md)
-- Stack rationale: [Projects/Telegram SRS Bot/Technical Architecture.md](./Projects/Telegram%20SRS%20Bot/Technical%20Architecture.md)
-- Verification gates: [Projects/Telegram SRS Bot/Verification Gates.md](./Projects/Telegram%20SRS%20Bot/Verification%20Gates.md)
-- Verification refresh: [docs/m50-verification-gates-refresh.md](./docs/m50-verification-gates-refresh.md)
-- Unrecorded send outcomes: [docs/m51-unrecorded-send-outcome.md](./docs/m51-unrecorded-send-outcome.md)
-- Exposure once unrecorded exit: [docs/m52-exposure-once-unrecorded-exit.md](./docs/m52-exposure-once-unrecorded-exit.md)
-- Capture manifest on failure: [docs/m53-capture-manifest-on-failure.md](./docs/m53-capture-manifest-on-failure.md)
-- Unrecorded stop rule sync: [docs/m54-unrecorded-stop-rule-sync.md](./docs/m54-unrecorded-stop-rule-sync.md)
-- Review CTA opened gate: [docs/m55-review-cta-opened-gate.md](./docs/m55-review-cta-opened-gate.md)
-- Review transition guard: [docs/m56-review-transition-guard.md](./docs/m56-review-transition-guard.md)
-- Review answer atomic transition: [docs/m57-review-answer-atomic-transition.md](./docs/m57-review-answer-atomic-transition.md)
-- Review repository contract trim: [docs/m58-review-repository-contract-trim.md](./docs/m58-review-repository-contract-trim.md)
-- Runtime capture clean worktree: [docs/m59-runtime-capture-clean-worktree.md](./docs/m59-runtime-capture-clean-worktree.md)
-- Runtime evidence precheck: [docs/m60-runtime-evidence-precheck.md](./docs/m60-runtime-evidence-precheck.md)
-- Evidence precheck capture: [docs/m61-evidence-precheck-capture.md](./docs/m61-evidence-precheck-capture.md)
-- Precheck audit summary: [docs/m62-precheck-audit-summary.md](./docs/m62-precheck-audit-summary.md)
-- Precheck action hints: [docs/m63-precheck-action-hints.md](./docs/m63-precheck-action-hints.md)
-- Runtime blocker card: [docs/m64-runtime-blocker-card.md](./docs/m64-runtime-blocker-card.md)
-- Readiness snapshot refresh: [docs/m65-readiness-snapshot-refresh.md](./docs/m65-readiness-snapshot-refresh.md)
-- Static contract audit: [docs/m66-static-contract-audit.md](./docs/m66-static-contract-audit.md)
-- Static audit runbook surface: [docs/m67-static-audit-runbook-surface.md](./docs/m67-static-audit-runbook-surface.md)
-- Migration static guardrail: [docs/m68-migration-static-guardrail.md](./docs/m68-migration-static-guardrail.md)
-- Static audit summary: [docs/m69-static-audit-summary.md](./docs/m69-static-audit-summary.md)
-- Audit next actions: [docs/m70-audit-next-actions.md](./docs/m70-audit-next-actions.md)
-- DB evidence audit: [docs/m71-db-evidence-audit.md](./docs/m71-db-evidence-audit.md)
-- Post-pilot metrics audit: [docs/m72-post-pilot-metrics-audit.md](./docs/m72-post-pilot-metrics-audit.md)
-- Bot command surface audit: [docs/m73-bot-command-surface-audit.md](./docs/m73-bot-command-surface-audit.md)
-- Planner policy static audit: [docs/m74-planner-policy-static-audit.md](./docs/m74-planner-policy-static-audit.md)
-- Sender safety static audit: [docs/m75-sender-safety-static-audit.md](./docs/m75-sender-safety-static-audit.md)
-- Review callback static audit: [docs/m76-review-callback-static-audit.md](./docs/m76-review-callback-static-audit.md)
-- Callback smoke audit: [docs/m77-callback-smoke-audit.md](./docs/m77-callback-smoke-audit.md)
-- Operator callback evidence alignment: [docs/m78-operator-callback-evidence-alignment.md](./docs/m78-operator-callback-evidence-alignment.md)
-- Runtime blocker source summary: [docs/m79-runtime-blocker-source-summary.md](./docs/m79-runtime-blocker-source-summary.md)
-- Precheck refresh handoff alignment: [docs/m80-precheck-refresh-handoff-alignment.md](./docs/m80-precheck-refresh-handoff-alignment.md)
-- Precheck blocker audit gate: [docs/m81-precheck-blocker-audit-gate.md](./docs/m81-precheck-blocker-audit-gate.md)
-- Exposure once manifest audit: [docs/m82-exposure-once-manifest-audit.md](./docs/m82-exposure-once-manifest-audit.md)
-- Manifest next actions: [docs/m83-manifest-next-actions.md](./docs/m83-manifest-next-actions.md)
-- Manual command manifest alignment: [docs/m84-manual-command-manifest-alignment.md](./docs/m84-manual-command-manifest-alignment.md)
-- Runtime manifest provenance: [docs/m85-runtime-manifest-provenance.md](./docs/m85-runtime-manifest-provenance.md)
-- Manifest provenance next actions: [docs/m86-manifest-provenance-next-actions.md](./docs/m86-manifest-provenance-next-actions.md)
-
-Some older Obsidian notes may render poorly in non-UTF-8 terminals. For execution, prefer the current root README, `NEXT-RUNTIME-STEPS.md`, and `docs/` runbooks.
+Review is explicit and optional. Response time is measured only after the user starts Review.
 
 ## Current Go/No-Go
 
-Do not start the 1-user pilot yet.
+- Do not start the 1-user pilot yet.
+- Do not enable recurring scheduling yet.
+- Use manual `plan:once` and `send:once` until the runtime, Telegram, M20, and M33 gates pass.
 
-Do not enable recurring scheduling yet.
-
-The next real-world action is:
+The next real-world path is:
 
 ```text
 M23 -> M36 -> M18 -> M37 -> M42 -> M20 -> M46 -> M6
@@ -73,42 +24,109 @@ M23 -> M36 -> M18 -> M37 -> M42 -> M20 -> M46 -> M6
 
 Use [NEXT-RUNTIME-STEPS.md](./NEXT-RUNTIME-STEPS.md) for the copy-ready command path.
 
-## Required Local Runtime
+## Runtime Standard
 
-The current Codex workspace may not expose these tools. A real runtime machine needs:
+Linux is the canonical development and operator environment. Commands and evidence tooling target Bash, not PowerShell.
 
+Required:
+
+- Linux, validated on Ubuntu 24.04 LTS
+- Bash 5+
 - Node.js 22+
 - npm 10+
-- Docker with Docker Compose
+- PostgreSQL 16 reachable through `DATABASE_URL`
+- PostgreSQL 16 client (`psql`) on `PATH`
+- `jq` 1.6+
+- Git
 - network access
 - Telegram sandbox bot token
-- local PostgreSQL database, preferably through Docker Compose
 
-## Common Commands
+Docker is optional. It may provide a local PostgreSQL instance through `docker-compose.yml`, but the application and evidence scripts only require a reachable PostgreSQL database and host `psql`.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
-npm run db:up
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime
-# then follow evidence\mvp-YYYYMMDD-HHMMSS-runtime\NEXT-STEPS.md
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile pre-m20
+See [Linux Runtime Standard](./docs/linux-runtime-standard.md) for the decision and current environment evaluation.
+See [PostgreSQL Account Setup](./docs/postgresql-account-setup.md) before filling `DATABASE_URL`.
+
+## Quick Start
+
+```bash
+cp .env.example .env
+${EDITOR:-vi} .env
+source ./scripts/load-env.sh .env
+
+./scripts/preflight-diagnostics.sh
+./scripts/static-contract-audit.sh
+./scripts/runtime-evidence-precheck.sh
 ```
 
-These commands are evidence only when they run against the intended commit, database, and sandbox Telegram bot.
+Provide PostgreSQL using either an existing host/remote PostgreSQL 16 database or optional Docker Compose:
+
+```bash
+# Existing host or remote PostgreSQL
+pg_isready -d "$PSQL_DATABASE_URL"
+psql "$PSQL_DATABASE_URL" -XAtqc 'select version();'
+
+# Optional local Docker path
+npm run db:up
+```
+
+Then run the application gates:
+
+```bash
+# Use npm ci after package-lock.json is committed; otherwise npm install.
+npm install
+npm run prisma:validate
+npm run prisma:generate
+npm run prisma:migrate:deploy
+npm run preflight
+npm run build
+npm test
+```
+
+## Common Runtime Commands
+
+```bash
+./scripts/new-evidence-run.sh --name runtime
+evidence="evidence/mvp-YYYYMMDD-HHMMSS-runtime"
+
+./scripts/update-runtime-blockers.sh --evidence-path "$evidence"
+./scripts/capture-runtime-evidence.sh --evidence-path "$evidence" --redact
+./scripts/audit-evidence-pack.sh --list-profiles
+./scripts/audit-evidence-pack.sh --evidence-path "$evidence" --profile pre-m20
+```
+
+## Implemented Surface
+
+- `/start`, `/help`, `/add`, `/remove`, `/archive`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
+- user, settings, and vocabulary persistence
+- daily exposure planning and persisted batches
+- send-once path with DB claim and lock-owner guards
+- exposure-read and Review CTA callbacks
+- persisted Review sessions and answers
+- daily counters, carryover/backlog, and weak-review priority
+- runtime preflight, sender-state diagnostics, evidence capture, and audit profiles
+
+The application process starts Telegram polling only. Recurring planner/sender scheduling remains intentionally disconnected until readiness gates pass.
 
 ## Safety Rules
 
-- Never commit `.env`.
-- Never commit `evidence/`.
-- Keep `git status --short` clean before collecting runtime evidence.
-- Stop before any Telegram send if preflight, build, tests, migrations, sender diagnostics, or M37 audit fail.
-- Stop before any further Telegram send if `send:once` or `exposure:once` reports an unrecorded outcome.
-- Send a data notice to the pilot user before treating M20 as passed.
-- Keep recurring scheduling off until M33 scheduler readiness is accepted with evidence.
+- Never commit `.env` or `evidence/`.
+- Capture passing evidence only from a clean worktree.
+- Stop before Telegram send if preflight, migrations, build, tests, sender diagnostics, or evidence audit fails.
+- Stop after any `sent_unrecorded` or `failed_unrecorded` outcome.
+- Send the pilot data notice before M20 can pass.
+- Keep recurring scheduling off until M33 is accepted with runtime evidence.
+
+## Main References
+
+- [Next Runtime Steps](./NEXT-RUNTIME-STEPS.md)
+- [Linux Runtime Standard](./docs/linux-runtime-standard.md)
+- [PostgreSQL Account Setup](./docs/postgresql-account-setup.md)
+- [MVP Readiness Snapshot](./docs/m38-mvp-readiness-snapshot.md)
+- [MVP Smoke Checklist](./docs/m18-mvp-smoke-checklist.md)
+- [Pilot Readiness Gate](./docs/m20-pilot-readiness-gate.md)
+- [Runtime Evidence Queries](./docs/m21-runtime-evidence-queries.md)
+- [Evidence Audit](./docs/m37-evidence-pack-audit.md)
+- [Scheduler Readiness](./docs/m33-scheduler-readiness-decision.md)
 
 ## Stack
 
@@ -119,6 +137,5 @@ These commands are evidence only when they run against the intended commit, data
 - Prisma
 - Vitest
 - tsx
-- Docker Compose PostgreSQL for local runtime
 
-The stack is selected for delivery correctness, state recovery, duplicate-send prevention, and pilot evidence rather than UI breadth.
+The stack prioritizes delivery correctness, state recovery, and duplicate-send prevention over UI breadth.

@@ -17,11 +17,11 @@ If Telegram accepts a message but the database write that marks the batch as sen
 
 The sender runner counts these as `unrecordedCount` and stops draining more batches. `send:once` and `exposure:once` exit nonzero when `unrecordedCount` is greater than 0.
 
-M37 audit with `-RequireSend` also fails if `13-send-once.txt` contains `sent_unrecorded`, `failed_unrecorded`, or a positive `unrecordedCount`.
+M37 audit with `--require-send` also fails if `13-send-once.txt` contains `sent_unrecorded`, `failed_unrecorded`, or a positive `unrecordedCount`.
 
-M52 later added the same audit behavior for `-RequireExposureOnce` and `38-exposure-once.txt`.
+M52 later added the same audit behavior for `--require-exposure-once` and `38-exposure-once.txt`.
 
-`capture-runtime-evidence.ps1` preserves the captured command output for nonzero exits so the unrecorded sender JSON remains available for review.
+`capture-runtime-evidence.sh` preserves the captured command output for nonzero exits so the unrecorded sender JSON remains available for review.
 
 ## Operator Meaning
 

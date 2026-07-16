@@ -12,7 +12,7 @@ M79 adds a refresh command and a source summary so the next fix path is visible 
 
 ## Behavior
 
-`scripts/update-runtime-blockers.ps1` reruns `scripts/runtime-evidence-precheck.ps1` against an existing evidence folder and rewrites:
+`scripts/update-runtime-blockers.sh` reruns `scripts/runtime-evidence-precheck.sh` against an existing evidence folder and rewrites:
 
 - `00-runtime-evidence-precheck.txt`
 - `00-runtime-evidence-precheck.json`
@@ -21,11 +21,11 @@ M79 adds a refresh command and a source summary so the next fix path is visible 
 
 Use it after each blocker fix:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
+```bash
+./scripts/update-runtime-blockers.sh --evidence-path $evidence
 ```
 
-`scripts/new-evidence-run.ps1` and `scripts/update-runtime-blockers.ps1` write a `Blocking Sources` section into `RUNTIME-BLOCKERS.md` with counts for:
+`scripts/new-evidence-run.sh` and `scripts/update-runtime-blockers.sh` write a `Blocking Sources` section into `RUNTIME-BLOCKERS.md` with counts for:
 
 - repository/static contract blockers
 - local runtime diagnostic blockers
@@ -37,11 +37,11 @@ The card still lists the individual required failures and warning details with `
 
 The card shows runtime capture as the next valid command only when the refreshed precheck has no required failures. Otherwise it tells the operator to fix required failures and refresh again.
 
-After M80, `scripts/runtime-evidence-precheck.ps1` also treats the refresh script as a required handoff file and includes the refresh command in its text and JSON next-command output.
+After M80, `scripts/runtime-evidence-precheck.sh` also treats the refresh script as a required handoff file and includes the refresh command in its text and JSON next-command output.
 
 ## Static Guardrail
 
-`scripts/static-contract-audit.ps1` now verifies that:
+`scripts/static-contract-audit.sh` now verifies that:
 
 - the refresh script exists
 - the refresh script captures precheck text, JSON, and exit codes

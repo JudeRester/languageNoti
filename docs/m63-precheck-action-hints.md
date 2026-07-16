@@ -6,18 +6,18 @@ Status: draft
 
 Turn runtime precheck failures into concrete operator next actions.
 
-The current workspace cannot collect passing runtime evidence because Node.js, npm, Docker, `.env`, `DATABASE_URL`, and `TELEGRAM_BOT_TOKEN` are missing. M63 keeps that no-go status, but makes the remediation path clearer.
+The current workspace cannot collect passing runtime evidence because Node.js, npm, `.env`, a reachable PostgreSQL database, and `TELEGRAM_BOT_TOKEN` are missing. Docker is optional. M63 keeps the runtime no-go status but makes the remediation path clearer.
 
 ## Behavior
 
-`scripts/preflight-diagnostics.ps1` now adds an `action` field to each check.
+`scripts/preflight-diagnostics.sh` now adds an `action` field to each check.
 
-`scripts/runtime-evidence-precheck.ps1` preserves those actions and prints `Next:` lines for failing or warning checks.
+`scripts/runtime-evidence-precheck.sh` preserves those actions and prints `Next:` lines for failing or warning checks.
 
 Examples:
 
 - install Node.js 22+
-- install Docker Desktop with Compose support
+- select a reachable PostgreSQL 16 database; Docker Compose remains optional
 - create `.env` from `.env.example`
 - set `DATABASE_URL` for the local sandbox PostgreSQL database
 - set `TELEGRAM_BOT_TOKEN` to a sandbox bot token

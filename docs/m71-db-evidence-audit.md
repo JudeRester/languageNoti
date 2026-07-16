@@ -10,23 +10,23 @@ Verification Gates and M21 require PostgreSQL snapshots and duplicate-check outp
 
 ## Behavior
 
-`scripts/audit-evidence-pack.ps1` now supports:
+`scripts/audit-evidence-pack.sh` now supports:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequireDbEvidence
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --require-db-evidence
 ```
 
 The named `db-evidence` profile enables the same checks:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -Profile db-evidence
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --profile db-evidence
 ```
 
 The `pre-m42` and `pre-m20` profiles also require DB evidence now, because M42 and M20 review depend on reconciled PostgreSQL snapshots.
 
 ## Required Files
 
-`-RequireDbEvidence` checks M21 files `14` through `33`:
+`--require-db-evidence` checks M21 files `14` through `33`:
 
 - DB connection
 - users, settings, vocabulary, daily state

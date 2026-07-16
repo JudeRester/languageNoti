@@ -10,7 +10,7 @@ Verification Gates define the MVP commands and explicitly keep review entry tied
 
 ## Behavior
 
-`scripts/static-contract-audit.ps1` now checks `src/bot/grammy-bot.ts` for the required MVP commands:
+`scripts/static-contract-audit.sh` now checks `src/bot/grammy-bot.ts` for the required MVP commands:
 
 - `/start`
 - `/help`

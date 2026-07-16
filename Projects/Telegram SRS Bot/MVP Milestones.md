@@ -2,6 +2,10 @@
 
 Status: active
 
+## Current Runtime Override
+
+The canonical environment is Linux with Bash 5+. PostgreSQL 16 and host `psql` are required through `DATABASE_URL`; Docker Compose is optional. M23-M86 notes below that mention PowerShell or Docker fallback commands are historical implementation records and are superseded by `docs/linux-runtime-standard.md` and `NEXT-RUNTIME-STEPS.md`.
+
 ## 목표
 
 MVP는 다음 루프를 실제로 동작시키는 것이다.

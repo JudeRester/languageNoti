@@ -25,13 +25,13 @@ For a local PostgreSQL setup path, use [M23 Local Runtime Bootstrap](./m23-local
 
 ```text
 APP_ENV=development
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/language_noti?schema=public
+DATABASE_URL=postgresql://language_noti_app:YOUR_PASSWORD@localhost:5432/language_noti?schema=public
 TELEGRAM_BOT_TOKEN=<sandbox-bot-token>
 ```
 
 ## Build And DB Gate
 
-```powershell
+```bash
 npm install
 npm run prisma:validate
 npm run prisma:generate
@@ -73,7 +73,7 @@ Expected DB evidence:
 
 ## Plan Once Smoke
 
-```powershell
+```bash
 npm run plan:once
 ```
 
@@ -88,8 +88,8 @@ Expected evidence:
 
 ## Send Once Smoke
 
-```powershell
-.\scripts\check-sender-state.ps1
+```bash
+./scripts/check-sender-state.sh
 npm run send:once
 ```
 

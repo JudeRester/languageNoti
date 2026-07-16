@@ -8,7 +8,7 @@ Make M85 provenance failures actionable for the runtime operator.
 
 ## Change
 
-`scripts/audit-evidence-pack.ps1` now gives targeted next actions for:
+`scripts/audit-evidence-pack.sh` now gives targeted next actions for:
 
 - `runtime manifest commit`
 - `runtime manifest evidence path`
@@ -23,8 +23,8 @@ Commit or evidence-path mismatches usually mean the evidence pack was mixed acro
 
 Use the static contract audit:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-audit.ps1
+```bash
+./scripts/static-contract-audit.sh
 ```
 
 Use M37 JSON output on synthetic commit/path mismatch fixtures and inspect `nextActions`.

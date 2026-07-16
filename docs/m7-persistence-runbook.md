@@ -13,7 +13,7 @@ Run this checklist after Node.js, npm, and PostgreSQL are available.
 
 ## Commands
 
-```powershell
+```bash
 npm install
 npm run prisma:generate
 npm run prisma:migrate
@@ -25,7 +25,7 @@ npm test
 
 ```text
 APP_ENV=development
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/language_noti?schema=public
+DATABASE_URL=postgresql://language_noti_app:YOUR_PASSWORD@localhost:5432/language_noti?schema=public
 TELEGRAM_BOT_TOKEN=<pilot-bot-token>
 ```
 

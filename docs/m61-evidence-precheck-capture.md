@@ -10,7 +10,7 @@ The precheck is not runtime evidence, but it is useful context for why an eviden
 
 ## Behavior
 
-`scripts/new-evidence-run.ps1` now captures:
+`scripts/new-evidence-run.sh` now captures:
 
 - `00-runtime-evidence-precheck.txt`
 - `00-runtime-evidence-precheck.json`
@@ -20,7 +20,7 @@ These files are captured before the existing `00-preflight-diagnostics.*` files.
 
 If the precheck fails, the evidence folder is still created and the exit codes are recorded. This keeps blocker evidence available without making the evidence pack pass.
 
-`scripts/audit-evidence-pack.ps1` checks these files as optional triage records.
+`scripts/audit-evidence-pack.sh` checks these files as optional triage records.
 
 After M62, the audit also summarizes the precheck JSON as optional blocker context. This summary is not pass evidence.
 

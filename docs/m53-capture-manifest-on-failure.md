@@ -6,11 +6,11 @@ Status: draft
 
 Preserve runtime evidence structure even when capture stops on the first failing command.
 
-Before M53, `capture-runtime-evidence.ps1` could stop after a failed captured step before writing `runtime-capture-manifest.json`. That made failure evidence harder to audit because the command output file existed, but the manifest could be missing.
+Before M53, `capture-runtime-evidence.sh` could stop after a failed captured step before writing `runtime-capture-manifest.json`. That made failure evidence harder to audit because the command output file existed, but the manifest could be missing.
 
 ## Behavior
 
-`scripts/capture-runtime-evidence.ps1` now:
+`scripts/capture-runtime-evidence.sh` now:
 
 - records the failing step output
 - records the failing step in `runtime-capture-manifest.json`
@@ -32,6 +32,6 @@ If `stoppedByFailure` is true:
 
 ## Boundary
 
-M53 does not continue past failures unless `-ContinueOnFailure` is explicitly used.
+M53 does not continue past failures unless `--continue-on-failure` is explicitly used.
 
 M53 does not change M18, M20, M21, or M37 pass criteria.

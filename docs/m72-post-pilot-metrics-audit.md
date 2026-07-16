@@ -10,17 +10,17 @@ M71 intentionally left M21 files `34` through `37` out of pre-M20 DB evidence be
 
 ## Behavior
 
-`scripts/audit-evidence-pack.ps1` now supports:
+`scripts/audit-evidence-pack.sh` now supports:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath "evidence\mvp-YYYYMMDD-HHMMSS" -RequirePilotMetrics
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path "evidence/mvp-YYYYMMDD-HHMMSS" --require-pilot-metrics
 ```
 
-The `post-pilot` profile now includes `-RequirePilotMetrics`.
+The `post-pilot` profile now includes `--require-pilot-metrics`.
 
 ## Required Files
 
-`-RequirePilotMetrics` checks:
+`--require-pilot-metrics` checks:
 
 - `34-active-days.txt`
 - `35-delivery-reliability.txt`

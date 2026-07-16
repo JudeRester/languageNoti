@@ -1,107 +1,105 @@
 # Next Runtime Steps
 
-Status: current
+Status: current — Linux/Bash operator path
 
-Use this on a real machine with Node.js 22+, npm 10+, Docker Compose, network access, and a Telegram sandbox bot token.
+Use this on Linux with Bash 5+, Node.js 22+, npm 10+, `jq`, Git, host `psql`, network access, a Telegram sandbox bot token, and a PostgreSQL 16 database reachable through `DATABASE_URL`.
 
-Do not use the current workspace as runtime evidence unless these tools are available there.
+Docker is optional. It is one way to provide PostgreSQL, not a runtime requirement.
 
 ## 0. Stop Rules
 
-Stop and do not send Telegram messages if any item is true:
+Stop and do not send Telegram messages when any item is true:
 
-- `git status --short` is not clean before runtime capture.
+- `git status --short` is not clean before passing evidence capture.
 - `npm run preflight` does not report `"ok": true`.
-- build or tests fail.
-- Prisma migration targets the wrong database.
+- Prisma migration, build, or tests fail.
+- `DATABASE_URL` targets the wrong database.
 - M37 audit has required failures.
-- sender state diagnostic reports unexplained stale, duplicate, window, max-pings, or paused-user risk rows.
-- `send:once` or `exposure:once` reports `unrecordedCount` greater than 0 or an unrecorded outcome.
+- sender-state diagnostics report unexplained stale, duplicate, window, max-pings, paused-user, or repeated-attempt risks.
+- `send:once` or `exposure:once` reports an unrecorded outcome.
 - the pilot user has not received the data notice.
 
 Recurring scheduling remains off.
 
-## 1. Prepare Env
+## 1. Prepare Environment
 
-```powershell
-Copy-Item .env.example .env
-notepad .env
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-. .\scripts\load-env.ps1 .env
-if (!$env:DATABASE_URL) { throw "DATABASE_URL missing" }
-if (!$env:TELEGRAM_BOT_TOKEN) { throw "TELEGRAM_BOT_TOKEN missing" }
+```bash
+cp .env.example .env
+${EDITOR:-vi} .env
+source ./scripts/load-env.sh .env
+
+: "${DATABASE_URL:?DATABASE_URL missing}"
+: "${TELEGRAM_BOT_TOKEN:?TELEGRAM_BOT_TOKEN missing}"
 ```
 
 Required `.env` intent:
 
 - `APP_ENV=development`
-- `DATABASE_URL` points to the local sandbox PostgreSQL database
-- `TELEGRAM_BOT_TOKEN` is a sandbox bot token
+- `DATABASE_URL` points to the intended PostgreSQL 16 database
+- `TELEGRAM_BOT_TOKEN` is a sandbox token, not `replace-me`
 
-## 2. Prerequisite Diagnostic
+## 2. Run Dependency-Free Diagnostics
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-audit.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime-evidence-precheck.ps1
+```bash
+bash --version
 node --version
 npm --version
-docker --version
-docker compose version
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
+psql --version
+jq --version
+
+./scripts/preflight-diagnostics.sh
+./scripts/static-contract-audit.sh
+./scripts/runtime-evidence-precheck.sh
 ```
 
-This is blocker triage only. It is not MVP evidence. If the static contract audit or precheck fails, fix the required failures before creating the evidence folder.
+JSON output is available with `--json`. These commands are blocker triage, not MVP evidence.
 
-For machine-readable triage, both static audit and precheck support `-Json`.
+## 3. Provide PostgreSQL 16
 
-If you create an evidence folder before every blocker is fixed, refresh its blocker card after each fix:
+The application only consumes `DATABASE_URL`; choose one path.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
+For account terminology and host-role creation, use [PostgreSQL Account Setup](./docs/postgresql-account-setup.md). The recommended application role is `language_noti_app`; do not assume the host `postgres` role has password `postgres`.
+
+### Existing host or remote PostgreSQL
+
+```bash
+pg_isready -d "$PSQL_DATABASE_URL"
+psql "$PSQL_DATABASE_URL" -XAtqc 'select version();'
 ```
 
-Do not run runtime capture until `RUNTIME-BLOCKERS.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
+### Optional Docker Compose PostgreSQL
 
-## 3. Start Local PostgreSQL
-
-```powershell
+```bash
 npm run db:up
 npm run db:logs
 ```
 
-Stop logs with `Ctrl+C` after the database is healthy.
+Stop log streaming with `Ctrl+C` after the service is healthy. Docker users still run evidence queries through host `psql` and the published `DATABASE_URL`.
 
-## 4. Create Evidence Folder
+## 4. Create an Evidence Folder
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1 -Name runtime
+```bash
+./scripts/new-evidence-run.sh --name runtime
+evidence="evidence/mvp-YYYYMMDD-HHMMSS-runtime"
 ```
 
-The generated folder includes a local `NEXT-STEPS.md` operator card for the same evidence run.
+Do not commit `evidence/`.
 
-Set the printed folder path:
+If `RUNTIME-BLOCKERS.md` says `NOT PASSED`, fix required failures and refresh it:
 
-```powershell
-$evidence = "evidence\mvp-YYYYMMDD-HHMMSS-runtime"
+```bash
+./scripts/update-runtime-blockers.sh --evidence-path "$evidence"
 ```
 
-Do not commit the `evidence/` folder.
+Continue only after it says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
 
-If `RUNTIME-BLOCKERS.md` says `NOT PASSED`, fix the listed required failures, then refresh the card:
+## 5. Capture Non-Send Runtime Gates
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-runtime-blockers.ps1 -EvidencePath $evidence
+```bash
+./scripts/capture-runtime-evidence.sh \
+  --evidence-path "$evidence" \
+  --redact
 ```
-
-Continue only after `RUNTIME-BLOCKERS.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
-
-## 5. Capture Runtime Gates
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -Redact
-```
-
-This command stops by default if the worktree is dirty. Runtime evidence should prove the recorded commit.
 
 Required outputs:
 
@@ -114,17 +112,18 @@ Required outputs:
 - `07-test.txt`
 - `runtime-capture-manifest.json`
 
-## 6. Start Bot For Telegram Smoke
+If `package-lock.json` exists, capture uses `npm ci`; otherwise it uses `npm install`. Commit a lockfile before final gate evidence for reproducibility.
 
-Open a second PowerShell terminal:
+## 6. Start the Bot and Run Command Smoke
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-. .\scripts\load-env.ps1 .env
+Open a second Bash terminal:
+
+```bash
+source ./scripts/load-env.sh .env
 npm run dev
 ```
 
-In Telegram sandbox chat:
+In the Telegram sandbox chat:
 
 ```text
 /start
@@ -143,206 +142,126 @@ In Telegram sandbox chat:
 /resume
 ```
 
-Save screenshots or redacted logs as:
+Save redacted logs or screenshots as:
 
 - `09-telegram-command-smoke.png`
 - `10-telegram-settings-remove-pause.png`
 
-## 7. Capture Plan And Send
+## 7. Capture Plan and Send
 
-Only continue if runtime gates passed and Telegram command smoke succeeded.
+Only continue after runtime gates and command smoke pass. Complete settings commands before planning; existing planned batches are not rewritten by later settings changes.
 
-Settings commands must be completed before `plan:once`. Existing planned batches are not rewritten by later settings changes.
-
-Host `psql` path:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -FailOnSenderRisk -Redact
+```bash
+./scripts/capture-runtime-evidence.sh \
+  --evidence-path "$evidence" \
+  --include-send \
+  --fail-on-sender-risk \
+  --redact
 ```
 
-Docker Compose `psql` path:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
-```
-
-Required send outputs:
+Required outputs:
 
 - `11-plan-once.txt`
 - `12-sender-state-before-send.txt`
 - `13-send-once.txt`
 
-Manual diagnostic equivalent only:
+Manual diagnostic equivalent:
 
-```powershell
+```bash
 npm run plan:once
-.\scripts\check-sender-state.ps1 -FailOnRisk
+./scripts/check-sender-state.sh --fail-on-risk
 npm run send:once
 ```
 
-Docker Compose sender-state equivalent:
+Manual commands are diagnostic only because they do not update the runtime manifest.
 
-```powershell
-npm run plan:once
-.\scripts\check-sender-state.ps1 -UseDockerCompose -FailOnRisk
-npm run send:once
+For callback-focused evidence, use one manifest-backed capture:
+
+```bash
+./scripts/capture-runtime-evidence.sh \
+  --evidence-path "$evidence" \
+  --include-send \
+  --include-exposure-once \
+  --fail-on-sender-risk \
+  --redact
 ```
-
-Manual send commands can help debug failures, but they do not create the `runtime-capture-manifest.json` `includeSend` flag or required send step records. Use `capture-runtime-evidence.ps1 -IncludeSend -FailOnSenderRisk` for M37 profile-passing evidence.
-
-If you will run the callback-focused audit, also capture the combined exposure command after the send path is safe:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -IncludeExposureOnce -FailOnSenderRisk -Redact
-```
-
-Docker Compose equivalent:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath $evidence -IncludeSend -IncludeExposureOnce -FailOnSenderRisk -UseDockerComposeForSenderState -Redact
-```
-
-Manual diagnostic equivalent only:
-
-```powershell
-npm run exposure:once *>&1 | Tee-Object "$evidence\38-exposure-once.txt"
-```
-
-Manual exposure commands can help debug failures, but they do not create the `runtime-capture-manifest.json` `includeExposureOnce` flag or the required `exposure once -> 38-exposure-once.txt` step. Use `capture-runtime-evidence.ps1 -IncludeExposureOnce` for `exposure-callback`, `pre-m42`, or `pre-m20` audit evidence.
 
 ## 8. Exercise Callbacks
 
 In Telegram:
 
 - tap the exposure read/open button
-- tap the review CTA
-- answer at least one review item
-- try one duplicate tap or stale-looking callback if safe
+- tap the Review CTA
+- answer at least one Review item
+- try one duplicate or stale-looking callback when safe
 
-Save screenshots or redacted logs as:
+Save evidence as:
 
 - `39-exposure-callback-smoke.png`
 - `40-review-callback-smoke.png`
 
-Then collect M21 SQL snapshots from:
+Collect SQL snapshots using [M21 Runtime Evidence Queries](./docs/m21-runtime-evidence-queries.md), then run:
 
-- `docs/m21-runtime-evidence-queries.md`
-
-Run the callback-focused audit before continuing:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile exposure-callback
+```bash
+./scripts/audit-evidence-pack.sh \
+  --evidence-path "$evidence" \
+  --profile exposure-callback
 ```
 
-## 9. Fill Local Templates
+## 9. Complete Local Templates
 
 In the evidence folder:
 
 - fill `DATA-NOTICE.md`
 - update `CHECKLIST.md`
-- dry-review or fill `STOP-DRILL.md`
-- fill `SENDER-RECOVERY-NOTE.md` only if sender risk is observed
-- leave `M42-OPERATOR-MATRIX.md` as `NOT REVIEWED` until M37 has no required failures
+- review or execute `STOP-DRILL.md`
+- fill `SENDER-RECOVERY-NOTE.md` only when sender risk appears
+- leave `M42-OPERATOR-MATRIX.md` as `NOT REVIEWED` until M37 passes
 - leave `M20-DECISION.md` as `NOT DECIDED` until M42 is complete
 
-## 10. Audit Evidence Before M42
+## 10. Audit Before M42
 
-Before M42 review:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile pre-m42
+```bash
+./scripts/audit-evidence-pack.sh --list-profiles
+./scripts/audit-evidence-pack.sh \
+  --evidence-path "$evidence" \
+  --profile pre-m42
 ```
 
-If this fails, do not treat the pack as passing.
+Do not treat a failing pack as passing evidence.
 
-This profile requires the M21 DB snapshot and duplicate-check files `14` through `33`.
-It also requires callback smoke evidence files `39` and `40`.
+## 11. Apply M42 and M20
 
-## 11. Apply Operator Decision Matrix
+Fill `M42-OPERATOR-MATRIX.md`. If M42 is red or any immediate no-go is true, set M20 to no-go and do not start the pilot.
 
-Fill:
+Then fill `M20-DECISION.md` and run:
 
-- `M42-OPERATOR-MATRIX.md`
-
-Use the source guide if needed:
-
-- `docs/m42-pre-m20-operator-decision-matrix.md`
-- `docs/m44-operator-stop-drill.md`
-
-If M42 is red or any immediate no-go is true, set M20 to no-go and do not start the pilot.
-
-If stale `sending`, failed, blocked, rate-limited, network, unknown, or duplicate-send risk appears, fill:
-
-- `SENDER-RECOVERY-NOTE.md`
-
-Use:
-
-- `docs/m45-sender-recovery-note.md`
-
-## 12. Fill M20 Decision
-
-Fill:
-
-- `M20-DECISION.md`
-
-Use:
-
-- `docs/m20-pilot-readiness-gate.md`
-
-Then update:
-
-- `CHECKLIST.md`
-
-## 13. Final Pre-M20 Audit
-
-Before treating M20 as passed:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile pre-m20
+```bash
+./scripts/audit-evidence-pack.sh \
+  --evidence-path "$evidence" \
+  --profile pre-m20
 ```
 
-If this fails, do not treat the pack as passing.
+## 12. Run the Manual Pilot
 
-This profile requires the M21 DB snapshot and duplicate-check files `14` through `33`.
-It also requires callback smoke evidence files `39` and `40`.
+Only after M20 is `go`, run the 1-user pilot with manual `plan:once` and `send:once`.
 
-## 14. Decide
-
-Apply:
-
-- `docs/m18-mvp-smoke-checklist.md`
-- `docs/m20-pilot-readiness-gate.md`
-
-If M20 is go, run the 1-user pilot manually with `plan:once` and `send:once`.
-
-During the pilot, fill:
+During and after the pilot, fill:
 
 - `M46-DAILY-PILOT-LOG.md`
-
-After the pilot, fill:
-
 - `M46-FINAL-METRICS.md`
 
-Then audit pilot evidence:
+Then audit:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile post-pilot -WarnOnly
+```bash
+./scripts/audit-evidence-pack.sh \
+  --evidence-path "$evidence" \
+  --profile post-pilot \
+  --warn-only
 ```
-
-This profile requires the M21 pilot metric files `34` through `37`.
 
 Do not enable recurring scheduling until M33 is accepted with evidence.
 
-## Out Of Scope
+## Out of Scope
 
-This checklist does not:
-
-- create a Telegram bot token
-- prove production deployment readiness
-- enable recurring scheduling
-- replace M18, M20, or M6
-- treat dry-run manifests as passing evidence
-- verify screenshot contents automatically
-- run or evaluate AI content generation
+This checklist does not create a Telegram bot token, provision production infrastructure, enable recurring scheduling, or treat dry-run manifests as passing evidence.

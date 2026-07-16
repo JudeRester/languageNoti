@@ -6,14 +6,14 @@ Status: draft
 
 Prevent evidence audits from passing when the runtime precheck or blocker card still says the evidence folder is not ready for capture.
 
-M79 and M80 aligned the operator handoff around refreshing `RUNTIME-BLOCKERS.md` before runtime capture. M81 makes that handoff enforceable in `scripts/audit-evidence-pack.ps1`.
+M79 and M80 aligned the operator handoff around refreshing `RUNTIME-BLOCKERS.md` before runtime capture. M81 makes that handoff enforceable in `scripts/audit-evidence-pack.sh`.
 
 ## Changes
 
 - Default evidence audit and the `runtime-base`, `pre-m42`, `pre-m20`, and `exposure-callback` profiles now fail when `00-runtime-evidence-precheck.json` is missing, invalid, or reports required failures.
 - Those same audit paths now require `RUNTIME-BLOCKERS.md`.
 - Those same audit paths now fail unless `RUNTIME-BLOCKERS.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
-- Evidence audit next actions now route precheck/blocker failures to `scripts/update-runtime-blockers.ps1`.
+- Evidence audit next actions now route precheck/blocker failures to `scripts/update-runtime-blockers.sh`.
 - Static contract audit now guards these evidence-audit requirements.
 
 ## Boundary

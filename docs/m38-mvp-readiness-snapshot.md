@@ -1,167 +1,85 @@
 # M38 MVP Readiness Snapshot
 
-Status: updated through M81
+Status: updated for Linux/Bash runtime standard
 
 ## Snapshot
 
-As of M81, the MVP is implementation-heavy but not runtime-proven.
-
-Current recommendation:
+The MVP is implementation-heavy but not runtime-proven.
 
 ```text
 Do not start the 1-user pilot yet.
 Do not enable recurring scheduling.
-Next action: refresh RUNTIME-BLOCKERS.md on a real runtime machine until it has no required failures, then run M23 -> M36 -> M18 -> M37 -> M42 -> M20.
+Next: clear build/test blockers, then run the Linux evidence path.
 ```
 
-For the shortest copy-ready command path, use [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md).
+Use [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md).
 
-## Implemented Surface
+## Implemented
 
-The current repo includes:
+- Telegram MVP command surface
+- user/settings/vocabulary persistence
+- exposure planning and persisted batches
+- send-once with DB claim and lock-owner guards
+- exposure and Review callbacks
+- persisted Review sessions and answers
+- carryover/backlog and weak-review priority
+- Linux/Bash diagnostics, capture, blocker cards, sender checks, and evidence profiles
+- optional Docker Compose PostgreSQL convenience path
 
-- Telegram bot command wiring for the MVP command surface
-- user/settings/vocabulary persistence adapters
-- `/settings` for N/day, allowed window, and max pings/day
-- `/remove` archive flow and re-add behavior
-- exposure planning and batch persistence
-- send-once sender path with DB claim/lock owner guards
-- exposure read and review CTA callbacks
-- review session/answer persistence
-- daily state counters
-- carryover/backlog and weak review priority logic
-- runtime preflight and local prerequisite diagnostics
-- static bot command surface guardrail
-- static planner/default settings policy guardrail
-- static sender unrecorded-outcome safety guardrail
-- static exposure CTA and review callback safety guardrail
-- local PostgreSQL Docker Compose path
-- evidence folder initializer
-- runtime evidence precheck
-- generated runtime blocker handoff card
-- runtime blocker refresh command and blocker source summary
-- runtime precheck next-step output aligned with blocker refresh before capture
-- evidence audit gate for passed runtime precheck and blocker-card status
-- sender state diagnostic
-- runtime evidence capture wrapper
-- evidence pack audit, named profiles, precheck summaries, blocker-card checks, required-failure next actions, DB evidence file checks, callback smoke file checks, and post-pilot metric file checks
-- operator-facing M42/M20 callback evidence alignment for exposure-once and callback smoke review
+## Locally Proven
 
-## Not Proven Yet
+- dependency installation with Node.js 22.23.1 and npm 10.9.8
+- Prisma schema validation and the committed migration against `language_noti`
+- application preflight with `"ok": true`
+- Linux static contract audit with zero failures and warnings
 
-The following evidence is still missing:
+## Not Proven
 
-- Node.js/npm runtime command output for the tested commit
-- `npm install`
-- Prisma validate/generate/migrate deploy against the intended PostgreSQL database
-- `npm run preflight` with `"ok": true`
-- `npm run build`
-- `npm test`
-- Telegram sandbox command smoke
-- `plan:once` and `send:once` evidence against a real database and sandbox bot
-- sender state diagnostic output from the target DB
-- exposure read callback evidence
-- exposure review CTA evidence
-- review answer callback evidence
-- weak review priority runtime evidence
-- M20 go/no-go decision
-- 7-day pilot metrics for MVP completion after the pilot
+- passing TypeScript build; current strict optional-property and test-index type errors remain
+- passing tests; 150 of 151 currently pass and one repository fixture fails
+- Telegram command and callback smoke
+- real `plan:once`, sender-state, and `send:once` evidence
+- M20 decision
+- 7-day pilot metrics
 
-## Current Blocker
+## Current Workspace
 
-This workspace cannot produce the required runtime evidence because these tools are not on PATH:
+Available:
 
-- Node.js
-- npm
-- Docker
-- host `psql`
+- Ubuntu 24.04 LTS
+- Bash 5.2
+- Node.js 22.23.1
+- npm 10.9.8
+- PostgreSQL client 16.14
+- `jq` 1.7
+- Git 2.43
+- PostgreSQL 16.14 accepting connections on `localhost:5432`
+- `language_noti_app` connected to `language_noti`
+- one applied migration and passing preflight
 
-This is not a design blocker. It is an execution-environment blocker.
+Optional and absent:
 
-`scripts/runtime-evidence-precheck.ps1`, `scripts/update-runtime-blockers.ps1`, and generated `RUNTIME-BLOCKERS.md` now give the exact required fixes for the current machine. They are still triage only.
+- Docker/Podman
+- PowerShell
 
-## Recommended Execution Order
+Docker and PowerShell are not blockers under the Linux standard. Build/test fixes and runtime evidence are still required.
 
-On a real runtime machine:
+## Execution Order
 
-1. Run `scripts/runtime-evidence-precheck.ps1`.
-2. Create an evidence folder with `scripts/new-evidence-run.ps1`.
-3. Fix required failures, then run `scripts/update-runtime-blockers.ps1 -EvidencePath <evidence folder>` until `RUNTIME-BLOCKERS.md` says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
-4. Prepare `.env` with sandbox Telegram token and intended local PostgreSQL database.
-5. Run M23 local runtime bootstrap.
-6. Run M36 runtime evidence capture for non-send gates.
-7. Start the bot in a separate terminal.
-8. Run the M21/M18 Telegram command smoke.
-9. Run M36 again with `-IncludeSend -FailOnSenderRisk`, or manually run `plan:once`, M34 sender-state diagnostic, and `send:once`.
-10. Exercise exposure read and review CTA callbacks.
-11. Capture SQL snapshots from M21.
-12. Run M37 evidence pack audit.
-13. Fill `DATA-NOTICE.md`, dry-review or run `STOP-DRILL.md`, and apply `M42-OPERATOR-MATRIX.md`.
-14. Fill `SENDER-RECOVERY-NOTE.md` if sender risk was observed.
-15. Fill `M20-DECISION.md`.
-16. Run the final pre-M20 audit with data notice, decision, and matrix requirements.
-17. Apply M20 go/no-go.
-18. Only after M20 passes, start the 1-user 7-day pilot.
+1. Fix the TypeScript build errors and the failing repository fixture.
+2. Re-run build, tests, preflight, and the static audit from a clean commit.
+3. Create an evidence folder with `./scripts/new-evidence-run.sh --name runtime`.
+4. Refresh blockers until precheck passes.
+5. Capture non-send runtime gates.
+6. Run Telegram command smoke.
+7. Capture send and callback evidence.
+8. Audit pre-M42 and pre-M20 profiles.
+9. Start the manual 7-day pilot only after M20 go.
 
-## Recurring Scheduler Position
+## Scheduler Position
 
-Recurring scheduling remains no-go.
+Recurring scheduling remains no-go. Use manual `plan:once` and `send:once` until M18, M20, and M33 pass and stale/failed-send policies are accepted.
 
-Use manual `plan:once` and `send:once` until:
+## Decision
 
-- M18 passes
-- M20 passes
-- M33 scheduler readiness is accepted with evidence
-- stale `sending` lock recovery policy is accepted
-- failed/retry policy is accepted
-
-## Evidence Toolchain
-
-Use these tools in order:
-
-Triage and handoff helpers do not prove runtime readiness.
-
-- M23: local runtime bootstrap
-- M30: evidence folder initializer
-- M36: runtime evidence capture
-- M18: smoke checklist
-- M34/M35: sender state diagnostic
-- M37: evidence pack audit
-- M42: pre-M20 operator decision matrix
-- M44: operator stop drill
-- M45: sender recovery note when needed
-- M49: generated evidence next-steps card
-- M60: runtime evidence precheck
-- M61: precheck capture in evidence folders
-- M62: precheck audit summary
-- M63: precheck action hints
-- M64: generated runtime blocker card
-- M66: static contract audit
-- M67: static audit runbook surface
-- M68: initial migration static guardrail
-- M69: static audit summary in evidence audit
-- M70: evidence audit next actions for required failures
-- M71: DB evidence audit checks for M21 snapshots
-- M72: post-pilot metrics audit checks for M21 metric files
-- M73: static bot command surface audit
-- M74: static planner/default settings policy audit
-- M75: static sender safety audit
-- M76: static review callback safety audit
-- M77: callback smoke evidence audit
-- M78: operator callback evidence alignment
-- M79: runtime blocker refresh and source summary
-- M80: precheck refresh handoff alignment
-- M81: precheck blocker audit gate
-- M20: pilot go/no-go gate
-- M46: daily pilot log and final metrics after M20 go
-- M6: 7-day pilot runbook
-
-## Go/No-Go Summary
-
-Current decision: `no-go`.
-
-Reason:
-
-- Implementation exists, but the required runtime, Telegram, DB, and pilot evidence is missing.
-- Dry-run evidence and local diagnostics are useful triage only.
-- Ignored local `evidence/` folders must not be treated as passing evidence unless M37 passes against real command output.
+Current decision: `no-go` for pilot and recurring scheduling because build/test, Telegram, runtime, and pilot evidence is still missing.

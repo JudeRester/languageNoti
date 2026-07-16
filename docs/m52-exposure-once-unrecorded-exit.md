@@ -15,7 +15,7 @@ Both commands now fail the process when `unrecordedCount` is greater than 0:
 - `npm run send:once`
 - `npm run exposure:once`
 
-M37 audit with `-RequireExposureOnce` also fails if `38-exposure-once.txt` contains `sent_unrecorded`, `failed_unrecorded`, or a positive `unrecordedCount`.
+M37 audit with `--require-exposure-once` also fails if `38-exposure-once.txt` contains `sent_unrecorded`, `failed_unrecorded`, or a positive `unrecordedCount`.
 
 The shared helper is:
 

@@ -10,7 +10,7 @@ The MVP review loop must start from a Telegram exposure CTA, stay scoped to the 
 
 ## Behavior
 
-`scripts/static-contract-audit.ps1` now checks:
+`scripts/static-contract-audit.sh` now checks:
 
 - `src/exposure/callback-handler.ts`
 - `src/exposure/prisma-review-source.ts`

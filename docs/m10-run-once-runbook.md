@@ -12,7 +12,7 @@ plan once -> send due batches once
 
 ## Commands
 
-```powershell
+```bash
 npm install
 npm run prisma:generate
 npm run prisma:migrate

@@ -10,7 +10,7 @@ M66 and M68 made static checks more useful, and evidence folders preserve `00-st
 
 ## Behavior
 
-`scripts/audit-evidence-pack.ps1` now reports `static contract audit summary` as optional context:
+`scripts/audit-evidence-pack.sh` now reports `static contract audit summary` as optional context:
 
 - `OK` when `00-static-contract-audit.json` reports `ok=true`
 - `WARN` when the JSON is missing, invalid, or reports required failures

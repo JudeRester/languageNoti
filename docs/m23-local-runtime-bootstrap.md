@@ -1,104 +1,70 @@
 # M23 Local Runtime Bootstrap
 
-Status: draft
+Status: current — Linux/Bash
 
 ## Goal
 
-Provide a reproducible local runtime path for executing M21 evidence commands, M18 smoke checks, and the M20 pilot readiness gate.
+Prepare a reproducible Linux runtime for M21 evidence, M18 smoke checks, and the M20 pilot gate.
 
-This document is for a real machine with Node.js, npm, Docker, and network access. The current workspace does not expose those tools.
-
-## Quick Diagnostics
-
-Before running any npm command, run the dependency-free PowerShell diagnostic:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1
-```
-
-Optional JSON output:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\preflight-diagnostics.ps1 -Json
-```
-
-This is a blocker triage tool only. It does not replace `npm run preflight`, migrations, build, tests, or Telegram sandbox smoke evidence.
-
-When you are ready to collect runtime evidence, create a local evidence run folder:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\new-evidence-run.ps1
-```
-
-The generated folder is under `evidence/`, which is intentionally ignored by git.
+The canonical requirements are defined in [Linux Runtime Standard](./linux-runtime-standard.md).
 
 ## Required Tools
 
-- Node.js 22 or newer
-- npm 10 or newer
-- Docker with Docker Compose
+- Bash 5+
+- Node.js 22+
+- npm 10+
+- PostgreSQL 16 reachable through `DATABASE_URL`
+- PostgreSQL 16 client (`psql`)
+- `jq`, Git, and network access
 - Telegram sandbox bot token
 
-Check versions:
+Docker is optional. It is only a convenience provider for local PostgreSQL.
 
-```powershell
-node --version
-npm --version
-docker --version
-docker compose version
+## Diagnose
+
+```bash
+./scripts/preflight-diagnostics.sh
+./scripts/preflight-diagnostics.sh --json
+./scripts/static-contract-audit.sh
 ```
 
-The diagnostic script checks these versions, `.env` presence, token shape without printing the token, local PostgreSQL port reachability when possible, and required repo files.
+These checks are triage only; they do not replace migrations, build, tests, or Telegram smoke.
 
-## Environment
+## Prepare Environment
 
-Create `.env` from `.env.example`:
+```bash
+cp .env.example .env
+${EDITOR:-vi} .env
+source ./scripts/load-env.sh .env
 
-```powershell
-Copy-Item .env.example .env
+: "${DATABASE_URL:?DATABASE_URL missing}"
+: "${TELEGRAM_BOT_TOKEN:?TELEGRAM_BOT_TOKEN missing}"
 ```
 
-Edit `.env`:
+Use a sandbox database and token. Never commit `.env`.
 
-- Keep `APP_ENV=development`.
-- Keep `DATABASE_URL` pointing to local Docker PostgreSQL unless you intentionally use another database.
-- Replace `TELEGRAM_BOT_TOKEN=replace-me` with a sandbox bot token.
-- Never commit `.env`.
+## Provide PostgreSQL
 
-Load `.env` into the current PowerShell session before running npm commands:
+For an existing host or remote PostgreSQL 16 database:
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-. .\scripts\load-env.ps1 .env
+```bash
+pg_isready -d "$PSQL_DATABASE_URL"
+psql "$PSQL_DATABASE_URL" -XAtqc 'select version();'
 ```
 
-Confirm only presence, not secret values:
+Optional local Docker path:
 
-```powershell
-if (!$env:DATABASE_URL) { throw "DATABASE_URL missing" }
-if (!$env:TELEGRAM_BOT_TOKEN) { throw "TELEGRAM_BOT_TOKEN missing" }
-```
-
-## Start PostgreSQL
-
-```powershell
+```bash
 npm run db:up
 npm run db:logs
 ```
 
-Expected evidence:
+Docker users still access the published database through `DATABASE_URL` and host `psql`.
 
-- Docker starts `language-noti-postgres`.
-- PostgreSQL healthcheck becomes healthy.
-- Port `5432` is available locally.
+## Install and Verify
 
-Stop logs with `Ctrl+C`. The database keeps running.
-
-## Install And Prepare
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-. .\scripts\load-env.ps1 .env
+```bash
+source ./scripts/load-env.sh .env
 npm install
 npm run prisma:validate
 npm run prisma:generate
@@ -108,99 +74,48 @@ npm run build
 npm test
 ```
 
-Expected evidence:
+For final reproducible evidence, commit `package-lock.json` and use `npm ci`.
 
-- `prisma:migrate:deploy` applies the committed migration.
-- `preflight` prints JSON with `"ok": true`.
-- Build succeeds.
-- Tests pass.
+## Create and Capture Evidence
 
-## Collect Evidence
+```bash
+./scripts/new-evidence-run.sh --name runtime
+evidence="evidence/mvp-YYYYMMDD-HHMMSS-runtime"
 
-Use [docs/m21-runtime-evidence-queries.md](./m21-runtime-evidence-queries.md) after this bootstrap passes.
-
-For the repeatable runtime command output, you may use [M36 Runtime Evidence Capture](./m36-runtime-evidence-capture.md):
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-runtime-evidence.ps1 -EvidencePath "$evidence"
+./scripts/update-runtime-blockers.sh --evidence-path "$evidence"
+./scripts/capture-runtime-evidence.sh --evidence-path "$evidence" --redact
 ```
 
-Minimum evidence files:
-
-- `01-npm-install.txt`
-- `02-prisma-validate.txt`
-- `03-prisma-generate.txt`
-- `04-prisma-migrate-deploy.txt`
-- `05-preflight.txt`
-- `06-build.txt`
-- `07-test.txt`
-- `runtime-capture-manifest.json`
+Minimum runtime files are `01` through `07` plus `runtime-capture-manifest.json`.
 
 ## Run Bot Smoke
 
-Start the bot:
+In another Bash terminal:
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-. .\scripts\load-env.ps1 .env
+```bash
+source ./scripts/load-env.sh .env
 npm run dev
 ```
 
-In Telegram sandbox chat:
+Run the M18 command sequence in Telegram. Before any send:
 
-```text
-/start
-/add inevitable - impossible to avoid
-/add subtle - not obvious
-/add maintain - keep going
-/remove subtle
-/list
-/add subtle - not obvious
-/settings
-/settings n 12
-/settings window 09:00 21:00
-/settings pings 2
-/today
-/pause
-/resume
-```
-
-Run the settings commands before `plan:once`. Settings changes affect the next planning run and do not rewrite already scheduled batches.
-
-Then continue with M18:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-. .\scripts\load-env.ps1 .env
+```bash
 npm run plan:once
-.\scripts\check-sender-state.ps1
+./scripts/check-sender-state.sh --fail-on-risk
 npm run send:once
 ```
 
-If host `psql` is not installed, run the sender state diagnostic through Docker Compose:
+Prefer the manifest-backed `capture-runtime-evidence.sh --include-send` command for gate evidence.
 
-```powershell
-.\scripts\check-sender-state.ps1 -UseDockerCompose
-```
+## Optional Docker Lifecycle
 
-## Reset Local Database
-
-Only use this for local sandbox data:
-
-```powershell
+```bash
 npm run db:down
 npm run db:up
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-. .\scripts\load-env.ps1 .env
-npm run prisma:migrate:deploy
-npm run preflight
 ```
 
-`db:down` keeps the named Docker volume unless Docker Compose is run with `-v`. Preserve pilot evidence before deleting volumes.
+These commands apply only when Docker Compose was selected. They are not part of the host/remote PostgreSQL path.
 
-## Known Limits
+## Limits
 
-- This bootstrap does not create a Telegram bot token.
-- This bootstrap does not run recurring scheduling.
-- This bootstrap does not prove production deployment readiness.
-- A successful preflight does not replace the M18 smoke checklist or M20 go/no-go decision.
+This bootstrap does not create a Telegram token, enable recurring scheduling, or prove production readiness.

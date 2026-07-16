@@ -18,7 +18,7 @@ Do not enable recurring scheduling for the 1-user pilot yet.
 
 Use manual operation:
 
-```powershell
+```bash
 npm run plan:once
 npm run send:once
 ```
@@ -162,7 +162,7 @@ Decision evidence must include:
 - Telegram sandbox screenshots or redacted logs.
 - The focused `exposure_batches` query.
 - M34 sender state diagnostic output.
-- If host `psql` is unavailable, M34 output may be captured with `-UseDockerCompose`.
+- M34 requires host `psql`; an optional Compose database is accessed through its published `DATABASE_URL`.
 - Duplicate-send query output.
 - Concurrent claim or repeated-run evidence showing duplicate count zero.
 - Stale `sending` lock simulation or accepted manual recovery evidence.

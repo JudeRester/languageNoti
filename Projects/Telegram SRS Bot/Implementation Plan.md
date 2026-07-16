@@ -29,7 +29,9 @@ AI 없이 먼저 텔레그램 봇의 핵심 학습 루프를 만든다.
 - DB: PostgreSQL
 - ORM: Prisma
 - Test runner: Vitest
-- Local DB: Docker Compose PostgreSQL
+- Operator environment: Linux + Bash 5+
+- DB runtime: PostgreSQL 16 through `DATABASE_URL`
+- Local DB convenience: Docker Compose is optional
 - Scheduler: 미확정. DB 기반 due batch claim/send/record 경로를 먼저 검증한 뒤 trigger를 고른다.
 
 스택 결정 근거와 대안 보류 기준은 [[Technical Architecture]]를 기준으로 한다.

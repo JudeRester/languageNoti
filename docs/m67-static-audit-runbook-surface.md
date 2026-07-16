@@ -10,7 +10,7 @@ M66 added the audit and connected it to precheck/evidence capture, but runtime-d
 
 ## Changes
 
-- `NEXT-RUNTIME-STEPS.md` now runs `scripts/static-contract-audit.ps1` before `scripts/runtime-evidence-precheck.ps1`.
+- `NEXT-RUNTIME-STEPS.md` now runs `scripts/static-contract-audit.sh` before `scripts/runtime-evidence-precheck.sh`.
 - Generated evidence `NEXT-STEPS.md` cards now include the same static audit command.
 - `docs/m49-evidence-next-steps-card.md` now lists the static audit command as part of generated card content.
 

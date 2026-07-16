@@ -16,7 +16,7 @@ The MVP depends on a small set of operator-facing learning settings and exposure
 
 ## Behavior
 
-`scripts/static-contract-audit.ps1` now checks:
+`scripts/static-contract-audit.sh` now checks:
 
 - `src/domain/defaults.ts`
 - `src/scheduler/planner.ts`

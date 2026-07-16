@@ -8,9 +8,9 @@ Prevent callback-ready evidence packs from passing when required evidence files 
 
 ## Change
 
-`scripts/audit-evidence-pack.ps1` now checks `runtime-capture-manifest.json` for required captured step records.
+`scripts/audit-evidence-pack.sh` now checks `runtime-capture-manifest.json` for required captured step records.
 
-When `-RequireExposureOnce` or a profile that enables it is used:
+When `--require-exposure-once` or a profile that enables it is used:
 
 - `38-exposure-once.txt` must exist
 - `38-exposure-once.txt` must not contain unrecorded sender outcomes
@@ -19,7 +19,7 @@ When `-RequireExposureOnce` or a profile that enables it is used:
 
 This mirrors the existing send-evidence manifest flag check for `includeSend`.
 
-The audit also requires manifest step records for the base runtime files `01` through `07`, and for send files `11` through `13` when `-RequireSend` is used.
+The audit also requires manifest step records for the base runtime files `01` through `07`, and for send files `11` through `13` when `--require-send` is used.
 
 ## Why
 
@@ -29,15 +29,15 @@ Exposure callback smoke review depends on a real `exposure:once` runtime capture
 
 Use the static contract audit:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\static-contract-audit.ps1
+```bash
+./scripts/static-contract-audit.sh
 ```
 
 Use M37 with an exposure-required profile or switch:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -RequireExposureOnce
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile exposure-callback
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path $evidence --require-exposure-once
+./scripts/audit-evidence-pack.sh --evidence-path $evidence --profile exposure-callback
 ```
 
 After M83, missing manifest flags also produce targeted `nextActions` that tell the operator which capture option to rerun.

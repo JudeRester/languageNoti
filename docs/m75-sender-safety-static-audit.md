@@ -13,7 +13,7 @@ The MVP treats unrecorded sender outcomes as stop conditions:
 
 ## Behavior
 
-`scripts/static-contract-audit.ps1` now checks:
+`scripts/static-contract-audit.sh` now checks:
 
 - `src/exposure/sender-types.ts`
 - `src/exposure/sender.ts`

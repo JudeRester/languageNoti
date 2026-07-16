@@ -6,7 +6,7 @@ Status: draft
 
 Make M77 callback smoke evidence visible in the human go/no-go path, not only in the automated evidence audit.
 
-M77 made `scripts/audit-evidence-pack.ps1` require callback smoke files for `pre-m42`, `pre-m20`, and `exposure-callback` profiles. M78 aligns the operator-facing M42 and M20 templates with that requirement so the pilot decision cannot skip the callback evidence review by accident.
+M77 made `scripts/audit-evidence-pack.sh` require callback smoke files for `pre-m42`, `pre-m20`, and `exposure-callback` profiles. M78 aligns the operator-facing M42 and M20 templates with that requirement so the pilot decision cannot skip the callback evidence review by accident.
 
 ## Changes
 

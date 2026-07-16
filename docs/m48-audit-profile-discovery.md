@@ -10,8 +10,8 @@ M47 added named audit profiles. M48 adds a script-level listing command so the o
 
 ## Command
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -ListProfiles
+```bash
+./scripts/audit-evidence-pack.sh --list-profiles
 ```
 
 This command:
@@ -19,11 +19,11 @@ This command:
 - prints all supported profile names
 - prints PascalCase aliases
 - summarizes the requirements each profile enables
-- exits without requiring `-EvidencePath`
+- exits without requiring `--evidence-path`
 
 ## When To Use
 
-Run `-ListProfiles` before selecting an audit profile if the evidence phase is unclear.
+Run `--list-profiles` before selecting an audit profile if the evidence phase is unclear.
 
 Recommended moments:
 
@@ -40,6 +40,6 @@ Profile discovery does not audit evidence, inspect screenshots, query PostgreSQL
 
 After choosing a profile, run the normal audit with an evidence folder:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\audit-evidence-pack.ps1 -EvidencePath $evidence -Profile pre-m20
+```bash
+./scripts/audit-evidence-pack.sh --evidence-path $evidence --profile pre-m20
 ```

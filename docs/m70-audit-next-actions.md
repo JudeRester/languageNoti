@@ -6,7 +6,7 @@ Status: draft
 
 Make failed evidence audits easier to act on without weakening any MVP gate.
 
-M70 adds a concise next-action summary to `scripts/audit-evidence-pack.ps1` when required evidence failures are present.
+M70 adds a concise next-action summary to `scripts/audit-evidence-pack.sh` when required evidence failures are present.
 
 ## Behavior
 
@@ -15,7 +15,7 @@ The audit still decides pass/fail exactly as before:
 - required `fail` checks make the audit fail
 - optional checks remain optional context
 - warnings remain warnings
-- `-WarnOnly` still prints failures without returning a failing exit code
+- `--warn-only` still prints failures without returning a failing exit code
 
 When required failures exist, the text output now adds:
 
@@ -28,8 +28,8 @@ JSON output includes the same information as `nextActions`.
 
 After M83, manifest flag failures also get specific next actions:
 
-- `send manifest flag`: rerun runtime capture with `-IncludeSend -FailOnSenderRisk`
-- `exposure once manifest flag`: rerun runtime capture with `-IncludeExposureOnce`
+- `send manifest flag`: rerun runtime capture with `--include-send --fail-on-sender-risk`
+- `exposure once manifest flag`: rerun runtime capture with `--include-exposure-once`
 
 ## Boundary
 

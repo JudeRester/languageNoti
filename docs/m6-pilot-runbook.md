@@ -23,7 +23,7 @@ This runbook is an early pilot guide. Before a real pilot starts, the M18 smoke 
 
 ## Local Verification
 
-```powershell
+```bash
 npm install
 npm run prisma:validate
 npm run prisma:generate

@@ -13,7 +13,9 @@ The MVP stack is:
 - ORM: Prisma
 - Test runner: Vitest
 - Dev/job runner: tsx
-- Local database runtime: Docker Compose PostgreSQL
+- Operator environment: Linux with Bash 5+
+- Database runtime: PostgreSQL 16 through `DATABASE_URL`
+- Local database convenience: Docker Compose is optional
 - Scheduler trigger: undecided; DB-backed due batch claiming is the required core
 
 ## Stack Decision Rationale
@@ -84,17 +86,18 @@ Tradeoff:
 - Unit tests do not prove real Telegram delivery or live PostgreSQL migration behavior.
 - Runtime smoke evidence remains required.
 
-### Docker Compose PostgreSQL
+### PostgreSQL Runtime
 
 Why:
 
-- It gives the pilot a repeatable local database path.
-- It keeps local setup close to CI and runbook evidence collection.
+- A host, remote, or optional Compose PostgreSQL 16 database uses the same `DATABASE_URL` contract.
+- Host `psql` keeps runtime diagnostics and evidence collection independent of the database provider.
+- Optional Compose remains a repeatable local convenience path.
 
 Tradeoff:
 
-- Docker is currently not available in this workspace.
-- The runbooks therefore separate documentation evidence from runtime evidence.
+- The operator must provide and identify the intended sandbox database.
+- Docker availability does not determine readiness; successful migration, preflight, and evidence queries do.
 
 ## Alternatives Considered
 

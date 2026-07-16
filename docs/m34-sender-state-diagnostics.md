@@ -1,101 +1,50 @@
 # M34 Sender State Diagnostics
 
-Status: draft
+Status: current — Linux/Bash
 
 ## Goal
 
-Give the operator a read-only sender safety check before running `send:once`, investigating failed sends, or accepting recurring scheduler risk.
+Provide a read-only PostgreSQL safety check before `send:once`, failed-send recovery, or scheduler readiness review.
 
-This diagnostic does not replace M18, M20, M21, or M33. It is an operator aid that reads PostgreSQL state and prints risk-focused snapshots.
+## Commands
 
-## Command
-
-Load the target `.env`, then run:
-
-```powershell
-.\scripts\check-sender-state.ps1
+```bash
+source ./scripts/load-env.sh .env
+./scripts/check-sender-state.sh
 ```
 
-To write the report into an evidence folder:
+Write a report and fail when core risk rows are present:
 
-```powershell
-.\scripts\check-sender-state.ps1 -OutputPath "$evidence\13-sender-state-before-send.txt"
-```
-
-If host `psql` is not installed but the local Docker Compose PostgreSQL service is running:
-
-```powershell
-.\scripts\check-sender-state.ps1 -UseDockerCompose
-```
-
-To fail with exit code `2` when risk rows are found:
-
-```powershell
-.\scripts\check-sender-state.ps1 -FailOnRisk
+```bash
+./scripts/check-sender-state.sh \
+  --output "$evidence/12-sender-state-before-send.txt" \
+  --fail-on-risk
 ```
 
 Options:
 
-- `-EnvPath .env`: read `DATABASE_URL` from a specific env file.
-- `-DatabaseUrl ...`: use an explicit database URL.
-- `-OutputPath ...`: write the text report to a file.
-- `-StaleMinutes 15`: define when `sending` locks are stale.
-- `-RecentHours 48`: window for recent failed batches.
-- `-UseDockerCompose`: run `psql` inside the Docker Compose `postgres` service instead of using host `psql`.
-- `-DockerComposeService postgres`: override the Compose service name.
-- `-DockerDatabase language_noti`: override the database name used in Docker mode.
-- `-DockerUser postgres`: override the database user used in Docker mode.
-- `-FailOnRisk`: exit nonzero when core risk checks find rows.
+- `--env PATH`: load `DATABASE_URL` from another env file
+- `--database-url URL`: explicitly select the database
+- `--output PATH`: write the report
+- `--stale-minutes N`: stale `sending` threshold
+- `--recent-hours N`: recent failed-batch window
+- `--fail-on-risk`: exit 2 when counted risks are found
 
-## What It Checks
+The script always uses host `psql` and `DATABASE_URL`. Docker is neither required nor a special execution mode. A Compose database is accessed through its published connection URL exactly like any other PostgreSQL database.
 
-The script prints:
+## Checks
 
-- target database identity
+- database identity
 - stale `sending` batches
-- recent `failed` batches
-- due `scheduled` batches
-- duplicate Telegram message ids
-- duplicate idempotency keys
-- batch item count mismatches
-- batch sequence gaps
-- max-pings/day violation candidates
-- allowed-window violation candidates
-- paused or blocked users with due scheduled/sending batches
-- repeated attempts and blocked/rate-limited batches needing operator review
-
-`-FailOnRisk` currently counts:
-
-- stale `sending` batches
-- duplicate Telegram message ids
-- duplicate idempotency keys
-- batch item count mismatches
-- batch sequence gaps
-- max-pings/day violations
-- allowed-window violation candidates
-- paused or blocked users with due scheduled/sending batches
-- repeated attempts or blocked/rate-limited errors
+- recent failed and due scheduled batches
+- duplicate Telegram message IDs and idempotency keys
+- item-count mismatches and sequence gaps
+- max-pings and allowed-window violations
+- paused/blocked users with due batches
+- repeated attempts and blocked/rate-limited errors
 
 ## Safety Boundary
 
-The script is read-only.
+The script is read-only. It does not reset locks, reschedule batches, mutate send state, call Telegram, or prove runtime readiness by itself.
 
-It does not:
-
-- reset stale locks
-- reschedule failed batches
-- mark a batch sent or failed
-- call Telegram
-- start the bot
-- prove runtime readiness by itself
-
-If it reports risks, preserve the report and follow M33 before deciding whether to send, correct data manually, or stop.
-
-## Runtime Requirements
-
-- PowerShell
-- either host `psql` on PATH or Docker Compose with the `postgres` service running
-- `DATABASE_URL` available from env, `.env`, or `-DatabaseUrl` when using host `psql`
-- PostgreSQL reachable from the machine running the script
-
-If host `psql` is unavailable, prefer `-UseDockerCompose` for the local M23 database path.
+If it reports risk, preserve the report and follow M33/M45 before retrying.

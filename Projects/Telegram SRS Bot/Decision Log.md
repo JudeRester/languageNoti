@@ -1,5 +1,24 @@
 # Decision Log
 
+## 2026-07-16 Linux runtime decision
+
+### Decision: make Linux/Bash the canonical operator environment
+
+This decision supersedes the earlier preference for a Docker Compose-first local runtime.
+
+- Linux, validated on Ubuntu 24.04 LTS, is the development and operator baseline.
+- Bash 5+ is the canonical shell for diagnostics, evidence capture, sender-state checks, and audits.
+- PostgreSQL 16 remains required and is selected through `DATABASE_URL`.
+- Host `psql` is required for sender and M21 evidence queries.
+- Docker Compose remains available only as an optional way to provide local PostgreSQL.
+- Missing Docker or PowerShell is not a readiness blocker.
+
+Reason:
+
+The application and Prisma depend on PostgreSQL connectivity, not on a container runtime. A provider-neutral `DATABASE_URL` path supports host, remote, and Compose databases while matching the Linux CI environment and removing an unnecessary operator dependency.
+
+Canonical instructions are `README.md`, `NEXT-RUNTIME-STEPS.md`, and `docs/linux-runtime-standard.md`.
+
 ## 2026-06-12 readable addendum
 
 ### Decision: keep the MVP stack as Node.js + TypeScript + grammY + Prisma + PostgreSQL

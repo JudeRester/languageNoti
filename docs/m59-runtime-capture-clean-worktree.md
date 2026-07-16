@@ -6,11 +6,11 @@ Status: draft
 
 Keep runtime evidence tied to the recorded commit.
 
-Before M59, `new-evidence-run.ps1` recorded git status and diff stat, but `capture-runtime-evidence.ps1` could still run runtime gates on an uncommitted worktree. That makes evidence harder to trust because the command output may prove local edits rather than the commit written in `commit.txt`.
+Before M59, `new-evidence-run.sh` recorded git status and diff stat, but `capture-runtime-evidence.sh` could still run runtime gates on an uncommitted worktree. That makes evidence harder to trust because the command output may prove local edits rather than the commit written in `commit.txt`.
 
 ## Behavior
 
-`scripts/capture-runtime-evidence.ps1` now checks `git status --short` at startup.
+`scripts/capture-runtime-evidence.sh` now checks `git status --short` at startup.
 
 By default:
 
@@ -19,9 +19,9 @@ By default:
 - the manifest records `worktreeDirty`, `gitStatusAtStart`, and `allowDirtyWorktree`
 - the script exits nonzero
 
-`-AllowDirtyWorktree` allows the capture to proceed for debugging, but dirty captures are not passing MVP evidence.
+`--allow-dirty-worktree` allows the capture to proceed for debugging, but dirty captures are not passing MVP evidence.
 
-`scripts/audit-evidence-pack.ps1` now fails runtime manifest checks when `worktreeDirty` is true.
+`scripts/audit-evidence-pack.sh` now fails runtime manifest checks when `worktreeDirty` is true.
 
 ## Boundary
 
