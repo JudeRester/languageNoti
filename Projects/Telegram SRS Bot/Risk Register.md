@@ -25,7 +25,7 @@ Exposure가 Review 압박으로 변하면 Anki 피로가 재현된다.
 
 - Exposure의 기본 행동은 읽고 끝
 - Review 버튼은 가벼운 보조 CTA
-- 기본 Review 문항은 5개
+- 기본 Review 문항은 3개
 
 ## R3. 중복 발송
 

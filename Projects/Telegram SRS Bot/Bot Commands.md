@@ -1,6 +1,6 @@
 # Bot Commands
 
-Status: draft
+Status: active
 
 ## M26 Settings Command Note
 
@@ -139,9 +139,10 @@ Deferral controls such as 30 minutes, 1 hour, and today pass remain a later UX d
 
 Review actions:
 
-- Show hint
-- Answer correct
-- Answer wrong
-- Exit session
+- `Hint`
+- `I knew it`
+- `Not sure`
+- `Show again`
+- `Stop`
 
 Review response time is valid only inside a user-initiated review session.

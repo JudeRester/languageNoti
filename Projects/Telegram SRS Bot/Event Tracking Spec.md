@@ -1,6 +1,6 @@
 # Event Tracking Spec
 
-Status: draft
+Status: draft — pilot measurement contract
 
 ## 목적
 

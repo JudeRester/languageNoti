@@ -2,134 +2,80 @@
 
 Status: current — Linux/Bash operator path
 
-Use this on Linux with Bash 5+, Node.js 22+, npm 10+, `jq`, Git, host `psql`, network access, a Telegram sandbox bot token, and a PostgreSQL 16 database reachable through `DATABASE_URL`.
+Current position: Gate A passed. Continue with Telegram sandbox command, plan/send, callback, and DB evidence.
 
-Docker is optional. It is one way to provide PostgreSQL, not a runtime requirement.
+Docker is optional. Use the configured PostgreSQL 16 database through `DATABASE_URL` and host `psql`.
 
 ## 0. Stop Rules
 
-Stop and do not send Telegram messages when any item is true:
+Do not send when:
 
-- `git status --short` is not clean before passing evidence capture.
-- `npm run preflight` does not report `"ok": true`.
-- Prisma migration, build, or tests fail.
-- `DATABASE_URL` targets the wrong database.
-- M37 audit has required failures.
-- sender-state diagnostics report unexplained stale, duplicate, window, max-pings, paused-user, or repeated-attempt risks.
-- `send:once` or `exposure:once` reports an unrecorded outcome.
-- the pilot user has not received the data notice.
+- the worktree is dirty for a passing capture
+- preflight, migration, build, or tests fail
+- the database or Telegram sandbox identity is wrong
+- sender-state reports unexplained risk
+- the data notice has not been approved before pilot activity
+- any command reports `sent_unrecorded` or `failed_unrecorded`
 
-Recurring scheduling remains off.
+Recurring scheduling stays off.
 
-## 1. Prepare Environment
+## 1. Load The Runtime
 
 ```bash
-cp .env.example .env
-${EDITOR:-vi} .env
+cd /home/jude/langTi/languageNoti
+source "$HOME/.nvm/nvm.sh"
 source ./scripts/load-env.sh .env
 
-: "${DATABASE_URL:?DATABASE_URL missing}"
-: "${TELEGRAM_BOT_TOKEN:?TELEGRAM_BOT_TOKEN missing}"
-```
-
-Required `.env` intent:
-
-- `APP_ENV=development`
-- `DATABASE_URL` points to the intended PostgreSQL 16 database
-- `TELEGRAM_BOT_TOKEN` is a sandbox token, not `replace-me`
-
-## 2. Run Dependency-Free Diagnostics
-
-```bash
-bash --version
-node --version
-npm --version
-psql --version
-jq --version
-
-./scripts/preflight-diagnostics.sh
-./scripts/static-contract-audit.sh
-./scripts/runtime-evidence-precheck.sh
-```
-
-JSON output is available with `--json`. These commands are blocker triage, not MVP evidence.
-
-## 3. Provide PostgreSQL 16
-
-The application only consumes `DATABASE_URL`; choose one path.
-
-For account terminology and host-role creation, use [PostgreSQL Account Setup](./docs/postgresql-account-setup.md). The recommended application role is `language_noti_app`; do not assume the host `postgres` role has password `postgres`.
-
-### Existing host or remote PostgreSQL
-
-```bash
+git status --short
 pg_isready -d "$PSQL_DATABASE_URL"
-psql "$PSQL_DATABASE_URL" -XAtqc 'select version();'
 ```
 
-### Optional Docker Compose PostgreSQL
+Expected: clean Git output and PostgreSQL accepting connections.
 
-```bash
-npm run db:up
-npm run db:logs
-```
+## 2. Select An Evidence Run
 
-Stop log streaming with `Ctrl+C` after the service is healthy. Docker users still run evidence queries through host `psql` and the published `DATABASE_URL`.
-
-## 4. Create an Evidence Folder
+Create a new clean-commit run when needed:
 
 ```bash
 ./scripts/new-evidence-run.sh --name runtime
 evidence="evidence/mvp-YYYYMMDD-HHMMSS-runtime"
 ```
 
-Do not commit `evidence/`.
-
-If `RUNTIME-BLOCKERS.md` says `NOT PASSED`, fix required failures and refresh it:
+Then run:
 
 ```bash
-./scripts/update-runtime-blockers.sh --evidence-path "$evidence"
-```
-
-Continue only after it says `PRECHECK PASSED - RUNTIME EVIDENCE STILL REQUIRED`.
-
-## 5. Capture Non-Send Runtime Gates
-
-```bash
+./scripts/update-runtime-blockers.sh --evidence-path "$evidence" --env .env
 ./scripts/capture-runtime-evidence.sh \
   --evidence-path "$evidence" \
+  --env .env \
   --redact
+
+./scripts/audit-evidence-pack.sh \
+  --evidence-path "$evidence" \
+  --profile runtime-base
 ```
 
-Required outputs:
+Continue only with zero required failures.
 
-- `01-npm-install.txt`
-- `02-prisma-validate.txt`
-- `03-prisma-generate.txt`
-- `04-prisma-migrate-deploy.txt`
-- `05-preflight.txt`
-- `06-build.txt`
-- `07-test.txt`
-- `runtime-capture-manifest.json`
+## 3. Telegram Command Smoke
 
-If `package-lock.json` exists, capture uses `npm ci`; otherwise it uses `npm install`. Commit a lockfile before final gate evidence for reproducibility.
-
-## 6. Start the Bot and Run Command Smoke
-
-Open a second Bash terminal:
+Start polling in a dedicated terminal:
 
 ```bash
+source "$HOME/.nvm/nvm.sh"
 source ./scripts/load-env.sh .env
 npm run dev
 ```
 
-In the Telegram sandbox chat:
+In the sandbox chat run:
 
 ```text
 /start
+/help
 /add inevitable - impossible to avoid
 /add subtle - not obvious
 /add maintain - keep going
+/add subtle - duplicate check
 /remove subtle
 /list
 /add subtle - not obvious
@@ -142,126 +88,100 @@ In the Telegram sandbox chat:
 /resume
 ```
 
-Save redacted logs or screenshots as:
+Save redacted evidence as:
 
 - `09-telegram-command-smoke.png`
 - `10-telegram-settings-remove-pause.png`
 
-## 7. Capture Plan and Send
+## 4. Plan And Pre-Send Review
 
-Only continue after runtime gates and command smoke pass. Complete settings commands before planning; existing planned batches are not rewritten by later settings changes.
+```bash
+npm run plan:once
+./scripts/check-sender-state.sh --env .env --fail-on-risk
+```
+
+Before sending, confirm:
+
+- intended Telegram user and chat
+- user status is active
+- due batch is inside the allowed window
+- no stale/duplicate/repeated-attempt risk
+- planned item count is expected
+
+## 5. Capture One Sandbox Send
+
+This step sends a real Telegram sandbox message:
 
 ```bash
 ./scripts/capture-runtime-evidence.sh \
   --evidence-path "$evidence" \
+  --env .env \
   --include-send \
   --fail-on-sender-risk \
   --redact
 ```
 
-Required outputs:
+Stop immediately on a nonzero exit or unrecorded outcome.
 
-- `11-plan-once.txt`
-- `12-sender-state-before-send.txt`
-- `13-send-once.txt`
+## 6. Exposure And Review Callback Smoke
 
-Manual diagnostic equivalent:
+With the bot polling:
 
-```bash
-npm run plan:once
-./scripts/check-sender-state.sh --fail-on-risk
-npm run send:once
-```
+1. tap the read-only CTA and verify the opened event
+2. tap the Review CTA on a valid exposure
+3. test hint, answer, next question, completion, and exit
+4. test repeated/stale callback behavior
 
-Manual commands are diagnostic only because they do not update the runtime manifest.
+Capture:
 
-For callback-focused evidence, use one manifest-backed capture:
+- `39-telegram-exposure-callback-smoke.png`
+- `40-telegram-review-callback-smoke.png`
+
+If a separate exposure-once run is required:
 
 ```bash
 ./scripts/capture-runtime-evidence.sh \
   --evidence-path "$evidence" \
-  --include-send \
+  --env .env \
   --include-exposure-once \
   --fail-on-sender-risk \
   --redact
 ```
 
-## 8. Exercise Callbacks
+## 7. Capture Database Evidence
 
-In Telegram:
+Follow [M21 Runtime Evidence Queries](./docs/m21-runtime-evidence-queries.md) for:
 
-- tap the exposure read/open button
-- tap the Review CTA
-- answer at least one Review item
-- try one duplicate or stale-looking callback when safe
+- users, settings, vocabulary, and daily state
+- exposure batches, items, events, and duplicate checks
+- Review sessions, items, answers, and duplicate checks
+- carryover, weak answers, and next-plan priority
 
-Save evidence as:
+Do not expose credentials or the Telegram token.
 
-- `39-exposure-callback-smoke.png`
-- `40-review-callback-smoke.png`
-
-Collect SQL snapshots using [M21 Runtime Evidence Queries](./docs/m21-runtime-evidence-queries.md), then run:
+## 8. Audit And Decide
 
 ```bash
-./scripts/audit-evidence-pack.sh \
-  --evidence-path "$evidence" \
-  --profile exposure-callback
-```
-
-## 9. Complete Local Templates
-
-In the evidence folder:
-
-- fill `DATA-NOTICE.md`
-- update `CHECKLIST.md`
-- review or execute `STOP-DRILL.md`
-- fill `SENDER-RECOVERY-NOTE.md` only when sender risk appears
-- leave `M42-OPERATOR-MATRIX.md` as `NOT REVIEWED` until M37 passes
-- leave `M20-DECISION.md` as `NOT DECIDED` until M42 is complete
-
-## 10. Audit Before M42
-
-```bash
-./scripts/audit-evidence-pack.sh --list-profiles
 ./scripts/audit-evidence-pack.sh \
   --evidence-path "$evidence" \
   --profile pre-m42
-```
 
-Do not treat a failing pack as passing evidence.
-
-## 11. Apply M42 and M20
-
-Fill `M42-OPERATOR-MATRIX.md`. If M42 is red or any immediate no-go is true, set M20 to no-go and do not start the pilot.
-
-Then fill `M20-DECISION.md` and run:
-
-```bash
 ./scripts/audit-evidence-pack.sh \
   --evidence-path "$evidence" \
   --profile pre-m20
 ```
 
-## 12. Run the Manual Pilot
+Then:
 
-Only after M20 is `go`, run the 1-user pilot with manual `plan:once` and `send:once`.
+1. complete M18
+2. complete M42
+3. record M20 as explicit go or no-go
+4. begin M6 only after go
 
-During and after the pilot, fill:
+## Reference
 
-- `M46-DAILY-PILOT-LOG.md`
-- `M46-FINAL-METRICS.md`
-
-Then audit:
-
-```bash
-./scripts/audit-evidence-pack.sh \
-  --evidence-path "$evidence" \
-  --profile post-pilot \
-  --warn-only
-```
-
-Do not enable recurring scheduling until M33 is accepted with evidence.
-
-## Out of Scope
-
-This checklist does not create a Telegram bot token, provision production infrastructure, enable recurring scheduling, or treat dry-run manifests as passing evidence.
+- [Documentation Index](./docs/README.md)
+- [MVP Readiness Snapshot](./docs/m38-mvp-readiness-snapshot.md)
+- [Verification Gates](./Projects/Telegram%20SRS%20Bot/Verification%20Gates.md)
+- [Sender State Diagnostics](./docs/m34-sender-state-diagnostics.md)
+- [Evidence Pack Audit](./docs/m37-evidence-pack-audit.md)

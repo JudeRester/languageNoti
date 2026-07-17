@@ -1,79 +1,67 @@
 # Telegram SRS Bot
 
-Status: MVP implementation is present, but runtime and pilot evidence are still missing.
+Status: M0-M5 and M7-M13 implementation complete; M6 Pilot Readiness is in progress and remains no-go.
 
-This project is a Telegram-based SRS word-learning bot. The v0.1 loop is:
-
-```text
-Exposure -> optional Review -> records -> carryover/backlog -> next exposure plan
-```
-
-Review is explicit and optional. Response time is measured only after the user starts Review.
-
-## Current Go/No-Go
-
-- Do not start the 1-user pilot yet.
-- Do not enable recurring scheduling yet.
-- Use manual `plan:once` and `send:once` until the runtime, Telegram, M20, and M33 gates pass.
-
-The next real-world path is:
+Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 Review를 진행하는 PostgreSQL 기반 SRS 봇이다.
 
 ```text
-M23 -> M36 -> M18 -> M37 -> M42 -> M20 -> M46 -> M6
+단어 등록 -> Exposure 계획 -> Telegram 발송 -> 선택적 Review
+         -> 기록 -> Carryover/Backlog -> 다음 계획
 ```
 
-Use [NEXT-RUNTIME-STEPS.md](./NEXT-RUNTIME-STEPS.md) for the copy-ready command path.
+## Current Position
+
+Last verified: 2026-07-16, commit `1aea76b`
+
+| Track | Status |
+| --- | --- |
+| Product implementation | M0-M5 and technical slices M7-M13 implemented |
+| Release milestone | M6 Pilot Readiness in progress |
+| Runtime foundation | Gate A passed |
+| Automated verification | build passed; 151/151 tests passed |
+| Database | PostgreSQL 16.14, migration applied, preflight `ok: true` |
+| Runtime evidence | `runtime-base` audit passed locally |
+| Telegram and pilot evidence | pending |
+| Recurring scheduler | disabled; M33 decision pending |
+
+The project is not ready for a 1-user pilot yet. The next gate is Telegram sandbox verification for commands, planning, sending, and callbacks.
+
+## Source of Truth
+
+| Question | Document |
+| --- | --- |
+| What is the current status? | [MVP Readiness Snapshot](./docs/m38-mvp-readiness-snapshot.md) |
+| What does each milestone mean? | [MVP Milestones](./Projects/Telegram%20SRS%20Bot/MVP%20Milestones.md) |
+| What must pass? | [Verification Gates](./Projects/Telegram%20SRS%20Bot/Verification%20Gates.md) |
+| What command should run next? | [Next Runtime Steps](./NEXT-RUNTIME-STEPS.md) |
+| How are documents organized? | [Documentation Index](./docs/README.md) |
+| What runtime is canonical? | [Linux Runtime Standard](./docs/linux-runtime-standard.md) |
+
+M14-M86 labels found in implementation logs are historical work-item IDs, not additional product milestones. They must not be used to report product completion.
 
 ## Runtime Standard
 
-Linux is the canonical development and operator environment. Commands and evidence tooling target Bash, not PowerShell.
-
-Required:
-
 - Linux, validated on Ubuntu 24.04 LTS
 - Bash 5+
-- Node.js 22+
-- npm 10+
+- Node.js 22+ and npm 10+
 - PostgreSQL 16 reachable through `DATABASE_URL`
-- PostgreSQL 16 client (`psql`) on `PATH`
-- `jq` 1.6+
-- Git
-- network access
+- PostgreSQL 16 client tools on `PATH`
+- `jq` 1.6+ and Git
 - Telegram sandbox bot token
 
-Docker is optional. It may provide a local PostgreSQL instance through `docker-compose.yml`, but the application and evidence scripts only require a reachable PostgreSQL database and host `psql`.
-
-See [Linux Runtime Standard](./docs/linux-runtime-standard.md) for the decision and current environment evaluation.
-See [PostgreSQL Account Setup](./docs/postgresql-account-setup.md) before filling `DATABASE_URL`.
+Docker is optional. The application, Prisma, and evidence tools only require a reachable PostgreSQL database and host `psql`.
 
 ## Quick Start
 
 ```bash
 cp .env.example .env
+chmod 600 .env
 ${EDITOR:-vi} .env
+
 source ./scripts/load-env.sh .env
+source "$HOME/.nvm/nvm.sh"  # only when Node is managed by NVM
 
-./scripts/preflight-diagnostics.sh
-./scripts/static-contract-audit.sh
-./scripts/runtime-evidence-precheck.sh
-```
-
-Provide PostgreSQL using either an existing host/remote PostgreSQL 16 database or optional Docker Compose:
-
-```bash
-# Existing host or remote PostgreSQL
-pg_isready -d "$PSQL_DATABASE_URL"
-psql "$PSQL_DATABASE_URL" -XAtqc 'select version();'
-
-# Optional local Docker path
-npm run db:up
-```
-
-Then run the application gates:
-
-```bash
-# Use npm ci after package-lock.json is committed; otherwise npm install.
-npm install
+npm ci
 npm run prisma:validate
 npm run prisma:generate
 npm run prisma:migrate:deploy
@@ -82,60 +70,35 @@ npm run build
 npm test
 ```
 
-## Common Runtime Commands
+Run repository and environment diagnostics:
 
 ```bash
-./scripts/new-evidence-run.sh --name runtime
-evidence="evidence/mvp-YYYYMMDD-HHMMSS-runtime"
-
-./scripts/update-runtime-blockers.sh --evidence-path "$evidence"
-./scripts/capture-runtime-evidence.sh --evidence-path "$evidence" --redact
-./scripts/audit-evidence-pack.sh --list-profiles
-./scripts/audit-evidence-pack.sh --evidence-path "$evidence" --profile pre-m20
+./scripts/static-contract-audit.sh
+./scripts/runtime-evidence-precheck.sh
 ```
 
 ## Implemented Surface
 
-- `/start`, `/help`, `/add`, `/remove`, `/archive`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
-- user, settings, and vocabulary persistence
-- daily exposure planning and persisted batches
-- send-once path with DB claim and lock-owner guards
-- exposure-read and Review CTA callbacks
-- persisted Review sessions and answers
-- daily counters, carryover/backlog, and weak-review priority
-- runtime preflight, sender-state diagnostics, evidence capture, and audit profiles
+- Commands: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, `/resume`
+- Compatibility alias: `/archive`
+- Persisted user, settings, vocabulary, exposure, daily state, and Review data
+- Idempotent daily planning and atomic due-batch claiming
+- Manual `plan:once`, `send:once`, and `exposure:once` execution
+- Exposure read/Review CTA callbacks and persisted Review sessions
+- Carryover, backlog, and weak-answer priority
+- Linux/Bash diagnostics, evidence capture, sender checks, and audit profiles
 
-The application process starts Telegram polling only. Recurring planner/sender scheduling remains intentionally disconnected until readiness gates pass.
+There is no standalone `/review` command in v0.1. Review begins from an Exposure message CTA.
 
-## Safety Rules
+## Safety Boundary
 
 - Never commit `.env` or `evidence/`.
-- Capture passing evidence only from a clean worktree.
-- Stop before Telegram send if preflight, migrations, build, tests, sender diagnostics, or evidence audit fails.
-- Stop after any `sent_unrecorded` or `failed_unrecorded` outcome.
-- Send the pilot data notice before M20 can pass.
-- Keep recurring scheduling off until M33 is accepted with runtime evidence.
-
-## Main References
-
-- [Next Runtime Steps](./NEXT-RUNTIME-STEPS.md)
-- [Linux Runtime Standard](./docs/linux-runtime-standard.md)
-- [PostgreSQL Account Setup](./docs/postgresql-account-setup.md)
-- [MVP Readiness Snapshot](./docs/m38-mvp-readiness-snapshot.md)
-- [MVP Smoke Checklist](./docs/m18-mvp-smoke-checklist.md)
-- [Pilot Readiness Gate](./docs/m20-pilot-readiness-gate.md)
-- [Runtime Evidence Queries](./docs/m21-runtime-evidence-queries.md)
-- [Evidence Audit](./docs/m37-evidence-pack-audit.md)
-- [Scheduler Readiness](./docs/m33-scheduler-readiness-decision.md)
+- Use a clean commit for passing evidence.
+- Stop before sending if preflight, migration, build, tests, or sender-state checks fail.
+- Stop after any `sent_unrecorded` or `failed_unrecorded` result.
+- Do not start the pilot before M20 is explicitly go.
+- Keep recurring scheduling disabled until M33 is accepted.
 
 ## Stack
 
-- Node.js 22+
-- TypeScript
-- grammY
-- PostgreSQL 16
-- Prisma
-- Vitest
-- tsx
-
-The stack prioritizes delivery correctness, state recovery, and duplicate-send prevention over UI breadth.
+Node.js 22+, TypeScript, grammY, PostgreSQL 16, Prisma, Vitest, and tsx.

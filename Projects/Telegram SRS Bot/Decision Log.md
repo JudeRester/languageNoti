@@ -30,7 +30,7 @@ The stack is kept because the v0.1 risk is delivery correctness, persistence, an
 - PostgreSQL gives the MVP real unique constraints, date handling, idempotency keys, and queryable pilot metrics.
 - Prisma makes the state model reviewable through schema and migrations while keeping service code behind repository interfaces.
 - Vitest gives quick unit coverage for planner, sender, settings, review, and carryover behavior without requiring live Telegram.
-- Docker Compose PostgreSQL is the preferred local database path for repeatable smoke evidence.
+- Docker Compose PostgreSQL was initially preferred for repeatable smoke evidence; the 2026-07-16 decision above supersedes this with provider-neutral PostgreSQL and optional Docker.
 
 ### Decision: keep the scheduler trigger unresolved
 
@@ -43,9 +43,9 @@ The scheduler trigger is intentionally not locked yet. `node-cron` remains a can
 - Web framework first: deferred because Telegram is the first product surface.
 - AI-first generation: deferred because v0.1 must prove the notification learning loop before adding content generation cost and QA risk.
 
-### Evidence caveat
+### Evidence caveat — resolved 2026-07-16
 
-The stack decision is implemented in code and docs, but not fully runtime-proven in this workspace because Node.js, npm, Docker, psql, and a Telegram sandbox token are not available here.
+The original environment caveat is resolved for Node.js, npm, PostgreSQL, `psql`, migration, preflight, build, and tests. Telegram sandbox command/send/callback and pilot evidence remain pending. Docker is optional.
 
 ## 2026-06-12 scheduler readiness addendum
 
@@ -105,13 +105,13 @@ MVP에서는 trigger 자체보다 DB 기반 due batch claim, idempotency, retry 
 
 ### 보류: Exposure 랜덤 발송 기본값
 
-후보는 하루 1~3회다.
-기본값은 Max pings/day 3과 함께 검토한다.
+당시 후보는 하루 1~3회였다.
+현재 v0.1 기본값은 Max pings/day 2이며, 허용 시간대 안에서 슬롯을 계산한다.
 
 ### 보류: Review 세션 기본값
 
 강제 Review는 Anki 피로를 재현할 수 있다.
-초기에는 기본 OFF 또는 가벼운 제안이 유력하다.
+현재 결정은 Exposure CTA에서 사용자가 명시적으로 시작하는 3문항 Review다.
 
 ### 보류: Carryover backlog 상한
 

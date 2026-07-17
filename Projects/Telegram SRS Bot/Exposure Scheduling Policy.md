@@ -1,6 +1,6 @@
 # Exposure Scheduling Policy
 
-Status: draft
+Status: active
 
 ## 원칙
 
@@ -58,9 +58,9 @@ batch_size = ceil(today_target_count / max_pings_per_day)
 
 예시:
 
-- 허용 시간대: 09:00~22:00
-- Max pings/day: 3
-- 후보 슬롯: 오전, 오후, 저녁
+- 허용 시간대: 09:00~21:00
+- Max pings/day: 2
+- 후보 슬롯: 오전, 저녁
 - 실제 발송 시각은 각 슬롯 안에서 랜덤하게 선택
 
 ## Carryover 우선순위

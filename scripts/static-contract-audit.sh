@@ -55,8 +55,11 @@ required_files=(
   src/review/prisma-review-repository.ts
   README.md
   NEXT-RUNTIME-STEPS.md
+  docs/README.md
   docs/linux-runtime-standard.md
   docs/postgresql-account-setup.md
+  "Projects/Telegram SRS Bot/README.md"
+  "Projects/Telegram SRS Bot/MVP Milestones.md"
   "Projects/Telegram SRS Bot/Technical Architecture.md"
   "Projects/Telegram SRS Bot/Decision Log.md"
   "Projects/Telegram SRS Bot/Verification Gates.md"
@@ -89,6 +92,10 @@ check_pattern "architecture linux runtime" "Projects/Telegram SRS Bot/Technical 
 check_pattern "architecture optional docker" "Projects/Telegram SRS Bot/Technical Architecture.md" 'Docker Compose is optional' "Technical architecture keeps Docker Compose optional."
 check_pattern "runtime decision" "Projects/Telegram SRS Bot/Decision Log.md" '2026-07-16 Linux runtime decision' "Decision log records the Linux runtime standard."
 check_pattern "verification docker optional" "Projects/Telegram SRS Bot/Verification Gates.md" 'Docker is optional' "Verification gates do not require Docker."
+check_pattern "documentation authority index" docs/README.md 'Authority Order' "The documentation index defines source-of-truth precedence."
+check_pattern "milestone numbering model" "Projects/Telegram SRS Bot/MVP Milestones.md" 'M14-M86: historical work-item IDs' "Product milestones are separated from historical work-item IDs."
+check_pattern "current release milestone" docs/m38-mvp-readiness-snapshot.md 'M6 Pilot Readiness is no-go' "The readiness snapshot identifies M6 as the active no-go release milestone."
+check_pattern "review size contract" "Projects/Telegram SRS Bot/MVP Spec.md" '기본/최대 세션은 v0.1에서 3개' "The product spec keeps the exposure-sourced Review size at three items."
 check_pattern "psql url derivation" scripts/lib/common.sh 'PSQL_DATABASE_URL' "Bash env loading derives a psql-compatible connection URL."
 check_pattern "database role template" .env.example 'language_noti_app:replace-me' "The env template uses a dedicated application role placeholder."
 check_pattern "database account guide" docs/postgresql-account-setup.md 'language_noti_app' "The PostgreSQL account guide defines the dedicated application role."

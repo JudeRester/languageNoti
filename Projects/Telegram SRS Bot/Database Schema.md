@@ -1,6 +1,6 @@
 # Database Schema
 
-Status: draft
+Status: reference — `prisma/schema.prisma` is authoritative
 
 ## 핵심 엔티티
 

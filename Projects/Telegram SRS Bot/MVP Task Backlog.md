@@ -1,6 +1,10 @@
 # MVP Task Backlog
 
-Status: active
+Status: historical task decomposition
+
+This backlog records the original implementation breakdown. It is not the current status source. Some tasks mention a standalone `/review`; the current v0.1 starts Review only from an Exposure CTA.
+
+Use [MVP Milestones](./MVP%20Milestones.md) for milestone state and [Implementation Plan](./Implementation%20Plan.md) for active work.
 
 ## 목적
 
