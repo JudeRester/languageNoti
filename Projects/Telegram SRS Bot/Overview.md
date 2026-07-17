@@ -50,9 +50,9 @@ There is no standalone `/review` command in v0.1.
 ## Current Position
 
 - M0-M5 product capabilities and M7-M13 technical slices implemented
-- Gates A-B runtime foundation and user command loop passed
+- Gates A-C runtime foundation, user command loop, and planning passed
 - M6 Pilot Readiness in progress and no-go
-- Planning, sending, callback, remaining DB snapshot, M42, and M20 evidence pending
+- Sending, callback, remaining DB snapshot, M42, and M20 evidence pending
 - recurring scheduling disabled until M33
 
 ## Out Of Scope

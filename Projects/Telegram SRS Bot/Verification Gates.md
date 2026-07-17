@@ -10,7 +10,8 @@ Last verified locally on 2026-07-17 at commit `236f416`:
 
 - Gate A Runtime Foundation: **pass**
 - Gate B User Command Loop: **pass**
-- Gates C-G: implementation and automated tests exist; real Telegram/DB evidence is pending
+- Gate C Planning: **pass**
+- Gates D-G: implementation and automated tests exist; real Telegram/DB evidence is pending
 - Gate H Pilot Readiness: **blocked**
 - Docker is optional and is not part of the pass/fail decision
 
@@ -32,7 +33,7 @@ The MVP can enter a 1-user pilot only when:
 | --- | --- | --- | --- |
 | A | Runtime foundation | **pass** | runtime capture and `runtime-base` audit |
 | B | User command loop | **pass** | Telegram command smoke and user/settings/vocabulary rows |
-| C | Planning | pending | `plan:once`, batch/item/daily-state rows |
+| C | Planning | **pass** | `plan:once`, batch/item/daily-state rows |
 | D | Sending | pending | `send:once`, Telegram message, sender DB rows |
 | E | Exposure callbacks | pending | read/Review CTA smoke and opened events |
 | F | Review | pending | Review callback smoke and session/answer rows |
@@ -74,6 +75,8 @@ Required:
 - duplicate idempotency-key query
 
 Pass when timezone, allowed window, target, batch size, max pings, and repeated-run idempotency are correct.
+
+Current evidence: passed on commit `5a8433a` with one future 22:30 batch, three ordered items, a target-12 daily state, zero duplicate idempotency keys, and a repeated plan that created zero new batches.
 
 ## Gate D — Sending
 
