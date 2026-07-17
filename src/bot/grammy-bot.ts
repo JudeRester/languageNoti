@@ -14,6 +14,15 @@ export function createBot(
 ): Bot {
   const bot = new Bot(token);
 
+  bot.catch(async ({ ctx, error }) => {
+    console.error(`Telegram update ${ctx.update.update_id} failed: ${describeError(error)}`);
+    try {
+      await ctx.reply("Sorry, I could not process that command. Please try again.");
+    } catch (replyError) {
+      console.error(`Telegram error reply failed: ${describeError(replyError)}`);
+    }
+  });
+
   bot.command("start", async (ctx) => {
     await ctx.reply((await commands.start({ profile: profileFromContext(ctx), now: new Date() })).text);
   });
@@ -137,4 +146,11 @@ async function applyCallbackResult(
 
 function callbackTelegramUserId(ctx: Context): string {
   return ctx.from ? String(ctx.from.id) : "";
+}
+
+function describeError(error: unknown): string {
+  if (error instanceof Error) {
+    return `${error.name}: ${error.message}`;
+  }
+  return String(error);
 }

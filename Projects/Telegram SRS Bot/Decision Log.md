@@ -1,5 +1,22 @@
 # Decision Log
 
+## 2026-07-17 sender claim and Telegram error visibility decision
+
+### Decision: revalidate local date and allowed window when claiming a batch
+
+Planning-time slot validation is not enough after downtime or an operator delay. A due scheduled batch can be older than the user's current local day or can become due after the configured window has closed.
+
+The sender claim now joins current user settings and only claims a batch when:
+
+- the user is active
+- the batch is due
+- the batch learning date equals the user's current local date
+- the user's current local time is within the current allowed window
+
+Stale scheduled rows remain unclaimed for operator inspection. The sender does not automatically reschedule or discard them.
+
+Telegram update errors are also handled explicitly. The bot logs a sanitized update failure, attempts a generic user-visible error reply, and records an unexpected polling shutdown through a nonzero process exit code.
+
 ## 2026-07-17 Node Telegram network decision
 
 ### Decision: disable Node automatic network-family selection in application composition

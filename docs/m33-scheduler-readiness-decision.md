@@ -38,6 +38,8 @@ The sender currently supports:
 - Marking the batch `failed` only when `id + status=sending + lock_owner` still match.
 - Storing failure reason and optional `retry_after` metadata in `last_error`.
 - Skipping paused or blocked users during due batch claim.
+- Revalidating the batch learning date against the user's current local date at claim time.
+- Revalidating the user's current local time against current allowed-window settings at claim time.
 
 The sender currently does not support:
 
@@ -45,7 +47,7 @@ The sender currently does not support:
 - Scheduling a future retry from Telegram `retry_after`.
 - Recovering stale `sending` locks after process crash.
 - Reconciling the case where Telegram send succeeded but the process died before `markBatchSent`.
-- Recomputing allowed-window or max-pings/day limits at send time independently from the planned batch.
+- Recomputing max-pings/day limits at send time independently from the planned batch.
 - Running a recurring loop with operator rate controls.
 
 ## Recurring Scheduler Go Criteria
@@ -59,7 +61,7 @@ Recurring scheduling can be considered only after all items are true:
 - Telegram blocked, rate-limited, and network timeout paths have evidence from tests or sandbox-safe mocks.
 - The operator can pause all sends within 10 minutes.
 - There is a written max loop frequency and max batches per run.
-- There is evidence that allowed-window and max-pings/day gates are enforced by planning and remain valid at send time.
+- There is evidence that allowed-window is revalidated at send time and max-pings/day is enforced by planning.
 - There is a stop procedure for repeated failures.
 
 ## Required Recurring Trigger Contract

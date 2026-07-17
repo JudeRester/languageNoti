@@ -24,9 +24,13 @@ export class PrismaExposureSenderRepository implements ExposureSenderRepository 
         SELECT exposure_batches.id
         FROM exposure_batches
         INNER JOIN users ON users.id = exposure_batches.user_id
+        INNER JOIN user_settings ON user_settings.user_id = users.id
         WHERE exposure_batches.status = 'scheduled'
           AND exposure_batches.scheduled_for <= ${now}
           AND users.status = 'active'
+          AND exposure_batches.learning_date = ((${now} AT TIME ZONE users.timezone)::date)
+          AND ((${now} AT TIME ZONE users.timezone)::time >= user_settings.allowed_window_start::time)
+          AND ((${now} AT TIME ZONE users.timezone)::time <= user_settings.allowed_window_end::time)
         ORDER BY exposure_batches.scheduled_for ASC, exposure_batches.id ASC
         FOR UPDATE SKIP LOCKED
         LIMIT 1

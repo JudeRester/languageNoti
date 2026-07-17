@@ -21,4 +21,8 @@ export async function main(): Promise<void> {
   await app.bot.start();
 }
 
-void main();
+void main().catch((error: unknown) => {
+  const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  console.error(`language-noti stopped unexpectedly: ${detail}`);
+  process.exitCode = 1;
+});

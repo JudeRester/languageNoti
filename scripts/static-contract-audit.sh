@@ -52,6 +52,7 @@ required_files=(
   src/domain/defaults.ts
   src/scheduler/planner.ts
   src/exposure/sender.ts
+  src/exposure/prisma-sender-repository.ts
   src/review/prisma-review-repository.ts
   README.md
   NEXT-RUNTIME-STEPS.md
@@ -87,6 +88,10 @@ check_pattern "batch idempotency" prisma/schema.prisma 'idempotencyKey[[:space:]
 check_pattern "review answer uniqueness" prisma/schema.prisma '@@unique\(\[reviewSessionId, sequence\]\)' "Review answer sequence remains unique."
 check_pattern "sender unrecorded success" src/exposure/sender.ts 'status: "sent_unrecorded"' "Unrecorded successful sends remain explicit stop outcomes."
 check_pattern "sender unrecorded failure" src/exposure/sender.ts 'status: "failed_unrecorded"' "Unrecorded failed sends remain explicit stop outcomes."
+check_pattern "sender settings join" src/exposure/prisma-sender-repository.ts 'INNER JOIN user_settings' "Due-batch claims re-read current user settings."
+check_pattern "sender local date guard" src/exposure/prisma-sender-repository.ts 'exposure_batches\.learning_date.*AT TIME ZONE users\.timezone' "Due-batch claims reject stale local learning dates."
+check_pattern "sender window start guard" src/exposure/prisma-sender-repository.ts 'allowed_window_start::time' "Due-batch claims enforce the current local window start."
+check_pattern "sender window end guard" src/exposure/prisma-sender-repository.ts 'allowed_window_end::time' "Due-batch claims enforce the current local window end."
 check_pattern "review atomic transition" src/review/prisma-review-repository.ts 'ReviewTransitionFailed' "Review answer and sequence transition remain transaction-guarded."
 check_pattern "architecture linux runtime" "Projects/Telegram SRS Bot/Technical Architecture.md" 'Operator environment: Linux with Bash 5\+' "Technical architecture defines Linux/Bash as the operator environment."
 check_pattern "architecture optional docker" "Projects/Telegram SRS Bot/Technical Architecture.md" 'Docker Compose is optional' "Technical architecture keeps Docker Compose optional."

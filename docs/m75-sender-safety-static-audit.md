@@ -17,6 +17,7 @@ The MVP treats unrecorded sender outcomes as stop conditions:
 
 - `src/exposure/sender-types.ts`
 - `src/exposure/sender.ts`
+- `src/exposure/prisma-sender-repository.ts`
 - `src/exposure/sender-runner.ts`
 - `src/jobs/sender-run-exit.ts`
 - `src/jobs/send-once.ts`
@@ -26,6 +27,8 @@ Required static contracts:
 
 - `sent_unrecorded` and `failed_unrecorded` outcome types exist
 - sender code returns those outcomes instead of hiding them as `no_due_batch`
+- due-batch claims join current user settings and require the batch learning date to match the user's current local date
+- due-batch claims require the user's current local time to be within the configured allowed window
 - `failed_unrecorded` preserves the original failure reason and DB recording error context
 - sender runner exposes and increments `unrecordedCount`
 - sender runner stops draining after an unrecorded outcome
@@ -37,6 +40,6 @@ Required static contracts:
 
 M75 is static triage only.
 
-It does not prove Telegram delivery, database writes, process exit behavior in a real Node runtime, duplicate-send prevention, M18, M20, or pilot readiness.
+It does not prove Telegram delivery, database writes, PostgreSQL timezone behavior in a real runtime, process exit behavior, duplicate-send prevention, M18, M20, or pilot readiness.
 
 Those still require tests and real runtime evidence.

@@ -24,7 +24,13 @@ describe("PrismaExposureSenderRepository", () => {
     const batch = await repository.claimNextDueBatch(now, "worker_1");
 
     expect(queryCalls).toHaveLength(1);
-    expect(String((queryCalls[0] as [TemplateStringsArray])[0])).toContain("FOR UPDATE SKIP LOCKED");
+    const claimSql = String((queryCalls[0] as [TemplateStringsArray])[0]);
+    expect(claimSql).toContain("FOR UPDATE SKIP LOCKED");
+    expect(claimSql).toContain("INNER JOIN user_settings");
+    expect(claimSql).toContain("exposure_batches.learning_date");
+    expect(claimSql).toContain("AT TIME ZONE users.timezone");
+    expect(claimSql).toContain("user_settings.allowed_window_start::time");
+    expect(claimSql).toContain("user_settings.allowed_window_end::time");
     expect(findUniqueCalls[0]).toMatchObject({
       where: { id: "batch_1" },
       include: {
