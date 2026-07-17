@@ -6,7 +6,7 @@ Status: active
 
 **M6 Pilot Readiness is in progress and remains no-go.**
 
-M0-M5 product capabilities and M7-M13 technical slices are implemented, and Gate A runtime evidence passes. Telegram sandbox, plan/send, callback, database snapshot, M42, and M20 evidence remain.
+M0-M5 product capabilities and M7-M13 technical slices are implemented, and Gates A-B pass. Planning, sending, callback, remaining database, M42, and M20 evidence remain.
 
 ## How To Read The Numbers
 
@@ -22,7 +22,7 @@ The original plan inserted persistence and callback slices as M7-M13 after defin
 | ID | Milestone | Implementation | Runtime/pilot proof |
 | --- | --- | --- | --- |
 | M0 | Foundation | complete | Gate A passed |
-| M1 | User and Vocabulary Loop | complete | Telegram proof pending |
+| M1 | User and Vocabulary Loop | complete | Gate B passed |
 | M2 | Schedule Planner | complete | real plan evidence pending |
 | M3 | Exposure Sender | complete | sandbox send evidence pending |
 | M4 | Review Session | complete | callback evidence pending |
@@ -105,8 +105,7 @@ These slices are implemented and covered by automated tests. Their real Telegram
 ## Current Execution Sequence
 
 ```text
-Gate A passed
-  -> Gate B command smoke
+Gates A-B passed
   -> Gate C plan evidence
   -> Gate D send evidence
   -> Gates E/F callback evidence

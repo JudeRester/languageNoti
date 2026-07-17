@@ -11,20 +11,21 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-07-16, commit `1aea76b`
+Last verified: 2026-07-17, commit `236f416`
 
 | Track | Status |
 | --- | --- |
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
 | Release milestone | M6 Pilot Readiness in progress |
 | Runtime foundation | Gate A passed |
+| User command loop | Gate B passed |
 | Automated verification | build passed; 151/151 tests passed |
 | Database | PostgreSQL 16.14, migration applied, preflight `ok: true` |
 | Runtime evidence | `runtime-base` audit passed locally |
-| Telegram and pilot evidence | pending |
+| Remaining Telegram and pilot evidence | Gates C-H pending/blocked |
 | Recurring scheduler | disabled; M33 decision pending |
 
-The project is not ready for a 1-user pilot yet. The next gate is Telegram sandbox verification for commands, planning, sending, and callbacks.
+The project is not ready for a 1-user pilot yet. The next gate is Gate C planning evidence, followed by sandbox sending and callbacks.
 
 ## Source of Truth
 

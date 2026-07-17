@@ -6,10 +6,11 @@ Status: active — Linux/Bash
 
 M6 Pilot Readiness is no-go.
 
-Last verified locally on 2026-07-16 at commit `1aea76b`:
+Last verified locally on 2026-07-17 at commit `236f416`:
 
 - Gate A Runtime Foundation: **pass**
-- Gates B-G: implementation and automated tests exist; real Telegram/DB evidence is pending
+- Gate B User Command Loop: **pass**
+- Gates C-G: implementation and automated tests exist; real Telegram/DB evidence is pending
 - Gate H Pilot Readiness: **blocked**
 - Docker is optional and is not part of the pass/fail decision
 
@@ -30,7 +31,7 @@ The MVP can enter a 1-user pilot only when:
 | Gate | Scope | Current status | Primary evidence |
 | --- | --- | --- | --- |
 | A | Runtime foundation | **pass** | runtime capture and `runtime-base` audit |
-| B | User command loop | pending | Telegram command smoke and user/settings/vocabulary rows |
+| B | User command loop | **pass** | Telegram command smoke and user/settings/vocabulary rows |
 | C | Planning | pending | `plan:once`, batch/item/daily-state rows |
 | D | Sending | pending | `send:once`, Telegram message, sender DB rows |
 | E | Exposure callbacks | pending | read/Review CTA smoke and opened events |
@@ -61,6 +62,8 @@ Required Telegram sandbox coverage:
 Required DB coverage: `users`, `user_settings`, and `vocabulary_items`.
 
 Pass when commands are idempotent, archived vocabulary is handled correctly, and pause/resume changes persisted status.
+
+Current evidence: passed on commit `236f416` with the full command set, a confirmed user-visible `/today` response, and matching user/settings/vocabulary snapshots.
 
 ## Gate C — Planning
 
