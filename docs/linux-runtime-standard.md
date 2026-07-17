@@ -80,6 +80,8 @@ Currently absent but optional:
 
 Docker/Podman and PowerShell are not blockers. TypeScript build and all 151 tests pass; Telegram and pilot evidence have not yet been collected.
 
+Node.js 22 automatic network-family selection is disabled in `createApp`. On the validated host, direct IPv4 Telegram TLS succeeds while Node's dual-stack autoselection times out against the unreachable IPv6 route. This setting applies to bot polling and sender jobs without requiring `NODE_OPTIONS`.
+
 ## Canonical Commands
 
 ```bash

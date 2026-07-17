@@ -1,5 +1,20 @@
 # Decision Log
 
+## 2026-07-17 Node Telegram network decision
+
+### Decision: disable Node automatic network-family selection in application composition
+
+The validated Ubuntu host resolves Telegram to IPv4 and IPv6, but has no usable IPv6 route. Node.js 22 automatic family selection timed out before grammY could consume updates, while curl, OpenSSL, and Node with autoselection disabled connected successfully.
+
+`createApp` now calls `setDefaultAutoSelectFamily(false)` before creating Telegram and Prisma services. This covers polling and sender jobs without a shell-specific `NODE_OPTIONS` requirement.
+
+Evidence:
+
+- Telegram `getWebhookInfo` showed 15 pending updates while the original poller consumed none.
+- Node `fetch` failed with IPv4 `ETIMEDOUT` and IPv6 `ENETUNREACH`.
+- Node with family autoselection disabled reached `getMe` successfully.
+- the restarted bot consumed all pending updates and persisted the expected Gate B rows.
+
 ## 2026-07-16 Linux runtime decision
 
 ### Decision: make Linux/Bash the canonical operator environment

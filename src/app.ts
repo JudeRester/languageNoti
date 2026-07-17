@@ -1,3 +1,4 @@
+import { setDefaultAutoSelectFamily } from "node:net";
 import { CommandService } from "./bot/command-service.js";
 import { createBot } from "./bot/grammy-bot.js";
 import type { AppEnv } from "./config/env.js";
@@ -13,6 +14,8 @@ import { DailyExposurePlannerRunner } from "./scheduler/daily-planner-runner.js"
 import { PrismaExposurePlannerRepository } from "./scheduler/prisma-planner-repository.js";
 
 export function createApp(env: AppEnv) {
+  setDefaultAutoSelectFamily(false);
+
   const prisma = createPrismaClient(env.databaseUrl);
   const users = new PrismaUserRepository(prisma);
   const vocabulary = new PrismaVocabularyRepository(prisma);
