@@ -41,7 +41,7 @@ The MVP can enter a 1-user pilot only when:
 | E | Exposure callbacks | **pass** | read-only and Review CTA paths, repeat/stale/wrong-user guards |
 | F | Review | **pass** | hint, three-answer completion, exit, stale/wrong-user guards |
 | G | Carryover/weak priority | **pass** | weak-signal priority, repeat-plan idempotency, daily-state reconciliation |
-| H | Pilot readiness | blocked | M18, complete M21 pack, stop drill, M42, M20 |
+| H | Pilot readiness | blocked | stop drill, split-provenance review, M42, M20 |
 
 ## Gate A — Runtime Foundation
 
@@ -146,7 +146,7 @@ Required:
 
 Pass when all M20 go criteria are true and every no-go condition is false.
 
-Current evidence: the pilot data notice was sent and approved. M18/M21 consolidation, the timed stop drill, M42, and M20 remain incomplete. Gates E-G were captured on an earlier clean runtime baseline, so the final pre-M42 pack must also reconcile evidence provenance against the intended commit and database.
+Current evidence: the pilot data notice was sent and approved; M18 reconciliation and the M21 `db-evidence` profile pass. The timed stop drill, M42, and M20 remain incomplete. Gates B-G were captured on earlier clean runtime baselines, so M42 must explicitly review the split provenance against the intended bot and database.
 
 ## Stop Conditions
 

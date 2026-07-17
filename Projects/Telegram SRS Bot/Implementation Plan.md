@@ -47,7 +47,7 @@ Exit: Gates E and F pass.
 ### Phase 4 — Readiness Decision (active)
 
 - Gate G carryover/weak priority reconciled
-- complete M18 and M21
+- M18 and M21 evidence reconciled
 - review stop drill, data notice, and recovery procedure
 - complete M42
 - record M20 go/no-go

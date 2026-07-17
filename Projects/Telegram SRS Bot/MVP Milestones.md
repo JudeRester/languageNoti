@@ -6,7 +6,7 @@ Status: active
 
 **M6 Pilot Readiness is in progress and remains no-go.**
 
-M0-M5 product capabilities and M7-M13 technical slices are implemented, and Gates A-G pass. Release-evidence reconciliation, the stop drill, M42, and M20 remain.
+M0-M5 product capabilities and M7-M13 technical slices are implemented, Gates A-G pass, and M18/M21 are reconciled. The stop drill, provenance review, M42, and M20 remain.
 
 ## How To Read The Numbers
 
@@ -106,7 +106,7 @@ These slices are implemented and covered by automated tests. Their real Telegram
 
 ```text
 Gates A-G passed
-  -> reconcile M18 and complete M21 evidence
+  -> M18 and M21 passed
   -> complete the timed operator stop drill
   -> M42 operator matrix
   -> M20 go/no-go

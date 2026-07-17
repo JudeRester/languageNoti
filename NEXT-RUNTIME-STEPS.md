@@ -2,7 +2,7 @@
 
 Status: current — Linux/Bash operator path
 
-Current position: Gates A-G passed. M6 Pilot Readiness remains no-go; continue with M18/M21 evidence reconciliation, the timed stop drill, M42, and M20.
+Current position: Gates A-G, M18 reconciliation, and M21 DB evidence passed. M6 Pilot Readiness remains no-go; continue with the timed stop drill, provenance review, M42, and M20.
 
 Docker is optional. Use the configured PostgreSQL 16 database through `DATABASE_URL` and host `psql`.
 
@@ -57,9 +57,9 @@ Then run:
 
 Continue only with zero required failures.
 
-## 3. Reconcile M18 And M21
+## 3. Completed Evidence Baseline
 
-The Telegram command, plan/send, read-only, Review, and weak-priority paths have already been exercised. Do not create another real send merely to repeat those interactions.
+The Telegram command, plan/send, read-only, Review, and weak-priority paths have already been exercised. M18 is reconciled and the current `mvp-20260717-142442-m21-reconciliation` pack passes the `db-evidence` profile with zero required failures. Do not create another real send merely to repeat those interactions.
 
 Review the existing local runs and consolidate the required references into the intended evidence pack:
 
@@ -69,7 +69,7 @@ Review the existing local runs and consolidate the required references into the 
 - `mvp-20260717-134129-gate-ef-callbacks`
 - `mvp-20260717-141744-sender-policy-snapshot`
 
-Follow [M18 MVP Smoke Checklist](./docs/m18-mvp-smoke-checklist.md) and [M21 Runtime Evidence Queries](./docs/m21-runtime-evidence-queries.md). Capture or reference:
+The completed reconciliation covers:
 
 - users, settings, vocabulary, and daily state
 - exposure batches, items, events, and duplicate checks
@@ -77,7 +77,7 @@ Follow [M18 MVP Smoke Checklist](./docs/m18-mvp-smoke-checklist.md) and [M21 Run
 - carryover, weak answers, next-plan priority, and `/today`
 - commit/database/bot provenance for each runtime artifact
 
-The final pre-M42 review must explicitly note that Telegram proof originated on earlier clean commits while the current `22f7db9` runtime pack verifies the two-migration schema and sender-policy safeguards.
+The final pre-M42 review must explicitly note that Telegram proof originated on earlier clean commits while the `9ad81ba` M21 pack verifies the latest committed runtime and database state.
 
 ## 4. Complete The Timed Stop Drill
 

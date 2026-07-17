@@ -1,10 +1,10 @@
 # M21 Runtime Evidence Queries
 
-Status: draft
+Status: active — Linux/Bash
 
 ## Goal
 
-Provide copy-ready commands and SQL queries for collecting M18 smoke and M20 pilot-readiness evidence once Node.js, npm, PostgreSQL, and a Telegram sandbox bot are available.
+Provide copy-ready commands and SQL queries for collecting M18 smoke and M20 pilot-readiness evidence from the current Linux, PostgreSQL, and Telegram sandbox runtime.
 
 Use this document during runtime verification. Save command output and query output into the M20 evidence pack.
 
@@ -56,7 +56,9 @@ After M82, profile-passing M37 evidence for send or exposure-once paths must com
 Run these first:
 
 ```bash
-npm install 2>&1 | tee "$evidence/01-npm-install.txt"
+source "$HOME/.nvm/nvm.sh"
+source ./scripts/load-env.sh .env
+npm ci 2>&1 | tee "$evidence/01-npm-install.txt"
 npm run prisma:validate 2>&1 | tee "$evidence/02-prisma-validate.txt"
 npm run prisma:generate 2>&1 | tee "$evidence/03-prisma-generate.txt"
 npm run prisma:migrate:deploy 2>&1 | tee "$evidence/04-prisma-migrate-deploy.txt"
@@ -65,7 +67,7 @@ npm run build 2>&1 | tee "$evidence/06-build.txt"
 npm test 2>&1 | tee "$evidence/07-test.txt"
 ```
 
-For final reproducible evidence, commit `package-lock.json` and replace `npm install` with `npm ci`.
+The committed `package-lock.json` and `npm ci` are required for reproducible evidence.
 
 Pass evidence:
 
@@ -198,7 +200,7 @@ psql "$PSQL_DATABASE_URL" -c "select user_id, learning_date, target_count, expos
 Exposure batches:
 
 ```bash
-psql "$PSQL_DATABASE_URL" -c "select id, user_id, learning_date, scheduled_for, scheduled_local_time, status, item_count, idempotency_key, sent_at, telegram_message_id, attempt_count, last_error from exposure_batches order by scheduled_for desc, created_at desc limit 50;" 2>&1 | tee "$evidence/19-exposure-batches.txt"
+psql "$PSQL_DATABASE_URL" -c "select id, user_id, learning_date, scheduled_for, scheduled_local_time, status, item_count, idempotency_key, planned_allowed_window_start, planned_allowed_window_end, planned_max_pings_per_day, sent_at, telegram_message_id, attempt_count, last_error from exposure_batches order by scheduled_for desc, created_at desc limit 50;" 2>&1 | tee "$evidence/19-exposure-batches.txt"
 ```
 
 Batch items:
@@ -237,13 +239,13 @@ psql "$PSQL_DATABASE_URL" -c "select telegram_message_id, count(*) as count from
 Allowed-window check:
 
 ```bash
-psql "$PSQL_DATABASE_URL" -c "select b.id, b.learning_date, b.scheduled_local_time, s.allowed_window_start, s.allowed_window_end from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' and (b.scheduled_local_time < s.allowed_window_start or b.scheduled_local_time > s.allowed_window_end) order by b.sent_at desc;" 2>&1 | tee "$evidence/25-window-violations.txt"
+psql "$PSQL_DATABASE_URL" -c "select b.id, b.learning_date, b.scheduled_local_time, s.allowed_window_start as policy_start, s.allowed_window_end as policy_end, b.status from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status in ('scheduled', 'sending') and (b.scheduled_local_time < s.allowed_window_start or b.scheduled_local_time > s.allowed_window_end) union all select b.id, b.learning_date, b.scheduled_local_time, b.planned_allowed_window_start, b.planned_allowed_window_end, b.status from exposure_batches b where b.status = 'sent' and b.planned_allowed_window_start is not null and b.planned_allowed_window_end is not null and (b.scheduled_local_time < b.planned_allowed_window_start or b.scheduled_local_time > b.planned_allowed_window_end) order by learning_date desc;" 2>&1 | tee "$evidence/25-window-violations.txt"
 ```
 
 Max-pings check:
 
 ```bash
-psql "$PSQL_DATABASE_URL" -c "select b.user_id, b.learning_date, count(*) as sent_count, max(s.max_pings_per_day) as max_pings_per_day from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' group by b.user_id, b.learning_date having count(*) > max(s.max_pings_per_day) order by b.learning_date desc;" 2>&1 | tee "$evidence/26-max-pings-violations.txt"
+psql "$PSQL_DATABASE_URL" -c "select b.user_id, b.learning_date, count(*) as snapshotted_sent_count, max(b.planned_max_pings_per_day) as planned_max_pings_per_day from exposure_batches b where b.status = 'sent' and b.planned_max_pings_per_day is not null group by b.user_id, b.learning_date having count(*) > max(b.planned_max_pings_per_day) order by b.learning_date desc;" 2>&1 | tee "$evidence/26-max-pings-violations.txt"
 ```
 
 Pass evidence:
@@ -252,6 +254,8 @@ Pass evidence:
 - `25-window-violations.txt` has zero rows.
 - `26-max-pings-violations.txt` has zero rows.
 - `daily_learning_states.exposed_count` increments only after successful send.
+
+Historical sent rows created before the policy-snapshot migration may have null snapshot fields. They are listed by `check-sender-state.sh` for provenance review but are not reclassified against mutable current settings.
 
 ## Exposure Callback Evidence
 

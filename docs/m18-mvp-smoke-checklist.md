@@ -1,6 +1,6 @@
 # M18 MVP Smoke Checklist
 
-Status: active — evidence reconciliation pending
+Status: verified 2026-07-17 — split provenance requires M42 review
 
 ## Goal
 
@@ -9,6 +9,8 @@ Verify the current MVP loop end to end after Node.js, npm, PostgreSQL, and a Tel
 ```text
 /start -> /add -> plan once -> send once -> exposure callback -> review answer -> next plan priority -> /today
 ```
+
+Verification record: `evidence/mvp-20260717-142442-m21-reconciliation/M18-RECONCILIATION.md`. The current pack passes the M21 `db-evidence` profile with zero required failures and references the earlier clean Telegram Gate B-G runs.
 
 ## Required Runtime
 
@@ -177,9 +179,9 @@ Expected evidence:
 - After send: exposed count increases.
 - After review: reviewed count increases when a new answer is recorded.
 
-## Remaining Scope
+## Remaining Release Scope
 
-- Reconcile the completed smoke evidence into one reviewed M18/M21 pack for the intended commit and database.
 - Complete the timed operator stop drill, M42 matrix, and M20 decision.
+- M42 must explicitly accept or reject the split commit provenance before M20.
 - There is no separate carryover/backlog history table.
 - Recurring cron scheduling is not part of this runbook.

@@ -21,10 +21,10 @@ Last verified: 2026-07-17, commit `22f7db9`
 | Automated verification | build passed; 151/151 tests passed |
 | Database | PostgreSQL 16.14, two migrations applied, preflight `ok: true` |
 | Runtime evidence | clean-commit `runtime-base` audit passed locally |
-| Remaining release evidence | Gate H blocked on M18/M21 reconciliation, stop drill, M42, and M20 |
+| Remaining release evidence | Gate H blocked on stop drill, provenance review, M42, and M20 |
 | Recurring scheduler | disabled; M33 decision pending |
 
-The functional loop is proven through carryover priority, but the project is not ready for a 1-user pilot yet. The next work is release-evidence reconciliation and the operator stop/readiness decision.
+The functional loop and M21 database evidence are proven, but the project is not ready for a 1-user pilot yet. The next work is the timed operator stop drill and readiness decision.
 
 ## Source of Truth
 
