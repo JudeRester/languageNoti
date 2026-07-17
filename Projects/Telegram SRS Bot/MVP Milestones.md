@@ -6,7 +6,7 @@ Status: active
 
 **M6 Pilot Readiness is in progress and remains no-go.**
 
-M0-M5 product capabilities and M7-M13 technical slices are implemented, and Gates A-C pass. Sending, callback, remaining database, M42, and M20 evidence remain.
+M0-M5 product capabilities and M7-M13 technical slices are implemented, and Gates A-D pass. Callback, remaining database, M42, and M20 evidence remain.
 
 ## How To Read The Numbers
 
@@ -24,13 +24,13 @@ The original plan inserted persistence and callback slices as M7-M13 after defin
 | M0 | Foundation | complete | Gate A passed |
 | M1 | User and Vocabulary Loop | complete | Gate B passed |
 | M2 | Schedule Planner | complete | Gate C passed |
-| M3 | Exposure Sender | complete | sandbox send evidence pending |
+| M3 | Exposure Sender | complete | Gate D passed |
 | M4 | Review Session | complete | callback evidence pending |
 | M5 | Carryover and Backlog | complete | runtime/pilot evidence pending |
 | M7 | Persistence Slice | complete | local DB/runtime passed |
 | M8 | Planner Persistence | complete | Gate C passed |
-| M9 | Sender Persistence | complete | real send evidence pending |
-| M10 | Run Once Execution Loop | complete | plan/send capture pending |
+| M9 | Sender Persistence | complete | Gate D passed |
+| M10 | Run Once Execution Loop | complete | Gates C-D passed |
 | M11 | Review Persistence | complete | callback DB evidence pending |
 | M12 | Review Callback Wiring | complete | Telegram callback proof pending |
 | M13 | Exposure-To-Review Callback | complete | Telegram callback proof pending |
@@ -105,9 +105,8 @@ These slices are implemented and covered by automated tests. Their real Telegram
 ## Current Execution Sequence
 
 ```text
-Gates A-C passed
-  -> Gate D send evidence
-  -> Gates E/F callback evidence
+Gates A-D passed
+  -> finish Gates E/F callback evidence
   -> Gate G carryover reconciliation
   -> M42 operator matrix
   -> M20 go/no-go

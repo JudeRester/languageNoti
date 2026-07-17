@@ -11,7 +11,9 @@ Last verified locally on 2026-07-17 at commit `236f416`:
 - Gate A Runtime Foundation: **pass**
 - Gate B User Command Loop: **pass**
 - Gate C Planning: **pass**
-- Gates D-G: implementation and automated tests exist; real Telegram/DB evidence is pending
+- Gate D Sending: **pass**
+- Gates E-F: **in progress**
+- Gate G: implementation and automated tests exist; real runtime evidence is pending
 - Gate H Pilot Readiness: **blocked**
 - Docker is optional and is not part of the pass/fail decision
 
@@ -34,9 +36,9 @@ The MVP can enter a 1-user pilot only when:
 | A | Runtime foundation | **pass** | runtime capture and `runtime-base` audit |
 | B | User command loop | **pass** | Telegram command smoke and user/settings/vocabulary rows |
 | C | Planning | **pass** | `plan:once`, batch/item/daily-state rows |
-| D | Sending | pending | `send:once`, Telegram message, sender DB rows |
-| E | Exposure callbacks | pending | read/Review CTA smoke and opened events |
-| F | Review | pending | Review callback smoke and session/answer rows |
+| D | Sending | **pass** | `send:once`, Telegram message, sender DB rows |
+| E | Exposure callbacks | in progress | Review CTA/repeat guard passed; read-only path pending |
+| F | Review | in progress | answer/advance/exit passed; hint/full completion/stale pending |
 | G | Carryover/weak priority | pending | next-plan and daily-state reconciliation |
 | H | Pilot readiness | blocked | M18, M21, M42, M20, stop drill, data notice |
 
@@ -90,6 +92,8 @@ Required:
 
 Pass when one due batch is sent at most once, pause is respected, success/failure is recorded, and no unrecorded outcome occurs.
 
+Current evidence: passed on commit `ee8e4f8` with Telegram message ID 44, one sent batch, three events, exposed count 3, a zero-send repeated run, zero duplicate IDs/events, and user-visible confirmation.
+
 ## Gate E — Exposure Callbacks
 
 Required:
@@ -100,6 +104,8 @@ Required:
 
 Pass when opening is idempotent, Review starts only after open recording, and repeated CTA use does not duplicate a source Review session.
 
+Current evidence: Review CTA marked all three events opened, created one source Review session, and repeated use created no duplicate session. The read-only CTA runtime path remains.
+
 ## Gate F — Review
 
 Required:
@@ -109,6 +115,8 @@ Required:
 - duplicate-answer query
 
 Pass when answers are unique per sequence, transitions are atomic, response time is Review-only, and wrong-user/stale callbacks are safe.
+
+Current evidence: one three-item session recorded a known answer with response time, advanced to sequence 2, and was abandoned by user choice. Hint, full three-answer completion, and Review stale runtime paths remain.
 
 ## Gate G — Carryover And Weak Priority
 

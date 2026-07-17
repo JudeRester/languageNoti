@@ -2,7 +2,7 @@
 
 Status: current — Linux/Bash operator path
 
-Current position: Gates A-C passed. Continue with Gate D sandbox send after data-notice approval, then callback and remaining DB evidence.
+Current position: Gates A-D passed. Gate E/F callback evidence is in progress; continue with read-only, hint, full Review completion, and stale callback paths.
 
 Docker is optional. Use the configured PostgreSQL 16 database through `DATABASE_URL` and host `psql`.
 

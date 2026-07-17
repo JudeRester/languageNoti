@@ -10,7 +10,7 @@ Verified commit: `236f416026583156428ff6759dc553024332c3f4`
 
 M6 Pilot Readiness is no-go. Recurring scheduling remains disabled.
 
-M0-M5 product capabilities and M7-M13 technical slices are implemented. Gates A-C pass, but sending, callback, and pilot evidence are incomplete.
+M0-M5 product capabilities and M7-M13 technical slices are implemented. Gates A-D pass, but callback and pilot evidence are incomplete.
 
 ## Proven
 
@@ -28,13 +28,13 @@ M0-M5 product capabilities and M7-M13 technical slices are implemented. Gates A-
 - Gate B full Telegram command smoke with a confirmed user-visible `/today` response
 - matching `users`, `user_settings`, and `vocabulary_items` snapshots
 - Gate C future-slot planning, repeated-run idempotency, and matching batch/item/daily-state snapshots
+- Gate D user-visible Telegram delivery, sent-state reconciliation, and repeated-run duplicate prevention
 
 The local evidence folder is intentionally ignored by Git. Its existence does not replace portable Telegram screenshots, DB snapshots, or a signed-off M20 decision.
 
 ## Pending
 
-- Gate D sandbox `send:once` and delivery reconciliation
-- Gates E/F Exposure and Review callback smoke
+- remaining Gates E/F read-only, hint, full completion, and stale callback smoke
 - Gate G carryover/weak-priority reconciliation
 - M18 checklist and complete M21 DB evidence
 - M42 operator matrix
@@ -44,9 +44,7 @@ The local evidence folder is intentionally ignored by Git. Its existence does no
 ## Current Sequence
 
 ```text
-Gate D sender-state check
-  -> one sandbox send
-  -> Exposure/Review callbacks
+Finish Exposure/Review callbacks
   -> DB evidence audit
   -> M42
   -> M20

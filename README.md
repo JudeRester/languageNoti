@@ -20,13 +20,14 @@ Last verified: 2026-07-17, commit `236f416`
 | Runtime foundation | Gate A passed |
 | User command loop | Gate B passed |
 | Planning | Gate C passed |
+| Sending | Gate D passed |
 | Automated verification | build passed; 151/151 tests passed |
 | Database | PostgreSQL 16.14, migration applied, preflight `ok: true` |
 | Runtime evidence | `runtime-base` audit passed locally |
-| Remaining Telegram and pilot evidence | Gates D-H pending/blocked |
+| Remaining Telegram and pilot evidence | Gates E-F in progress; G-H pending/blocked |
 | Recurring scheduler | disabled; M33 decision pending |
 
-The project is not ready for a 1-user pilot yet. The next gate is Gate D sandbox sending, followed by callbacks.
+The project is not ready for a 1-user pilot yet. The next work is completing the remaining Gate E/F callback paths.
 
 ## Source of Truth
 
