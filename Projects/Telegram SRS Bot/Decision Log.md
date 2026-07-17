@@ -1,5 +1,15 @@
 # Decision Log
 
+## 2026-07-17 sender policy snapshot decision
+
+### Decision: preserve planning policy on each exposure batch
+
+Current user settings are mutable. Comparing historical sent batches with later settings can incorrectly report a valid sandbox send as out-of-window or above max pings.
+
+New batches store the planned allowed-window start/end and max-pings/day. Sender diagnostics use current settings for unsent rows and the stored snapshot for sent rows. Legacy sent rows without a snapshot are listed for operator review instead of being evaluated against unrelated current settings.
+
+The sender claim also rechecks the current sent count against current max-pings/day before claiming a due batch.
+
 ## 2026-07-17 sender claim and Telegram error visibility decision
 
 ### Decision: revalidate local date and allowed window when claiming a batch

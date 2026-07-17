@@ -37,6 +37,11 @@ export type PlannedExposureBatch = {
 export type ExposurePlan = {
   userId: string;
   learningDate: LocalDate;
+  policySnapshot: {
+    allowedWindowStart: LocalTime;
+    allowedWindowEnd: LocalTime;
+    maxPingsPerDay: number;
+  };
   batchSize: number;
   plannedCount: number;
   carryoverCandidateCount: number;
@@ -110,6 +115,11 @@ export function planExposureBatches(input: ExposurePlanInput): ExposurePlan {
   return {
     userId: input.userId,
     learningDate: input.learningDate,
+    policySnapshot: {
+      allowedWindowStart: input.settings.allowedWindowStart,
+      allowedWindowEnd: input.settings.allowedWindowEnd,
+      maxPingsPerDay: input.settings.maxPingsPerDay,
+    },
     batchSize,
     plannedCount,
     carryoverCandidateCount: carryoverCandidates.length,

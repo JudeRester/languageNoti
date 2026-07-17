@@ -109,20 +109,45 @@ having min(sequence) <> 1 or max(sequence) <> count(*) or count(distinct sequenc
 order by batch_id asc limit 50;
 
 \\echo === max_pings_violations ===
-select b.user_id, b.learning_date, count(*) as sent_batches, s.max_pings_per_day
-from exposure_batches b join user_settings s on s.user_id = b.user_id
-where b.status = 'sent'
-group by b.user_id, b.learning_date, s.max_pings_per_day
-having count(*) > s.max_pings_per_day
+select b.user_id, b.learning_date, count(*) as snapshotted_sent_batches,
+       max(b.planned_max_pings_per_day) as planned_max_pings_per_day
+from exposure_batches b
+where b.status = 'sent' and b.planned_max_pings_per_day is not null
+group by b.user_id, b.learning_date
+having count(*) > max(b.planned_max_pings_per_day)
 order by b.learning_date desc, b.user_id asc;
 
 \\echo === allowed_window_violation_candidates ===
 select b.id, b.user_id, b.learning_date, b.scheduled_local_time,
        s.allowed_window_start, s.allowed_window_end, b.status, b.sent_at
 from exposure_batches b join user_settings s on s.user_id = b.user_id
-where b.status in ('scheduled', 'sending', 'sent')
+where b.status in ('scheduled', 'sending')
   and (b.scheduled_local_time < s.allowed_window_start or b.scheduled_local_time > s.allowed_window_end)
 order by b.learning_date desc, b.scheduled_local_time asc limit 50;
+
+\\echo === sent_policy_snapshot_violations ===
+select id, user_id, learning_date, scheduled_local_time,
+       planned_allowed_window_start, planned_allowed_window_end, status, sent_at
+from exposure_batches
+where status = 'sent'
+  and planned_allowed_window_start is not null
+  and planned_allowed_window_end is not null
+  and (
+    scheduled_local_time < planned_allowed_window_start
+    or scheduled_local_time > planned_allowed_window_end
+  )
+order by learning_date desc, scheduled_local_time asc limit 50;
+
+\\echo === sent_batches_missing_policy_snapshot ===
+select id, user_id, learning_date, scheduled_local_time, status, sent_at
+from exposure_batches
+where status = 'sent'
+  and (
+    planned_allowed_window_start is null
+    or planned_allowed_window_end is null
+    or planned_max_pings_per_day is null
+  )
+order by learning_date desc, scheduled_local_time asc limit 50;
 
 \\echo === paused_or_blocked_due_batches ===
 select b.id, b.user_id, u.status as user_status, b.learning_date, b.scheduled_for, b.status, b.attempt_count
@@ -144,8 +169,9 @@ select
   + (select count(*) from (select idempotency_key from exposure_batches group by idempotency_key having count(*) > 1) x)
   + (select count(*) from (select b.id from exposure_batches b left join exposure_batch_items i on i.batch_id = b.id group by b.id, b.item_count having b.item_count <> count(i.id)) x)
   + (select count(*) from (select batch_id from exposure_batch_items group by batch_id having min(sequence) <> 1 or max(sequence) <> count(*) or count(distinct sequence) <> count(*)) x)
-  + (select count(*) from (select b.user_id, b.learning_date from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status = 'sent' group by b.user_id, b.learning_date, s.max_pings_per_day having count(*) > s.max_pings_per_day) x)
-  + (select count(*) from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status in ('scheduled', 'sending', 'sent') and (b.scheduled_local_time < s.allowed_window_start or b.scheduled_local_time > s.allowed_window_end))
+  + (select count(*) from (select b.user_id, b.learning_date from exposure_batches b where b.status = 'sent' and b.planned_max_pings_per_day is not null group by b.user_id, b.learning_date having count(*) > max(b.planned_max_pings_per_day)) x)
+  + (select count(*) from exposure_batches b join user_settings s on s.user_id = b.user_id where b.status in ('scheduled', 'sending') and (b.scheduled_local_time < s.allowed_window_start or b.scheduled_local_time > s.allowed_window_end))
+  + (select count(*) from exposure_batches where status = 'sent' and planned_allowed_window_start is not null and planned_allowed_window_end is not null and (scheduled_local_time < planned_allowed_window_start or scheduled_local_time > planned_allowed_window_end))
   + (select count(*) from exposure_batches b join users u on u.id = b.user_id where b.status in ('scheduled', 'sending') and b.scheduled_for <= now() and u.status <> 'active')
   + (select count(*) from exposure_batches where attempt_count > 1 or last_error like 'blocked:%' or last_error like 'rate_limited:%')
 as risk_count;

@@ -31,6 +31,11 @@ describe("schedule planner", () => {
     });
 
     expect(plan.batchSize).toBe(5);
+    expect(plan.policySnapshot).toEqual({
+      allowedWindowStart: "09:00",
+      allowedWindowEnd: "21:00",
+      maxPingsPerDay: 2,
+    });
     expect(plan.plannedCount).toBe(10);
     expect(plan.carryoverCandidateCount).toBe(0);
     expect(plan.batches).toHaveLength(2);

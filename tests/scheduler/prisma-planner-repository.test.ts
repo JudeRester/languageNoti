@@ -25,6 +25,9 @@ describe("PrismaExposurePlannerRepository", () => {
         userId: "user_1",
         learningDate: new Date("2026-06-12T00:00:00.000Z"),
         scheduledFor: new Date("2026-06-12T00:00:00.000Z"),
+        plannedAllowedWindowStart: "09:00",
+        plannedAllowedWindowEnd: "21:00",
+        plannedMaxPingsPerDay: 2,
         idempotencyKey: "exposure:user_1:2026-06-12:1",
         status: "scheduled",
         itemCount: 2,
@@ -98,6 +101,11 @@ function makePlan(): ExposurePlan {
   return {
     userId: "user_1",
     learningDate: "2026-06-12",
+    policySnapshot: {
+      allowedWindowStart: "09:00",
+      allowedWindowEnd: "21:00",
+      maxPingsPerDay: 2,
+    },
     batchSize: 2,
     plannedCount: 2,
     carryoverCandidateCount: 0,

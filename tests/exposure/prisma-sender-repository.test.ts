@@ -31,6 +31,8 @@ describe("PrismaExposureSenderRepository", () => {
     expect(claimSql).toContain("AT TIME ZONE users.timezone");
     expect(claimSql).toContain("user_settings.allowed_window_start::time");
     expect(claimSql).toContain("user_settings.allowed_window_end::time");
+    expect(claimSql).toContain("sent_batches.status = 'sent'");
+    expect(claimSql).toContain("user_settings.max_pings_per_day");
     expect(findUniqueCalls[0]).toMatchObject({
       where: { id: "batch_1" },
       include: {

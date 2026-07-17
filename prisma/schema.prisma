@@ -130,6 +130,9 @@ model ExposureBatch {
   learningDate      DateTime    @map("learning_date") @db.Date
   scheduledFor      DateTime    @map("scheduled_for") @db.Timestamptz(3)
   scheduledLocalTime String     @default("00:00") @map("scheduled_local_time") @db.VarChar(5)
+  plannedAllowedWindowStart String? @map("planned_allowed_window_start") @db.VarChar(5)
+  plannedAllowedWindowEnd String? @map("planned_allowed_window_end") @db.VarChar(5)
+  plannedMaxPingsPerDay Int? @map("planned_max_pings_per_day")
   idempotencyKey    String      @unique @map("idempotency_key") @db.VarChar(255)
   sentAt            DateTime?   @map("sent_at") @db.Timestamptz(3)
   status            BatchStatus @default(scheduled)

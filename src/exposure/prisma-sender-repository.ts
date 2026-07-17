@@ -31,6 +31,13 @@ export class PrismaExposureSenderRepository implements ExposureSenderRepository 
           AND exposure_batches.learning_date = ((${now} AT TIME ZONE users.timezone)::date)
           AND ((${now} AT TIME ZONE users.timezone)::time >= user_settings.allowed_window_start::time)
           AND ((${now} AT TIME ZONE users.timezone)::time <= user_settings.allowed_window_end::time)
+          AND (
+            SELECT count(*)
+            FROM exposure_batches AS sent_batches
+            WHERE sent_batches.user_id = exposure_batches.user_id
+              AND sent_batches.learning_date = exposure_batches.learning_date
+              AND sent_batches.status = 'sent'
+          ) < user_settings.max_pings_per_day
         ORDER BY exposure_batches.scheduled_for ASC, exposure_batches.id ASC
         FOR UPDATE SKIP LOCKED
         LIMIT 1

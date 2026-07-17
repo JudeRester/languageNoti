@@ -40,11 +40,14 @@ The script always uses host `psql` and `DATABASE_URL`. Docker is neither require
 - duplicate Telegram message IDs and idempotency keys
 - item-count mismatches and sequence gaps
 - max-pings and allowed-window violations
+- sent-batch policy snapshot gaps for legacy rows
 - paused/blocked users with due batches
 - repeated attempts and blocked/rate-limited errors
 
 ## Safety Boundary
 
 The script is read-only. It does not reset locks, reschedule batches, mutate send state, call Telegram, or prove runtime readiness by itself.
+
+Mutable current settings are authoritative for `scheduled` and `sending` rows. New `sent` rows are audited against the policy snapshot stored when they were planned. Legacy sent rows without a snapshot are listed for operator review but are not compared against current settings, because changing settings later must not rewrite historical policy.
 
 If it reports risk, preserve the report and follow M33/M45 before retrying.

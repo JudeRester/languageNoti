@@ -49,6 +49,7 @@ required_files=(
   package.json
   prisma/schema.prisma
   prisma/migrations/20260612000000_init/migration.sql
+  prisma/migrations/20260717142000_sender_policy_snapshot/migration.sql
   src/domain/defaults.ts
   src/scheduler/planner.ts
   src/exposure/sender.ts
@@ -92,6 +93,10 @@ check_pattern "sender settings join" src/exposure/prisma-sender-repository.ts 'I
 check_pattern "sender local date guard" src/exposure/prisma-sender-repository.ts 'exposure_batches\.learning_date.*AT TIME ZONE users\.timezone' "Due-batch claims reject stale local learning dates."
 check_pattern "sender window start guard" src/exposure/prisma-sender-repository.ts 'allowed_window_start::time' "Due-batch claims enforce the current local window start."
 check_pattern "sender window end guard" src/exposure/prisma-sender-repository.ts 'allowed_window_end::time' "Due-batch claims enforce the current local window end."
+check_pattern "sender max pings guard" src/exposure/prisma-sender-repository.ts 'sent_batches\.status.*sent' "Due-batch claims recheck current max pings."
+check_pattern "batch policy snapshot" prisma/schema.prisma 'plannedMaxPingsPerDay' "Exposure batches retain their planning policy snapshot."
+check_pattern "batch policy snapshot migration" prisma/migrations/20260717142000_sender_policy_snapshot/migration.sql 'planned_max_pings_per_day' "The database migration adds the sender policy snapshot columns."
+check_pattern "planner persists policy snapshot" src/scheduler/prisma-planner-repository.ts 'plannedAllowedWindowStart' "Planner persistence records the policy snapshot."
 check_pattern "review atomic transition" src/review/prisma-review-repository.ts 'ReviewTransitionFailed' "Review answer and sequence transition remain transaction-guarded."
 check_pattern "architecture linux runtime" "Projects/Telegram SRS Bot/Technical Architecture.md" 'Operator environment: Linux with Bash 5\+' "Technical architecture defines Linux/Bash as the operator environment."
 check_pattern "architecture optional docker" "Projects/Telegram SRS Bot/Technical Architecture.md" 'Docker Compose is optional' "Technical architecture keeps Docker Compose optional."
