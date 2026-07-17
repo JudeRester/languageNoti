@@ -48,9 +48,10 @@ Exit: Gates E and F pass.
 
 - Gate G carryover/weak priority reconciled
 - M18 and M21 evidence reconciled
-- review stop drill, data notice, and recovery procedure
-- complete M42
-- record M20 go/no-go
+- stop drill and data notice passed; no sender recovery required
+- M42 reviewed as Red
+- M20 recorded as no-go
+- recapture one clean manifest-backed plan/send/exposure/callback path before reconsideration
 
 Exit: Gate G passes and Gate H is either explicit go or documented no-go.
 

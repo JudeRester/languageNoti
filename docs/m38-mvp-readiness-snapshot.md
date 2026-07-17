@@ -4,13 +4,13 @@ Status: current
 
 Last verified: 2026-07-17
 
-Verified commit: `22f7db9451a7cf9269195689cfb4c3c7ced4a087`
+Verified commit: `fa2152a98011cb92a3abd52971766ea247c1be21`
 
 ## Decision
 
-M6 Pilot Readiness is no-go. Recurring scheduling remains disabled.
+M6 Pilot Readiness is no-go. M42 is Red, M20 explicitly records no-go, the user is paused, polling is stopped, and recurring scheduling remains disabled.
 
-M0-M5 product capabilities and M7-M13 technical slices are implemented. Gates A-G pass, but release-control evidence and the M20 decision are incomplete.
+M0-M5 product capabilities and M7-M13 technical slices are implemented. Gates A-G, M18, M21, consent, and operator stop control pass; three strict current-manifest provenance requirements remain.
 
 ## Proven
 
@@ -35,25 +35,26 @@ M0-M5 product capabilities and M7-M13 technical slices are implemented. Gates A-
 - sender policy snapshots for planned batches, current max-pings claim protection, and historical diagnostics with risk 0
 - pilot data notice sent and approved
 - M18 smoke reconciliation and M21 `db-evidence` audit with zero required failures
+- timed stop drill passed in approximately 29 seconds with paused DB state, polling stopped, and the pending batch unsent
+- M42 Red and M20 no-go decision records completed
 
 The local evidence folder is intentionally ignored by Git. Its existence does not replace portable Telegram screenshots, DB snapshots, or a signed-off M20 decision.
 
 ## Pending
 
-- timed M44 operator stop drill
-- split-provenance decision for earlier clean Telegram runs versus the current runtime/DB pack
-- M42 operator matrix
-- M20 go/no-go
+- current manifest plan/send/exposure step records
+- current manifest `includeSend` and `includeExposureOnce`
+- new M42/M20 review after those three provenance failures are cleared
 - M46 seven-day pilot metrics
 
 ## Current Sequence
 
 ```text
-Timed stop drill
-  -> provenance review
-  -> M42
-  -> M20
-  -> M6 pilot
+User remains paused
+  -> controlled same-commit manifest recapture
+  -> pre-M42/pre-M20 audits pass
+  -> reconsider M42 and M20
+  -> M6 pilot only after go
 ```
 
 ## Environment Position

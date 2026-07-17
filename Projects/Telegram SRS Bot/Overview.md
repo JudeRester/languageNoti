@@ -51,8 +51,9 @@ There is no standalone `/review` command in v0.1.
 
 - M0-M5 product capabilities and M7-M13 technical slices implemented
 - Gates A-G runtime foundation through carryover/weak priority passed
-- M6 Pilot Readiness in progress and no-go
-- stop drill, split-provenance review, M42, and M20 evidence pending
+- M6 Pilot Readiness in progress; M42 Red and M20 explicit no-go
+- user paused and polling stopped after a passing timed stop drill
+- same-commit manifest-backed plan/send/exposure/callback evidence required before reconsideration
 - recurring scheduling disabled until M33
 
 ## Out Of Scope

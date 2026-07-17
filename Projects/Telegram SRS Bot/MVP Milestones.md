@@ -6,7 +6,7 @@ Status: active
 
 **M6 Pilot Readiness is in progress and remains no-go.**
 
-M0-M5 product capabilities and M7-M13 technical slices are implemented, Gates A-G pass, and M18/M21 are reconciled. The stop drill, provenance review, M42, and M20 remain.
+M0-M5 product capabilities and M7-M13 technical slices are implemented; Gates A-G, M18/M21, consent, and the stop drill pass. M42 is Red and M20 is no-go on current-manifest provenance.
 
 ## How To Read The Numbers
 
@@ -34,7 +34,7 @@ The original plan inserted persistence and callback slices as M7-M13 after defin
 | M11 | Review Persistence | complete | Gate F DB evidence passed |
 | M12 | Review Callback Wiring | complete | Gate F Telegram proof passed |
 | M13 | Exposure-To-Review Callback | complete | Gate E Telegram/DB proof passed |
-| M6 | Pilot Readiness | **in progress** | M20 is not decided |
+| M6 | Pilot Readiness | **in progress** | M20 explicit no-go; same-commit evidence required |
 
 ## Product Capability Milestones
 
@@ -107,10 +107,10 @@ These slices are implemented and covered by automated tests. Their real Telegram
 ```text
 Gates A-G passed
   -> M18 and M21 passed
-  -> complete the timed operator stop drill
-  -> M42 operator matrix
-  -> M20 go/no-go
-  -> M6 7-day pilot
+  -> timed operator stop drill passed
+  -> M42 Red
+  -> M20 no-go
+  -> recapture same-commit manifest evidence before reconsideration
 ```
 
 See [Verification Gates](./Verification%20Gates.md) for pass conditions and [Next Runtime Steps](../../NEXT-RUNTIME-STEPS.md) for commands.

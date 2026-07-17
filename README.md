@@ -21,10 +21,11 @@ Last verified: 2026-07-17, commit `22f7db9`
 | Automated verification | build passed; 151/151 tests passed |
 | Database | PostgreSQL 16.14, two migrations applied, preflight `ok: true` |
 | Runtime evidence | clean-commit `runtime-base` audit passed locally |
-| Remaining release evidence | Gate H blocked on stop drill, provenance review, M42, and M20 |
+| Release decision | M42 Red; M20 explicit no-go on three manifest provenance failures |
 | Recurring scheduler | disabled; M33 decision pending |
+| Operator control | user paused; polling stopped; timed stop drill passed in about 29 seconds |
 
-The functional loop and M21 database evidence are proven, but the project is not ready for a 1-user pilot yet. The next work is the timed operator stop drill and readiness decision.
+The functional loop, M21 database evidence, consent, and operator stop control are proven, but the project is not ready for a 1-user pilot. A new clean pack must provide manifest-backed plan/send/exposure/callback proof from one intended commit, bot, user, and database before M42/M20 can be reconsidered.
 
 ## Source of Truth
 

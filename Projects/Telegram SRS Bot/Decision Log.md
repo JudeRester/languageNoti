@@ -1,5 +1,13 @@
 # Decision Log
 
+## 2026-07-17 M20 no-go decision
+
+### Decision: keep the pilot user paused until same-commit manifest provenance passes
+
+Gates A-G, M18, M21, consent, and the timed stop drill pass. The consolidated `pre-m42` and `pre-m20` audits still have three required failures: the current manifest lacks plan/send/exposure steps, `includeSend`, and `includeExposureOnce`.
+
+Earlier clean-run artifacts are linked as `REFERENCE ONLY`. They preserve lineage but are not presented as current-commit execution. M42 is therefore Red and M20 is no-go. The user remains paused, polling and recurring scheduling are off, and the pending batch remains unsent.
+
 ## 2026-07-17 sender policy snapshot decision
 
 ### Decision: preserve planning policy on each exposure batch

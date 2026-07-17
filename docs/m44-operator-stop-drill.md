@@ -1,12 +1,14 @@
 # M44 Operator Stop Drill
 
-Status: draft
+Status: verified 2026-07-17
 
 ## Purpose
 
 Prove that the operator can stop sends and pause the pilot user within 10 minutes.
 
 This is required before treating M20 as `go`.
+
+Latest result: pass in approximately 29 seconds. Evidence is stored in `evidence/mvp-20260717-142442-m21-reconciliation/STOP-DRILL.md`; the user remained paused, polling stopped, sender risk was 0, and the pending batch remained unlocked and unsent.
 
 ## When To Run
 

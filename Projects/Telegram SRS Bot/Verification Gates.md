@@ -4,7 +4,7 @@ Status: active — Linux/Bash
 
 ## Current Decision
 
-M6 Pilot Readiness is no-go.
+M6 Pilot Readiness is no-go. M42 is Red and M20 explicitly records no-go.
 
 Last verified locally on 2026-07-17 at commit `22f7db9`:
 
@@ -41,7 +41,7 @@ The MVP can enter a 1-user pilot only when:
 | E | Exposure callbacks | **pass** | read-only and Review CTA paths, repeat/stale/wrong-user guards |
 | F | Review | **pass** | hint, three-answer completion, exit, stale/wrong-user guards |
 | G | Carryover/weak priority | **pass** | weak-signal priority, repeat-plan idempotency, daily-state reconciliation |
-| H | Pilot readiness | blocked | stop drill, split-provenance review, M42, M20 |
+| H | Pilot readiness | **no-go** | three current-manifest plan/send/exposure provenance failures |
 
 ## Gate A — Runtime Foundation
 
@@ -146,7 +146,7 @@ Required:
 
 Pass when all M20 go criteria are true and every no-go condition is false.
 
-Current evidence: the pilot data notice was sent and approved; M18 reconciliation and the M21 `db-evidence` profile pass. The timed stop drill, M42, and M20 remain incomplete. Gates B-G were captured on earlier clean runtime baselines, so M42 must explicitly review the split provenance against the intended bot and database.
+Current evidence: the pilot data notice, M18 reconciliation, M21 `db-evidence`, and timed stop drill pass. The user is paused and polling is stopped. M42 reviewed the split provenance as Red, and M20 records no-go because the current manifest lacks required plan/send/exposure steps plus `includeSend` and `includeExposureOnce`.
 
 ## Stop Conditions
 
