@@ -1,6 +1,6 @@
 # M7 Persistence Runbook
 
-Status: draft
+Status: historical slice — superseded by Gates A-B
 
 ## Goal
 
@@ -8,15 +8,16 @@ Verify that the basic Telegram command loop uses Prisma/PostgreSQL persistence i
 
 ## Required Runtime
 
-The current workspace environment does not expose Node.js/npm.
-Run this checklist after Node.js, npm, and PostgreSQL are available.
+Node.js, npm, and PostgreSQL are now available in the Linux workspace. This file preserves the original persistence-slice smoke; use [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md) and [Verification Gates](../Projects/Telegram%20SRS%20Bot/Verification%20Gates.md) for current execution and status.
 
 ## Commands
 
 ```bash
-npm install
+source "$HOME/.nvm/nvm.sh"
+source ./scripts/load-env.sh .env
+npm ci
 npm run prisma:generate
-npm run prisma:migrate
+npm run prisma:migrate:deploy
 npm run build
 npm test
 ```
@@ -49,9 +50,6 @@ TELEGRAM_BOT_TOKEN=<pilot-bot-token>
 - Another user can add the same normalized term independently.
 - `users.status` changes to `paused` and back to `active`.
 
-## Known Gaps
+## Historical Slice Boundaries
 
-- This slice does not yet plan exposure batches from DB vocabulary.
-- This slice does not yet send scheduled Telegram exposure messages.
-- Planner/Sender adapter needs a planned batch item persistence decision before implementation.
-- Review adapter needs session item ordering and hint/first-interaction persistence decisions.
+These were boundaries of M7 when written. Planner, sender, Review persistence, and callback adapters were implemented later and are tracked by Gates C-G.

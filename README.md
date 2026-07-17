@@ -11,23 +11,20 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-07-17, commit `236f416`
+Last verified: 2026-07-17, commit `22f7db9`
 
 | Track | Status |
 | --- | --- |
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
 | Release milestone | M6 Pilot Readiness in progress |
-| Runtime foundation | Gate A passed |
-| User command loop | Gate B passed |
-| Planning | Gate C passed |
-| Sending | Gate D passed |
+| MVP functional gates | Gates A-G passed |
 | Automated verification | build passed; 151/151 tests passed |
-| Database | PostgreSQL 16.14, migration applied, preflight `ok: true` |
-| Runtime evidence | `runtime-base` audit passed locally |
-| Remaining Telegram and pilot evidence | Gates E-F in progress; G-H pending/blocked |
+| Database | PostgreSQL 16.14, two migrations applied, preflight `ok: true` |
+| Runtime evidence | clean-commit `runtime-base` audit passed locally |
+| Remaining release evidence | Gate H blocked on M18/M21 reconciliation, stop drill, M42, and M20 |
 | Recurring scheduler | disabled; M33 decision pending |
 
-The project is not ready for a 1-user pilot yet. The next work is completing the remaining Gate E/F callback paths.
+The functional loop is proven through carryover priority, but the project is not ready for a 1-user pilot yet. The next work is release-evidence reconciliation and the operator stop/readiness decision.
 
 ## Source of Truth
 

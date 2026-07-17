@@ -6,14 +6,15 @@ Status: active — Linux/Bash
 
 M6 Pilot Readiness is no-go.
 
-Last verified locally on 2026-07-17 at commit `236f416`:
+Last verified locally on 2026-07-17 at commit `22f7db9`:
 
 - Gate A Runtime Foundation: **pass**
 - Gate B User Command Loop: **pass**
 - Gate C Planning: **pass**
 - Gate D Sending: **pass**
-- Gates E-F: **in progress**
-- Gate G: implementation and automated tests exist; real runtime evidence is pending
+- Gate E Exposure Callbacks: **pass**
+- Gate F Review: **pass**
+- Gate G Carryover/Weak Priority: **pass**
 - Gate H Pilot Readiness: **blocked**
 - Docker is optional and is not part of the pass/fail decision
 
@@ -37,10 +38,10 @@ The MVP can enter a 1-user pilot only when:
 | B | User command loop | **pass** | Telegram command smoke and user/settings/vocabulary rows |
 | C | Planning | **pass** | `plan:once`, batch/item/daily-state rows |
 | D | Sending | **pass** | `send:once`, Telegram message, sender DB rows |
-| E | Exposure callbacks | in progress | Review CTA/repeat guard passed; read-only path pending |
-| F | Review | in progress | answer/advance/exit passed; hint/full completion/stale pending |
-| G | Carryover/weak priority | pending | next-plan and daily-state reconciliation |
-| H | Pilot readiness | blocked | M18, M21, M42, M20, stop drill, data notice |
+| E | Exposure callbacks | **pass** | read-only and Review CTA paths, repeat/stale/wrong-user guards |
+| F | Review | **pass** | hint, three-answer completion, exit, stale/wrong-user guards |
+| G | Carryover/weak priority | **pass** | weak-signal priority, repeat-plan idempotency, daily-state reconciliation |
+| H | Pilot readiness | blocked | M18, complete M21 pack, stop drill, M42, M20 |
 
 ## Gate A — Runtime Foundation
 
@@ -52,7 +53,7 @@ Required:
 - runtime manifest matches the evidence folder and commit
 - secrets are redacted
 
-Current evidence: passed with build success, 151/151 tests, one applied migration, and `runtime-base` audit success.
+Current evidence: passed at `22f7db9` with build success, 151/151 tests, two applied migrations, preflight `ok: true`, sender risk 0, and `runtime-base` audit success.
 
 ## Gate B — User Command Loop
 
@@ -104,7 +105,7 @@ Required:
 
 Pass when opening is idempotent, Review starts only after open recording, and repeated CTA use does not duplicate a source Review session.
 
-Current evidence: Review CTA marked all three events opened, created one source Review session, and repeated use created no duplicate session. The read-only CTA runtime path remains.
+Current evidence: passed on the `1dd1cb7` runtime baseline. Review CTA marked all three events opened and created one source Review session; repeated use did not duplicate it. A separate read-only CTA opened all three events and created zero Review sessions. Repeated, stale, missing-batch, and wrong-user checks left DB counts unchanged.
 
 ## Gate F — Review
 
@@ -116,7 +117,7 @@ Required:
 
 Pass when answers are unique per sequence, transitions are atomic, response time is Review-only, and wrong-user/stale callbacks are safe.
 
-Current evidence: one three-item session recorded a known answer with response time, advanced to sequence 2, and was abandoned by user choice. Hint, full three-answer completion, and Review stale runtime paths remain.
+Current evidence: passed on the `1dd1cb7` runtime baseline. One session exercised the explicit exit path; a second completed all three items with `known`, `known`, and `unsure`, with hints and Review-only response times recorded for every sequence. Duplicate/stale and wrong-user checks produced safe responses and no extra answers or counters.
 
 ## Gate G — Carryover And Weak Priority
 
@@ -128,6 +129,8 @@ Required:
 - `/today` reconciliation
 
 Pass when weak items rank correctly, duplicate weak signals collapse, and carryover/backlog remains bounded.
+
+Current evidence: passed with a controlled next-local-day plan. The single `unsure` word `subtle` ranked first, duplicate weak signals collapsed to one latest signal, the repeated planner run created zero new batches, and `/today` reconciled to target 12 with zero exposed/reviewed/carryover/backlog for the planned day.
 
 ## Gate H — Pilot Readiness
 
@@ -142,6 +145,8 @@ Required:
 - M45 recovery note when sender risk was observed
 
 Pass when all M20 go criteria are true and every no-go condition is false.
+
+Current evidence: the pilot data notice was sent and approved. M18/M21 consolidation, the timed stop drill, M42, and M20 remain incomplete. Gates E-G were captured on an earlier clean runtime baseline, so the final pre-M42 pack must also reconcile evidence provenance against the intended commit and database.
 
 ## Stop Conditions
 

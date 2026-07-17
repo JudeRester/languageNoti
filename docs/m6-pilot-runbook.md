@@ -24,7 +24,9 @@ This runbook is an early pilot guide. Before a real pilot starts, the M18 smoke 
 ## Local Verification
 
 ```bash
-npm install
+source "$HOME/.nvm/nvm.sh"
+source ./scripts/load-env.sh .env
+npm ci
 npm run prisma:validate
 npm run prisma:generate
 npm run prisma:migrate:deploy
@@ -33,7 +35,7 @@ npm run build
 npm test
 ```
 
-The current workspace environment does not expose Node.js/npm, so these commands are pending until the runtime is available.
+These commands pass in the current Linux workspace. Run them again from the intended clean pilot commit before M20; the current reference result is 151/151 tests, two applied migrations, and preflight `ok: true`.
 
 Do not start a real pilot until these commands pass in the target runtime.
 

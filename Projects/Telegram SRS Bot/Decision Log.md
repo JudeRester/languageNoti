@@ -87,7 +87,7 @@ The scheduler trigger is intentionally not locked yet. `node-cron` remains a can
 
 ### Evidence caveat — resolved 2026-07-16
 
-The original environment caveat is resolved for Node.js, npm, PostgreSQL, `psql`, migration, preflight, build, and tests. Telegram sandbox command/send/callback and pilot evidence remain pending. Docker is optional.
+The original environment caveat is resolved for Node.js, npm, PostgreSQL, `psql`, migration, preflight, build, tests, and Telegram sandbox command/send/callback proof. Pilot-readiness controls and the 7-day pilot remain pending. Docker is optional.
 
 ## 2026-06-12 scheduler readiness addendum
 

@@ -15,9 +15,9 @@ Prove that the implemented notification-learning loop is safe and usable for one
 - strict TypeScript build and 151 automated tests
 - clean-commit `runtime-base` evidence
 
-## Active Work
+## Verification Progress
 
-### Phase 1 — Telegram Command Proof
+### Phase 1 — Telegram Command Proof (complete)
 
 - start the bot against the sandbox token
 - run command smoke for user, vocabulary, settings, today, pause, and resume
@@ -26,7 +26,7 @@ Prove that the implemented notification-learning loop is safe and usable for one
 
 Exit: Gate B passes.
 
-### Phase 2 — Plan And Send Proof
+### Phase 2 — Plan And Send Proof (complete)
 
 - run `plan:once`
 - verify scheduled batches, items, windows, and idempotency
@@ -36,7 +36,7 @@ Exit: Gate B passes.
 
 Exit: Gates C and D pass with no sender risk.
 
-### Phase 3 — Callback And Review Proof
+### Phase 3 — Callback And Review Proof (complete)
 
 - exercise read-only and Review CTA
 - exercise hint, answer, completion, exit, stale, repeated, and wrong-user paths
@@ -44,9 +44,9 @@ Exit: Gates C and D pass with no sender risk.
 
 Exit: Gates E and F pass.
 
-### Phase 4 — Readiness Decision
+### Phase 4 — Readiness Decision (active)
 
-- reconcile carryover/weak priority
+- Gate G carryover/weak priority reconciled
 - complete M18 and M21
 - review stop drill, data notice, and recovery procedure
 - complete M42

@@ -2,7 +2,7 @@
 
 Status: current — Linux/Bash operator path
 
-Current position: Gates A-D passed. Gate E/F callback evidence is in progress; continue with read-only, hint, full Review completion, and stale callback paths.
+Current position: Gates A-G passed. M6 Pilot Readiness remains no-go; continue with M18/M21 evidence reconciliation, the timed stop drill, M42, and M20.
 
 Docker is optional. Use the configured PostgreSQL 16 database through `DATABASE_URL` and host `psql`.
 
@@ -57,126 +57,74 @@ Then run:
 
 Continue only with zero required failures.
 
-## 3. Telegram Command Smoke
+## 3. Reconcile M18 And M21
 
-Start polling in a dedicated terminal:
+The Telegram command, plan/send, read-only, Review, and weak-priority paths have already been exercised. Do not create another real send merely to repeat those interactions.
 
-```bash
-source "$HOME/.nvm/nvm.sh"
-source ./scripts/load-env.sh .env
-npm run dev
-```
+Review the existing local runs and consolidate the required references into the intended evidence pack:
 
-In the sandbox chat run:
+- `mvp-20260717-122900-gate-b-sender-guard`
+- `mvp-20260717-131624-gate-c-planning`
+- `mvp-20260717-132711-gate-d-send`
+- `mvp-20260717-134129-gate-ef-callbacks`
+- `mvp-20260717-141744-sender-policy-snapshot`
 
-```text
-/start
-/help
-/add inevitable - impossible to avoid
-/add subtle - not obvious
-/add maintain - keep going
-/add subtle - duplicate check
-/remove subtle
-/list
-/add subtle - not obvious
-/settings
-/settings n 12
-/settings window 09:00 21:00
-/settings pings 2
-/today
-/pause
-/resume
-```
-
-Save redacted evidence as:
-
-- `09-telegram-command-smoke.png`
-- `10-telegram-settings-remove-pause.png`
-
-## 4. Plan And Pre-Send Review
-
-```bash
-npm run plan:once
-./scripts/check-sender-state.sh --env .env --fail-on-risk
-```
-
-Before sending, confirm:
-
-- intended Telegram user and chat
-- user status is active
-- due batch is inside the allowed window
-- no stale/duplicate/repeated-attempt risk
-- planned item count is expected
-
-## 5. Capture One Sandbox Send
-
-This step sends a real Telegram sandbox message:
-
-```bash
-./scripts/capture-runtime-evidence.sh \
-  --evidence-path "$evidence" \
-  --env .env \
-  --include-send \
-  --fail-on-sender-risk \
-  --redact
-```
-
-Stop immediately on a nonzero exit or unrecorded outcome.
-
-## 6. Exposure And Review Callback Smoke
-
-With the bot polling:
-
-1. tap the read-only CTA and verify the opened event
-2. tap the Review CTA on a valid exposure
-3. test hint, answer, next question, completion, and exit
-4. test repeated/stale callback behavior
-
-Capture:
-
-- `39-telegram-exposure-callback-smoke.png`
-- `40-telegram-review-callback-smoke.png`
-
-If a separate exposure-once run is required:
-
-```bash
-./scripts/capture-runtime-evidence.sh \
-  --evidence-path "$evidence" \
-  --env .env \
-  --include-exposure-once \
-  --fail-on-sender-risk \
-  --redact
-```
-
-## 7. Capture Database Evidence
-
-Follow [M21 Runtime Evidence Queries](./docs/m21-runtime-evidence-queries.md) for:
+Follow [M18 MVP Smoke Checklist](./docs/m18-mvp-smoke-checklist.md) and [M21 Runtime Evidence Queries](./docs/m21-runtime-evidence-queries.md). Capture or reference:
 
 - users, settings, vocabulary, and daily state
 - exposure batches, items, events, and duplicate checks
 - Review sessions, items, answers, and duplicate checks
-- carryover, weak answers, and next-plan priority
+- carryover, weak answers, next-plan priority, and `/today`
+- commit/database/bot provenance for each runtime artifact
 
-Do not expose credentials or the Telegram token.
+The final pre-M42 review must explicitly note that Telegram proof originated on earlier clean commits while the current `22f7db9` runtime pack verifies the two-migration schema and sender-policy safeguards.
 
-## 8. Audit And Decide
+## 4. Complete The Timed Stop Drill
+
+Follow [M44 Operator Stop Drill](./docs/m44-operator-stop-drill.md):
+
+1. record the start time
+2. send `/pause`
+3. confirm the Telegram reply and paused DB status
+4. stop the polling process
+5. preserve the elapsed time and evidence in `STOP-DRILL.md`
+
+Do not run `send:once` after the drill without a new readiness decision. The existing 2026-07-18 scheduled batch must remain unsent during this step.
+
+## 5. Audit Before M42
 
 ```bash
+./scripts/check-sender-state.sh --env .env --fail-on-risk
+
+./scripts/audit-evidence-pack.sh \
+  --evidence-path "$evidence" \
+  --profile db-evidence
+
 ./scripts/audit-evidence-pack.sh \
   --evidence-path "$evidence" \
   --profile pre-m42
+```
 
+Continue only with zero required failures or an explicit no-go explanation for provenance gaps.
+
+## 6. Complete M42 And M20
+
+1. complete the M42 operator matrix
+2. run the `pre-m20` evidence audit
+3. record M20 as explicit `go` or `no-go`
+4. begin M6 only after `go`
+
+```bash
 ./scripts/audit-evidence-pack.sh \
   --evidence-path "$evidence" \
   --profile pre-m20
 ```
 
-Then:
+## 7. Pilot Boundary
 
-1. complete M18
-2. complete M42
-3. record M20 as explicit go or no-go
-4. begin M6 only after go
+- Recurring scheduling stays disabled unless M33 is separately accepted.
+- Keep the user paused after the stop drill until M20 authorizes the pilot.
+- Record M46 daily evidence only after M20 is `go`.
 
 ## Reference
 

@@ -1,6 +1,6 @@
 # M10 Run Once Runbook
 
-Status: draft
+Status: historical slice — Gates C-D passed
 
 ## Goal
 
@@ -13,9 +13,11 @@ plan once -> send due batches once
 ## Commands
 
 ```bash
-npm install
+source "$HOME/.nvm/nvm.sh"
+source ./scripts/load-env.sh .env
+npm ci
 npm run prisma:generate
-npm run prisma:migrate
+npm run prisma:migrate:deploy
 npm run build
 npm test
 npm run plan:once
@@ -23,7 +25,7 @@ npm run send:once
 npm run exposure:once
 ```
 
-The current workspace environment does not expose Node.js/npm, so these commands are pending.
+The run-once loop has been executed in the current Linux workspace and Gates C-D passed. Do not repeat a real Telegram send from this historical runbook; use [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md) and run sender-state diagnostics first.
 
 ## Expected Evidence
 
@@ -37,6 +39,6 @@ The current workspace environment does not expose Node.js/npm, so these commands
 ## Current Boundaries
 
 - This is not a recurring scheduler.
-- Carryover/backlog selection is not yet included in the runner input.
+- Carryover/backlog selection was added after this slice and is now covered by Gate G.
 - Failed batch retry and stale sending lock recovery are not included.
 - Use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md) before enabling any recurring trigger.

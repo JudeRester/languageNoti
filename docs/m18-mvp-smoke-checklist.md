@@ -1,6 +1,6 @@
 # M18 MVP Smoke Checklist
 
-Status: draft
+Status: active — evidence reconciliation pending
 
 ## Goal
 
@@ -12,12 +12,11 @@ Verify the current MVP loop end to end after Node.js, npm, PostgreSQL, and a Tel
 
 ## Required Runtime
 
-The current workspace environment does not expose `node` or `npm`.
-Run this checklist after installing or exposing:
+The Linux workspace now provides:
 
-- Node.js and npm
-- PostgreSQL
-- Telegram sandbox bot token
+- Node.js 22.23.1 and npm 10.9.8 through NVM
+- PostgreSQL 16.14 through the dedicated `language_noti_app` role
+- a configured Telegram sandbox bot token
 
 For a local PostgreSQL setup path, use [M23 Local Runtime Bootstrap](./m23-local-runtime-bootstrap.md).
 
@@ -32,7 +31,9 @@ TELEGRAM_BOT_TOKEN=<sandbox-bot-token>
 ## Build And DB Gate
 
 ```bash
-npm install
+source "$HOME/.nvm/nvm.sh"
+source ./scripts/load-env.sh .env
+npm ci
 npm run prisma:validate
 npm run prisma:generate
 npm run prisma:migrate:deploy
@@ -176,9 +177,9 @@ Expected evidence:
 - After send: exposed count increases.
 - After review: reviewed count increases when a new answer is recorded.
 
-## Known Gaps
+## Remaining Scope
 
-- The current local workspace cannot run npm commands.
-- The initial Prisma migration file has not been executed in this workspace.
+- Reconcile the completed smoke evidence into one reviewed M18/M21 pack for the intended commit and database.
+- Complete the timed operator stop drill, M42 matrix, and M20 decision.
 - There is no separate carryover/backlog history table.
 - Recurring cron scheduling is not part of this runbook.
