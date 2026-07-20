@@ -2,6 +2,20 @@
 
 Status: active
 
+## Approved multilingual command extension
+
+Status: approved, not implemented
+
+- `/start`는 UI 언어, 학습 언어, 뜻 언어를 확인한다.
+- `/language`는 현재 active 학습 profile을 보여준다.
+- `/language switch <code>`는 기본적으로 다음 사용자 로컬 학습일부터 profile을 전환한다.
+- `/add word - meaning`은 active profile의 manual custom sense를 추가한다.
+- `/add word`는 corpus sense 검색 경로로 사용한다.
+- corpus 검색 결과의 영어 gloss fallback은 사용자가 미리 동의한 경우에만 표시한다.
+- 같은 lemma의 다른 sense는 별도 항목으로 추가할 수 있다.
+
+현재 구현 명령 목록과 동작은 아래 기존 v0.1 계약을 따른다.
+
 ## M26 Settings Command Note
 
 M26 implements the MVP user-facing settings slice as text commands.

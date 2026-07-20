@@ -1,6 +1,6 @@
 # Multilingual Learning and Corpus Multi-Agent Meeting
 
-Status: proposed — owner decisions required
+Status: D-01 through D-08 accepted; D-09 through D-15 pending
 
 Date: 2026-07-20 UTC
 
@@ -8,7 +8,20 @@ Date: 2026-07-20 UTC
 
 지금까지 논의한 사용자 언어 선택, 뜻 표시 언어, sense 기반 학습, 다국어 코퍼스, CEFR, 라이선스, 저장소 분리, 기존 파일럿 데이터 마이그레이션을 하나의 제품·데이터 정책으로 정리한다.
 
-이 문서는 회의 결과와 권고안이다. `Decision Log.md`에 옮겨 승인하기 전까지 확정 정책은 아니다.
+2026-07-20에 제품 책임자가 D-01부터 D-08까지 권고안대로 승인했다. 확정 내용은 `Decision Log.md`에 기록한다.
+
+## Owner Approval
+
+- D-01: 여러 학습 프로필 저장, 한 번에 하나만 active
+- D-02: corpus sense와 수동 custom sense를 학습 단위로 사용
+- D-03: 영어 뜻 fallback은 사용자 opt-in일 때만 사용
+- D-04: 기존 학습 테스트 데이터는 언어 추정 없이 migration 전에 초기화 가능
+- D-05: 언어 전환은 다음 사용자 로컬 학습일부터 적용
+- D-06: 독일어 canary는 수동 추가와 검수된 독일어-한국어 seed로 시작
+- D-07: MERLIN text CEFR을 독일어 단어/sense CEFR로 표시하지 않음
+- D-08: 뜻을 보기 전 회상 응답을 수집하고 기존 `known`을 숙달 근거로 사용하지 않음
+
+D-04는 삭제 실행 승인이 아니라 migration 정책 승인이다. 사용자 계정과 알림 설정은 유지하고, 실제 삭제 범위와 backup은 실행 직전에 다시 확인한다.
 
 ## Participants
 
@@ -75,7 +88,7 @@ Main Integrator가 현재 코드·문서와 다음 다섯 역할의 독립 검�
 1. `uiLanguage`, `targetLanguage`, `explanationLanguage`를 서로 다른 값으로 저장한다.
 2. 사용자는 여러 `LearningProfile`을 보유할 수 있지만 첫 버전에서는 하나만 active로 둔다.
 3. 코퍼스 학습 단위는 lemma가 아니라 sense다. 수동 입력은 `custom sense`로 취급한다.
-4. 기존 단어의 언어를 자동 추정하지 않는다. 확인 전에는 `und/migration_pending`으로 격리한다.
+4. 현재 수동 추가 단어와 종속 학습 기록은 폐기 가능한 개발 테스트 데이터로 취급하며 migration 전에 초기화한다. 초기화 전까지 언어를 자동 추정하지 않는다.
 5. 알림 시간대와 max pings는 사용자 전역, daily target과 carryover는 학습 프로필 소속으로 둔다.
 6. 노출·Review에는 실제 표시한 언어, sense, gloss, 예문, CEFR 근거, corpus release를 snapshot한다.
 7. 코퍼스 release는 불변 버전과 SHA-256으로 고정하고 기존 학습 항목을 자동 교체하지 않는다.
@@ -257,7 +270,7 @@ Data 관점은 초기에는 artifact와 release metadata만으로 시작할 수 
 | D-01 | active 학습 프로필 수 | 여러 개 저장, 한 번에 1개 active | schema·planner |
 | D-02 | 학습 항목의 기본 단위 | corpus sense, 수동 custom sense | schema·Add·Review |
 | D-03 | 뜻 언어 fallback | 사용자 opt-in 때만 영어 fallback, 실제 언어 표시 | onboarding·추천 |
-| D-04 | 기존 9개 단어의 언어 | 자동 추정 금지, legacy `und` 후 사용자 확인 | migration |
+| D-04 | 기존 학습 테스트 데이터 | 사용자·알림 설정을 유지하고 migration 전에 학습 데이터 초기화 | migration |
 | D-05 | 언어 전환과 예약 batch | 다음 로컬 날짜 적용; 즉시 전환은 scheduled를 skipped | planner·sender |
 | D-06 | 독일어 canary 콘텐츠 | 수동 추가 우선, 검수된 한국어 gloss만 추천 | 독일어 파일럿 |
 | D-07 | 독일어 CEFR 표시 | word/sense에는 미확정, MERLIN은 text 연구값만 유지 | 추천·UI |
@@ -270,7 +283,7 @@ Data 관점은 초기에는 artifact와 release metadata만으로 시작할 수 
 | D-14 | 숙달 기준 | 서로 다른 날짜의 힌트 없는 성공 2회 이상 제안 | Review·통계 |
 | D-15 | public artifact 시점 | 현재 no-go, record-level provenance와 release gate 후 재검토 | 외부 배포 |
 
-우선 승인 순서는 D-01~D-08이다. 이 중 D-03, D-04, D-05가 실제 migration과 사용자 경험을 가장 크게 바꾼다.
+D-01~D-08은 승인됐다. D-09~D-15는 구현 단계별 실험값과 외부 배포 정책으로 계속 보류한다.
 
 ## Multi-Agent Operating Policy
 
@@ -321,7 +334,7 @@ Data 관점은 초기에는 artifact와 release metadata만으로 시작할 수 
 1. 기존 M42/M20 no-go 사유 해소
 2. DB backup 복구 리허설
 3. 과거 scheduled/sending 위험 row 0건
-4. 기존 단어 profile backfill 완료 또는 명시적 격리
+4. 승인된 범위의 기존 학습 테스트 데이터 reset 완료
 5. profile revision을 포함한 idempotency
 6. batch/review의 언어·sense·release snapshot
 7. 영어/독일어 동형어와 다의어 테스트
@@ -333,11 +346,11 @@ Data 관점은 초기에는 artifact와 release metadata만으로 시작할 수 
 
 ## Next Action
 
-제품 책임자가 D-01~D-08의 권장안을 승인·수정한다. 승인 후 다음 작업은 코드 구현이 아니라 다음 네 문서 계약을 먼저 갱신하는 것이다.
+승인된 D-01~D-08을 기준으로 다음 문서 계약과 corpus 데이터 표준을 갱신한다.
 
 1. `Decision Log.md`
 2. `MVP Spec.md`
 3. `Database Schema.md`
 4. `Review Session Logic.md`
 
-그 뒤 additive Prisma migration과 legacy profile backfill 계획을 별도 변경으로 구현한다.
+그 뒤 additive Prisma migration과 승인된 test-data reset 절차를 별도 변경으로 구현한다. 실제 DB reset은 이 문서 변경에 포함하지 않는다.

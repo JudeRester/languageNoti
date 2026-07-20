@@ -1,5 +1,23 @@
 # Decision Log
 
+## 2026-07-20 multilingual learning and corpus decision
+
+### Decision: separate language settings and learn at sense level
+
+The owner accepted D-01 through D-08 from the multilingual learning and corpus meeting.
+
+- A user may store multiple learning profiles, but only one profile is active at a time.
+- UI language, target language, and explanation language are separate settings.
+- Corpus-backed learning items represent one sense. Manual entries are custom senses.
+- English gloss fallback requires explicit user opt-in and the actual display language is snapshotted.
+- Disposable vocabulary, batch, exposure, review, and daily-state test data may be reset before the migration instead of inferring legacy languages. The user account and notification settings remain. The reset has not been executed.
+- A learning-language switch applies on the next user-local learning date by default.
+- The German canary starts with manual additions and a reviewed German-Korean seed. Unreviewed machine translation is not automatically displayed.
+- MERLIN CEFR remains text-scoped and is not presented as German word or sense CEFR.
+- Review must collect recall responses before revealing the meaning. The legacy post-reveal `known` answer is not mastery evidence.
+
+New corpus collections use the v2 record, source-manifest, release-manifest, and collection-policy contracts documented in `docs/corpus-dataset-standard.md`. Existing pilot-v1 artifacts remain immutable legacy inputs.
+
 ## 2026-07-17 M20 no-go decision
 
 ### Decision: keep the pilot user paused until same-commit manifest provenance passes

@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://langti.local/schema/corpus-source-manifest-v2.json",
+  "title": "LangTi corpus source manifest v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "policyVersion", "source"],
+  "properties": {
+    "schemaVersion": { "const": "2.0.0" },
+    "policyVersion": { "type": "string", "minLength": 1 },
+    "source": { "$ref": "#/$defs/source" }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "referenceList": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/identifier" },
+      "uniqueItems": true
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "reviewedAt", "reviewDueAt", "reviewer"],
+      "properties": {
+        "state": {
+          "enum": ["candidate", "quarantined", "active", "suspended", "retired"]
+        },
+        "reviewedAt": {
+          "oneOf": [
+            { "type": "string", "format": "date-time" },
+            { "type": "null" }
+          ]
+        },
+        "reviewDueAt": {
+          "oneOf": [
+            { "type": "string", "format": "date-time" },
+            { "type": "null" }
+          ]
+        },
+        "reviewer": {
+          "oneOf": [
+            { "$ref": "#/$defs/identifier" },
+            { "type": "null" }
+          ]
+        },
+        "reason": { "type": "string" }
+      }
+    },
+    "snapshotFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "bytes", "mediaType", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "mediaType": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "upstreamVersion",
+        "retrievedAt",
+        "immutable",
+        "files"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "upstreamVersion": { "$ref": "#/$defs/identifier" },
+        "retrievedAt": { "type": "string", "format": "date-time" },
+        "immutable": { "const": true },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/snapshotFile" }
+        }
+      }
+    },
+    "rightsEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url", "retrievedAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "url": { "type": "string", "format": "uri" },
+        "retrievedAt": { "type": "string", "format": "date-time" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "note": { "type": "string" }
+      }
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": {
+          "enum": [
+            "granted",
+            "prohibited",
+            "conditional",
+            "unknown",
+            "notApplicable"
+          ]
+        },
+        "evidenceRefs": { "$ref": "#/$defs/referenceList" },
+        "conditions": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "appliesTo", "fulfillmentRule"],
+      "properties": {
+        "type": {
+          "enum": [
+            "attribution",
+            "shareAlike",
+            "indicateChanges",
+            "preserveNotices",
+            "sourceLink",
+            "other"
+          ]
+        },
+        "appliesTo": {
+          "type": "array",
+          "items": {
+            "enum": ["collect", "internalUse", "userDisplay", "redistribute"]
+          },
+          "uniqueItems": true
+        },
+        "fulfillmentRule": { "$ref": "#/$defs/identifier" },
+        "compatibleOutputLicenses": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "note": { "type": "string" }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["licenseExpression", "evidence", "grants", "obligations"],
+      "properties": {
+        "licenseExpression": { "$ref": "#/$defs/identifier" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/rightsEvidence" }
+        },
+        "grants": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commercialUse",
+            "copyAndStore",
+            "modify",
+            "publicDisplay",
+            "redistribute"
+          ],
+          "properties": {
+            "commercialUse": { "$ref": "#/$defs/grant" },
+            "copyAndStore": { "$ref": "#/$defs/grant" },
+            "modify": { "$ref": "#/$defs/grant" },
+            "publicDisplay": { "$ref": "#/$defs/grant" },
+            "redistribute": { "$ref": "#/$defs/grant" }
+          }
+        },
+        "obligations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/obligation" }
+        }
+      }
+    },
+    "piiPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "reviewState", "publicReleaseAllowed"],
+      "properties": {
+        "classification": {
+          "enum": ["none", "potential", "personal", "sensitive", "unknown"]
+        },
+        "reviewState": {
+          "enum": ["pending", "automated", "human-reviewed", "blocked"]
+        },
+        "publicReleaseAllowed": { "type": "boolean" },
+        "evidenceRefs": { "$ref": "#/$defs/referenceList" }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "gateResults"],
+      "properties": {
+        "state": {
+          "enum": [
+            "pending",
+            "approved",
+            "conditional",
+            "denied",
+            "suspended",
+            "expired"
+          ]
+        },
+        "gateResults": { "$ref": "#/$defs/referenceList" },
+        "conditions": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "contentPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cefrSourceScopes",
+        "glossLanguages",
+        "contentKinds",
+        "pii"
+      ],
+      "properties": {
+        "cefrSourceScopes": {
+          "type": "array",
+          "items": { "enum": ["lexeme", "sense", "example", "text"] },
+          "uniqueItems": true
+        },
+        "glossLanguages": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/language" },
+          "uniqueItems": true
+        },
+        "contentKinds": {
+          "type": "array",
+          "items": {
+            "enum": ["lexeme", "sense", "gloss", "form", "example", "text", "cefr", "frequency"]
+          },
+          "uniqueItems": true
+        },
+        "pii": { "$ref": "#/$defs/piiPolicy" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "sourcePage",
+        "downloads",
+        "languages",
+        "lifecycle",
+        "snapshots",
+        "rights",
+        "contentPolicy",
+        "decisions"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "name": { "type": "string", "minLength": 1 },
+        "sourcePage": { "type": "string", "format": "uri" },
+        "downloads": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "format": "uri" }
+        },
+        "languages": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/language" },
+          "uniqueItems": true
+        },
+        "lifecycle": { "$ref": "#/$defs/lifecycle" },
+        "snapshots": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/snapshot" }
+        },
+        "rights": { "$ref": "#/$defs/rights" },
+        "contentPolicy": { "$ref": "#/$defs/contentPolicy" },
+        "decisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["collect", "internalUse", "userDisplay", "redistribute"],
+          "properties": {
+            "collect": { "$ref": "#/$defs/decision" },
+            "internalUse": { "$ref": "#/$defs/decision" },
+            "userDisplay": { "$ref": "#/$defs/decision" },
+            "redistribute": { "$ref": "#/$defs/decision" }
+          }
+        }
+      }
+    }
+  }
+}

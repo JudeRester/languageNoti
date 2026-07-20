@@ -1,0 +1,468 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://langti.local/schema/corpus-record-v2.json",
+  "title": "LangTi multilingual corpus record v2",
+  "description": "Record contract for new corpus collections. Pilot v1 artifacts remain valid only under schema-v1.json.",
+  "oneOf": [
+    { "$ref": "#/$defs/lexemeRecord" },
+    { "$ref": "#/$defs/textRecord" }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "referenceList": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/identifier" },
+      "uniqueItems": true
+    },
+    "nonEmptyReferenceList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/identifier" },
+      "uniqueItems": true
+    },
+    "transformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": [
+            "source",
+            "extract",
+            "normalize",
+            "map",
+            "derive",
+            "translate",
+            "human-review",
+            "user"
+          ]
+        },
+        "tool": { "$ref": "#/$defs/identifier" },
+        "version": { "$ref": "#/$defs/identifier" },
+        "changeDescription": { "type": "string" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceId",
+        "sourceSnapshotId",
+        "sourceRecordKey",
+        "licenseExpression",
+        "transformation",
+        "parentProvenanceRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "sourceId": { "$ref": "#/$defs/identifier" },
+        "sourceSnapshotId": { "$ref": "#/$defs/identifier" },
+        "sourceRecordKey": { "$ref": "#/$defs/identifier" },
+        "sourceField": { "type": "string" },
+        "sourceUrl": { "type": "string", "format": "uri" },
+        "retrievedAt": { "type": "string", "format": "date-time" },
+        "licenseExpression": { "$ref": "#/$defs/identifier" },
+        "transformation": { "$ref": "#/$defs/transformation" },
+        "parentProvenanceRefs": { "$ref": "#/$defs/referenceList" }
+      }
+    },
+    "lemma": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "normalized", "normalizationVersion"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "normalized": { "type": "string", "minLength": 1 },
+        "normalizationVersion": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "partOfSpeech": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value"],
+      "properties": {
+        "value": { "$ref": "#/$defs/identifier" },
+        "sourceValue": { "type": "string" }
+      }
+    },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "tags", "provenanceRefs"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "text": { "type": "string", "minLength": 1 },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "provenanceRefs": { "$ref": "#/$defs/nonEmptyReferenceList" },
+        "attributes": { "type": "object" }
+      }
+    },
+    "sense": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "order",
+        "sourceSenseIds",
+        "glossIds",
+        "exampleIds",
+        "usageLabels",
+        "provenanceRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "order": { "type": "integer", "minimum": 1 },
+        "sourceSenseIds": { "$ref": "#/$defs/referenceList" },
+        "glossIds": { "$ref": "#/$defs/referenceList" },
+        "exampleIds": { "$ref": "#/$defs/referenceList" },
+        "usageLabels": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "provenanceRefs": { "$ref": "#/$defs/nonEmptyReferenceList" },
+        "relations": { "type": "array", "items": { "type": "object" } },
+        "attributes": { "type": "object" }
+      }
+    },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "modelVersion", "policyVersion"],
+      "properties": {
+        "provider": { "$ref": "#/$defs/identifier" },
+        "model": { "$ref": "#/$defs/identifier" },
+        "modelVersion": { "$ref": "#/$defs/identifier" },
+        "policyVersion": { "$ref": "#/$defs/identifier" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "translation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceGlossId", "mode", "translatedAt"],
+      "properties": {
+        "sourceGlossId": { "$ref": "#/$defs/identifier" },
+        "mode": { "enum": ["human", "machine"] },
+        "translatedAt": { "type": "string", "format": "date-time" },
+        "reviewPolicyVersion": { "$ref": "#/$defs/identifier" },
+        "translatorRef": { "$ref": "#/$defs/identifier" },
+        "generator": { "$ref": "#/$defs/generator" }
+      }
+    },
+    "gloss": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "senseId",
+        "language",
+        "text",
+        "method",
+        "reviewStatus",
+        "provenanceRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "senseId": { "$ref": "#/$defs/identifier" },
+        "language": { "$ref": "#/$defs/language" },
+        "text": { "type": "string", "minLength": 1 },
+        "method": {
+          "enum": [
+            "source",
+            "human-authored",
+            "human-translation",
+            "machine-translation",
+            "user"
+          ]
+        },
+        "reviewStatus": {
+          "enum": ["source", "unreviewed", "reviewed", "rejected"]
+        },
+        "provenanceRefs": { "$ref": "#/$defs/nonEmptyReferenceList" },
+        "translation": { "$ref": "#/$defs/translation" },
+        "attributes": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "enum": ["human-translation", "machine-translation"]
+              }
+            },
+            "required": ["method"]
+          },
+          "then": { "required": ["translation"] }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": { "const": "machine-translation" }
+            },
+            "required": ["method"]
+          },
+          "then": {
+            "properties": {
+              "translation": { "required": ["generator"] }
+            }
+          }
+        }
+      ]
+    },
+    "piiAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "reviewStatus"],
+      "properties": {
+        "classification": {
+          "enum": ["none", "potential", "personal", "sensitive", "unknown"]
+        },
+        "reviewStatus": {
+          "enum": ["pending", "automated", "human-reviewed", "blocked"]
+        },
+        "evidenceRefs": { "$ref": "#/$defs/referenceList" }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "language",
+        "text",
+        "senseIds",
+        "labels",
+        "contentKind",
+        "reviewStatus",
+        "provenanceRefs",
+        "pii"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "language": { "$ref": "#/$defs/language" },
+        "text": { "type": "string", "minLength": 1 },
+        "senseIds": { "$ref": "#/$defs/referenceList" },
+        "labels": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "contentKind": {
+          "enum": ["dictionary", "authentic", "learner", "generated"]
+        },
+        "reviewStatus": {
+          "enum": ["source", "unreviewed", "reviewed", "rejected"]
+        },
+        "correctionStatus": {
+          "enum": ["not-needed", "uncorrected", "corrected", "unknown"]
+        },
+        "provenanceRefs": { "$ref": "#/$defs/nonEmptyReferenceList" },
+        "pii": { "$ref": "#/$defs/piiAssessment" },
+        "attributes": { "type": "object" }
+      }
+    },
+    "cefrEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "reference"],
+      "properties": {
+        "type": { "enum": ["source", "mapping", "model", "guideline"] },
+        "reference": { "$ref": "#/$defs/identifier" },
+        "version": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "cefrAnnotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target",
+        "sourceScope",
+        "assertedScope",
+        "level",
+        "method",
+        "confidence",
+        "evidence",
+        "provenanceRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "id"],
+          "properties": {
+            "type": { "enum": ["lexeme", "sense", "example", "text"] },
+            "id": { "$ref": "#/$defs/identifier" }
+          }
+        },
+        "sourceScope": { "enum": ["lexeme", "sense", "example", "text"] },
+        "assertedScope": { "enum": ["lexeme", "sense", "example", "text"] },
+        "level": { "type": "string", "pattern": "^[ABC][12]\\+?$" },
+        "method": { "enum": ["source", "mapped", "derived", "human"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/cefrEvidence" }
+        },
+        "provenanceRefs": { "$ref": "#/$defs/nonEmptyReferenceList" },
+        "displayLabel": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": { "enum": ["mapped", "derived", "human"] }
+            },
+            "required": ["method"]
+          },
+          "then": {
+            "properties": {
+              "evidence": { "minItems": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyVersion", "status", "reasonCodes"],
+      "properties": {
+        "policyVersion": { "$ref": "#/$defs/identifier" },
+        "status": {
+          "enum": [
+            "quarantined",
+            "research-only",
+            "searchable",
+            "user-selectable",
+            "recommendable"
+          ]
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "lexemeRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "recordType",
+        "releaseId",
+        "lexemeId",
+        "revisionId",
+        "language",
+        "lemma",
+        "partOfSpeech",
+        "forms",
+        "senses",
+        "glosses",
+        "examples",
+        "cefrAnnotations",
+        "provenance",
+        "quality",
+        "legacyIds",
+        "attributes"
+      ],
+      "properties": {
+        "schemaVersion": { "const": "2.0.0" },
+        "recordType": { "const": "lexeme" },
+        "releaseId": { "$ref": "#/$defs/identifier" },
+        "lexemeId": { "$ref": "#/$defs/identifier" },
+        "revisionId": { "$ref": "#/$defs/identifier" },
+        "language": { "$ref": "#/$defs/language" },
+        "lemma": { "$ref": "#/$defs/lemma" },
+        "partOfSpeech": { "$ref": "#/$defs/partOfSpeech" },
+        "forms": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/form" }
+        },
+        "senses": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sense" }
+        },
+        "glosses": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gloss" }
+        },
+        "examples": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/example" }
+        },
+        "cefrAnnotations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/cefrAnnotation" }
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/provenance" }
+        },
+        "quality": { "$ref": "#/$defs/quality" },
+        "legacyIds": { "type": "object" },
+        "attributes": { "type": "object" }
+      }
+    },
+    "textRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "recordType",
+        "releaseId",
+        "textId",
+        "revisionId",
+        "language",
+        "text",
+        "contentKind",
+        "cefrAnnotations",
+        "provenance",
+        "quality",
+        "pii",
+        "attributes"
+      ],
+      "properties": {
+        "schemaVersion": { "const": "2.0.0" },
+        "recordType": { "const": "text" },
+        "releaseId": { "$ref": "#/$defs/identifier" },
+        "textId": { "$ref": "#/$defs/identifier" },
+        "revisionId": { "$ref": "#/$defs/identifier" },
+        "language": { "$ref": "#/$defs/language" },
+        "text": { "type": "string", "minLength": 1 },
+        "contentKind": {
+          "enum": ["dictionary", "authentic", "learner", "generated"]
+        },
+        "cefrAnnotations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/cefrAnnotation" }
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/provenance" }
+        },
+        "quality": { "$ref": "#/$defs/quality" },
+        "pii": { "$ref": "#/$defs/piiAssessment" },
+        "attributes": { "type": "object" }
+      }
+    }
+  }
+}

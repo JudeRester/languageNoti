@@ -19,6 +19,7 @@
     "corpus:fetch": "bash ./scripts/fetch-corpus-pilot.sh",
     "corpus:build": "node ./scripts/build-corpus-pilot.mjs",
     "corpus:audit": "node ./scripts/audit-corpus-pilot.mjs",
+    "corpus:standards:audit": "node ./scripts/audit-corpus-standards.mjs",
     "build": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

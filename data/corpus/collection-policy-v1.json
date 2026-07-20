@@ -1,0 +1,294 @@
+{
+  "schemaVersion": "1.0.0",
+  "policyVersion": "corpus-collection-policy-2026-07-20",
+  "status": "active",
+  "contracts": {
+    "recordSchema": "schema-v2.json",
+    "sourceManifestSchema": "source-manifest-schema-v2.json",
+    "releaseManifestSchema": "release-manifest-schema-v2.json"
+  },
+  "legacyPilot": {
+    "recordSchema": "schema-v1.json",
+    "sourceManifest": "sources.json",
+    "statusMeaning": {
+      "approved": "approved-for-intake-only"
+    },
+    "migrationRule": "Do not mutate v1 artifacts. Build a separate v2 release and retain v1 IDs only as legacy IDs."
+  },
+  "decisionModel": {
+    "states": [
+      "pending",
+      "approved",
+      "conditional",
+      "denied",
+      "suspended",
+      "expired"
+    ],
+    "rightStates": [
+      "granted",
+      "prohibited",
+      "conditional",
+      "unknown",
+      "notApplicable"
+    ],
+    "gateOutcomes": ["pass", "fail", "unknown", "notApplicable"],
+    "unknownBlocks": true,
+    "conditionalRequiresFulfillmentEvidence": true
+  },
+  "approvalStages": [
+    {
+      "id": "collect",
+      "prerequisites": [],
+      "requiredRights": ["copyAndStore"],
+      "blockingGates": [
+        "access-terms",
+        "license-evidence",
+        "snapshot-identity",
+        "source-checksum",
+        "privacy-triage"
+      ]
+    },
+    {
+      "id": "internalUse",
+      "prerequisites": ["collect"],
+      "requiredRights": ["commercialUse", "copyAndStore", "modify"],
+      "blockingGates": [
+        "field-provenance",
+        "transformation-lineage",
+        "pii-access-control",
+        "retention-policy"
+      ]
+    },
+    {
+      "id": "userDisplay",
+      "prerequisites": ["internalUse"],
+      "requiredRights": ["commercialUse", "publicDisplay"],
+      "blockingGates": [
+        "attribution-rendering",
+        "content-quality",
+        "gloss-language",
+        "sense-example-link",
+        "cefr-scope",
+        "pii-public-safe"
+      ]
+    },
+    {
+      "id": "redistribute",
+      "prerequisites": ["internalUse"],
+      "requiredRights": ["commercialUse", "modify", "redistribute"],
+      "blockingGates": [
+        "license-compatibility",
+        "share-alike-boundary",
+        "change-notice",
+        "attribution-completeness",
+        "release-integrity",
+        "pii-public-safe"
+      ]
+    }
+  ],
+  "recordRequirements": {
+    "allLexemes": [
+      "releaseId",
+      "stableLexemeId",
+      "immutableRevisionId",
+      "language",
+      "lemmaText",
+      "normalizedLemma",
+      "normalizationVersion",
+      "partOfSpeech",
+      "fieldLevelProvenance",
+      "qualityStatus"
+    ],
+    "allSenses": [
+      "stableSenseId",
+      "senseOrder",
+      "provenanceRefs",
+      "explicitGlossRefs",
+      "explicitExampleRefs"
+    ],
+    "allGlosses": [
+      "language",
+      "method",
+      "reviewStatus",
+      "provenanceRefs"
+    ],
+    "allExamples": [
+      "language",
+      "senseIds",
+      "contentKind",
+      "reviewStatus",
+      "provenanceRefs",
+      "piiAssessment"
+    ],
+    "allCefrAnnotations": [
+      "targetType",
+      "targetId",
+      "sourceScope",
+      "assertedScope",
+      "method",
+      "confidence",
+      "provenanceRefs"
+    ]
+  },
+  "contentTiers": [
+    {
+      "id": "quarantined",
+      "allowedUses": [],
+      "minimumConditions": ["record-can-be-stored-for-audit"]
+    },
+    {
+      "id": "research-only",
+      "allowedUses": ["internal-analysis"],
+      "minimumConditions": ["internalUse-approved", "no-user-display"]
+    },
+    {
+      "id": "searchable",
+      "allowedUses": ["operator-search"],
+      "minimumConditions": [
+        "userDisplay-approved",
+        "stable-sense-id",
+        "non-empty-gloss",
+        "field-provenance"
+      ]
+    },
+    {
+      "id": "user-selectable",
+      "allowedUses": ["operator-search", "user-confirmed-add"],
+      "minimumConditions": [
+        "searchable",
+        "requested-or-opted-in-gloss-language",
+        "meaning-distinguished"
+      ]
+    },
+    {
+      "id": "recommendable",
+      "allowedUses": ["operator-search", "user-confirmed-add", "automatic-candidate"],
+      "minimumConditions": [
+        "user-selectable",
+        "reviewed-gloss-in-explanation-language",
+        "sense-linked-target-language-example",
+        "example-pii-pass",
+        "license-and-attribution-pass"
+      ]
+    }
+  ],
+  "cefrRules": {
+    "allowedScopes": ["lexeme", "sense", "example", "text"],
+    "allowedMethods": ["source", "mapped", "derived", "human"],
+    "sourceMethodRequiresEqualScopes": true,
+    "mappedDerivedOrHumanRequiresEvidence": true,
+    "targetIdRequired": true,
+    "prohibitedPromotions": [
+      "text-to-lexeme",
+      "text-to-sense",
+      "lexeme-to-all-senses",
+      "translation-to-equivalent-level"
+    ],
+    "missingValue": "unconfirmed",
+    "missingCefrBlocksRecommendation": false,
+    "derivedDisplayRequiresMethodLabel": true
+  },
+  "glossRules": {
+    "allowedMethods": [
+      "source",
+      "human-authored",
+      "human-translation",
+      "machine-translation",
+      "user"
+    ],
+    "sourceGlossIsImmutable": true,
+    "translationRequiresSourceGlossRef": true,
+    "machineTranslationRequiresGeneratorIdentity": true,
+    "machineTranslationRequiresExplicitDisplayLabel": true,
+    "firstGermanCanaryAllowsUnreviewedMachineTranslation": false,
+    "fallbackLanguageRequiresUserOptIn": true,
+    "actualDisplayLanguageMustBeSnapshotted": true,
+    "userGlossIsPrivateByDefault": true,
+    "userGlossCorpusReuseRequiresSeparateConsent": true
+  },
+  "exampleRules": {
+    "senseLinkRequiredForRecommendation": true,
+    "exampleOptionalForManualAdd": true,
+    "learnerTextIsNotModelUsageByDefault": true,
+    "learnerTextRequiresCorrectionStatus": true,
+    "piiUnknownBlocksUserDisplay": true,
+    "piiUnknownBlocksRedistribution": true
+  },
+  "releaseRules": {
+    "immutableReleaseId": true,
+    "overwriteExistingRelease": false,
+    "inputSnapshotChecksumsRequired": true,
+    "artifactChecksumsRequired": true,
+    "recordCountsRequired": true,
+    "builderCommitRequired": true,
+    "licenseManifestRequired": true,
+    "attributionBundleRequired": true,
+    "branchOrLatestReferenceAllowed": false,
+    "licenseFamilyArtifactSeparationRequired": true,
+    "appPinsReleaseAndChecksum": true
+  },
+  "languageRules": {
+    "de": {
+      "mandatoryPilotLanguage": true,
+      "learningUnit": "sense",
+      "firstCanaryMode": "manual-add-plus-reviewed-korean-seed",
+      "automaticRecommendationRequiresReviewedKoreanGloss": true,
+      "merlinCefrAllowedScope": "text",
+      "merlinWordOrSenseCefr": "prohibited",
+      "nounGenderAndPlural": "recommended-quality-field",
+      "verbPrincipalForms": "recommended-quality-field"
+    },
+    "en": {
+      "octanoveCombinedAnnotationMethod": "mapped",
+      "availableSourceCefrScope": "lexeme",
+      "sourceCoverageNote": "C1-C2 only"
+    },
+    "sv": {
+      "availableSourceCefrScope": "lexeme",
+      "automaticRecommendation": "blocked-until-sense-and-gloss-source-exists"
+    }
+  },
+  "approvedProductDecisions": [
+    {
+      "id": "D-01",
+      "decision": "Store multiple learning profiles and allow one active profile at a time.",
+      "status": "approved"
+    },
+    {
+      "id": "D-02",
+      "decision": "Use corpus senses and manual custom senses as learning items.",
+      "status": "approved"
+    },
+    {
+      "id": "D-03",
+      "decision": "Allow English gloss fallback only after explicit user opt-in.",
+      "status": "approved"
+    },
+    {
+      "id": "D-04",
+      "decision": "Reset disposable learning test data before migration instead of inferring legacy languages.",
+      "status": "approved",
+      "executionStatus": "not-executed"
+    },
+    {
+      "id": "D-05",
+      "decision": "Apply profile language switches on the next user-local learning date by default.",
+      "status": "approved"
+    },
+    {
+      "id": "D-06",
+      "decision": "Start the German canary with manual adds and a reviewed German-Korean seed.",
+      "status": "approved"
+    },
+    {
+      "id": "D-07",
+      "decision": "Do not present MERLIN text CEFR as German word or sense CEFR.",
+      "status": "approved"
+    },
+    {
+      "id": "D-08",
+      "decision": "Collect recall responses before revealing the meaning; legacy known is not mastery evidence.",
+      "status": "approved"
+    }
+  ]
+}

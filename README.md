@@ -99,9 +99,10 @@ There is no standalone `/review` command in v0.1. Review begins from an Exposure
 npm run corpus:fetch
 npm run corpus:build
 npm run corpus:audit
+npm run corpus:standards:audit
 ```
 
-원본과 파생 데이터는 Git에 커밋하지 않는다. 승인된 출처, 라이선스 의무, CEFR 라벨의 적용 단위와 재현 절차는 [Corpus Pilot](./docs/corpus-pilot.md)을 따른다.
+원본과 파생 데이터는 Git에 커밋하지 않는다. 기존 수집 재현은 [Corpus Pilot](./docs/corpus-pilot.md), 새 데이터셋의 레코드·출처·릴리스 모델과 승인 조건은 [Corpus Dataset Standard](./docs/corpus-dataset-standard.md)를 따른다.
 
 ## Safety Boundary
 

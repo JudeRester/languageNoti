@@ -57,6 +57,7 @@ Requirements: Linux, Bash, Node.js 22+, `curl`, `tar`, and `sha256sum`. PostgreS
 npm run corpus:fetch
 npm run corpus:build
 npm run corpus:audit
+npm run corpus:standards:audit
 ```
 
 The fetch command downloads about 20 MB plus small German word files and occupies about 73 MB after MERLIN extraction. It uses six parallel requests for the German seed. The build writes:
@@ -74,6 +75,8 @@ Any redistributed data package must include `data/corpus/ATTRIBUTION.md` and `da
 All languages use `data/corpus/schema-v1.json`. A lexeme contains language, lemma, POS, forms, zero or more distinct senses, usage examples, scoped CEFR annotations, provenance, and source-specific attributes. A text contains language, content, scoped CEFR annotations, provenance, and minimized metadata.
 
 The model permits missing fields as empty arrays where the source does not provide them. Missing sense-level CEFR is represented as missing data, never inferred silently.
+
+`schema-v1.json` is the immutable pilot format. New collections and new product-facing releases use the separate v2 record, source-manifest, release-manifest, and collection-policy contracts in [Corpus Dataset Standard](./corpus-dataset-standard.md). The v2 model adds stable lineage and revision IDs, field-level provenance, translation lineage, explicit CEFR target IDs, content quality tiers, and immutable release manifests.
 
 ## Attribution Boundary
 
