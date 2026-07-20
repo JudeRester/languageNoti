@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import type { UserSettingsRecord } from "../domain/types.js";
+import type { LearningProfileRecord, UserSettingsRecord, VocabularyItemRecord } from "../domain/types.js";
 import {
   defaultAllowedWindowEnd,
   defaultAllowedWindowStart,
@@ -9,9 +9,18 @@ import {
 } from "../domain/defaults.js";
 import { selectNextExposureCandidates } from "../carryover/priority-selector.js";
 import type { ReviewSignal } from "../carryover/types.js";
-import { getLocalDate, type LocalTime } from "../time/local-date.js";
-import { planExposureBatches } from "./planner.js";
+import { getLocalDate, type LocalDate, type LocalTime } from "../time/local-date.js";
+import { planExposureBatches, type ExposurePlan } from "./planner.js";
 import type { ExposurePlannerRepository } from "./planner-repository.js";
+
+export type ProfilePlanSnapshot = {
+  learningProfile: LearningProfileRecord;
+  vocabularyById: Record<string, VocabularyItemRecord>;
+};
+
+export type ProfileExposurePlan = ExposurePlan & {
+  profileSnapshot?: ProfilePlanSnapshot;
+};
 
 export type DailyPlannerRunnerDependencies = {
   prisma: PrismaClient;
@@ -28,6 +37,7 @@ export type DailyPlannerRunResult = {
 };
 
 type PlanningUser = Awaited<ReturnType<DailyExposurePlannerRunner["listPlanningUsers"]>>[number];
+type PlanningProfile = NonNullable<PlanningUser["learningProfiles"]>[number];
 
 export class DailyExposurePlannerRunner {
   constructor(private readonly dependencies: DailyPlannerRunnerDependencies) {}
@@ -43,17 +53,24 @@ export class DailyExposurePlannerRunner {
     };
 
     for (const user of users) {
-      if (user.vocabulary.length === 0) {
-        continue;
-      }
+      const learningDate = getLocalDate(this.dependencies.now(), user.timezone);
+      const profile = await this.resolveProfileForDate(user, learningDate);
+      const vocabulary = profile
+        ? profile.vocabulary
+        : user.learningProfiles === undefined
+          ? user.vocabulary
+          : [];
+      if (vocabulary.length === 0) continue;
 
-      const settings = mapSettings(user);
-      const reviewSignals = settings.carryoverEnabled ? await this.listReviewSignals(user.id, settings.dailyTargetCount * 2) : [];
+      const settings = mapSettings(user, profile);
+      const reviewSignals = settings.carryoverEnabled
+        ? await this.listReviewSignals(user.id, settings.dailyTargetCount * 2, profile?.id)
+        : [];
       const prioritySelection = selectNextExposureCandidates({
         dailyTargetCount: settings.dailyTargetCount,
         carryoverItems: [],
         reviewSignals,
-        vocabulary: user.vocabulary.map((item) => ({
+        vocabulary: vocabulary.map((item) => ({
           id: item.id,
           term: item.term,
           meaning: item.meaning,
@@ -64,10 +81,10 @@ export class DailyExposurePlannerRunner {
           mistakeCount: item.mistakeCount,
         })),
       });
-      const plan = planExposureBatches({
+      const basePlan = planExposureBatches({
         userId: user.id,
         timezone: user.timezone,
-        learningDate: getLocalDate(this.dependencies.now(), user.timezone),
+        learningDate,
         settings,
         candidates: prioritySelection.candidates.map((item) => ({
           id: item.id,
@@ -75,16 +92,29 @@ export class DailyExposurePlannerRunner {
           meaning: item.meaning,
         })),
       });
+      const plan: ProfileExposurePlan = profile
+        ? {
+            ...basePlan,
+            batches: basePlan.batches.map((batch) => ({
+              ...batch,
+              idempotencyKey: `exposure:${profile.id}:r${profile.revision}:${learningDate}:${batch.sequence}`,
+            })),
+            profileSnapshot: {
+              learningProfile: mapLearningProfile(profile),
+              vocabularyById: Object.fromEntries(vocabulary.map((item) => [item.id, mapVocabulary(item)])),
+            },
+          }
+        : basePlan;
+
       await this.upsertPlanningDailyState({
         userId: user.id,
+        ...(profile ? { learningProfileId: profile.id } : {}),
         learningDate: plan.learningDate,
         targetCount: settings.dailyTargetCount,
         carryoverCount: prioritySelection.activeCarryoverCount + plan.carryoverCandidateCount,
         backlogCount: prioritySelection.backlogCount + plan.backlogCandidates.length,
       });
-      if (plan.batches.length === 0) {
-        continue;
-      }
+      if (plan.batches.length === 0) continue;
 
       const persisted = await this.dependencies.repository.persistExposurePlan(plan);
       result.plannedUserCount += 1;
@@ -92,47 +122,43 @@ export class DailyExposurePlannerRunner {
       result.skippedExistingBatchCount += persisted.skippedExistingCount;
       result.plannedWordCount += persisted.createdBatches.reduce((sum, batch) => sum + batch.items.length, 0);
     }
-
     return result;
   }
 
   async listPlanningUsers() {
     return this.dependencies.prisma.user.findMany({
-      where: {
-        status: "active",
-      },
+      where: { status: "active" },
       include: {
         settings: true,
-        vocabulary: {
-          where: {
-            status: "active",
+        learningProfiles: {
+          where: { status: { in: ["active", "paused"] } },
+          include: {
+            vocabulary: {
+              where: { status: "active" },
+              orderBy: [{ lastExposedAt: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+            },
           },
+          orderBy: [{ scheduledActivationOn: "desc" }, { updatedAt: "desc" }],
+        },
+        vocabulary: {
+          where: { status: "active" },
           orderBy: [{ lastExposedAt: "asc" }, { createdAt: "asc" }, { id: "asc" }],
         },
       },
-      orderBy: {
-        id: "asc",
-      },
+      orderBy: { id: "asc" },
     });
   }
 
-  async listReviewSignals(userId: string, take: number): Promise<ReviewSignal[]> {
+  async listReviewSignals(userId: string, take: number, learningProfileId?: string): Promise<ReviewSignal[]> {
     const answers = await this.dependencies.prisma.reviewAnswer.findMany({
       where: {
-        reviewSession: {
-          userId,
-        },
-        result: {
-          in: ["unsure", "unknown"],
-        },
-        vocabularyItem: {
-          status: "active",
-        },
+        reviewSession: { userId, ...(learningProfileId ? { learningProfileId } : {}) },
+        result: { in: ["unsure", "unknown"] },
+        vocabularyItem: { status: "active", ...(learningProfileId ? { learningProfileId } : {}) },
       },
       orderBy: [{ answeredAt: "desc" }, { vocabularyItemId: "asc" }],
       take,
     });
-
     const latestByVocabularyId = new Map<string, ReviewSignal>();
     for (const answer of answers) {
       if (!latestByVocabularyId.has(answer.vocabularyItemId)) {
@@ -143,27 +169,26 @@ export class DailyExposurePlannerRunner {
         });
       }
     }
-
     return [...latestByVocabularyId.values()];
   }
 
   async upsertPlanningDailyState(input: {
     userId: string;
-    learningDate: string;
+    learningProfileId?: string;
+    learningDate: LocalDate;
     targetCount: number;
     carryoverCount: number;
     backlogCount: number;
   }): Promise<void> {
+    const learningDate = localDateToDbDate(input.learningDate);
     await this.dependencies.prisma.dailyLearningState.upsert({
-      where: {
-        userId_learningDate: {
-          userId: input.userId,
-          learningDate: localDateToDbDate(input.learningDate),
-        },
-      },
+      where: input.learningProfileId
+        ? { learningProfileId_learningDate: { learningProfileId: input.learningProfileId, learningDate } }
+        : { userId_learningDate: { userId: input.userId, learningDate } },
       create: {
         userId: input.userId,
-        learningDate: localDateToDbDate(input.learningDate),
+        ...(input.learningProfileId ? { learningProfileId: input.learningProfileId } : {}),
+        learningDate,
         targetCount: input.targetCount,
         exposedCount: 0,
         reviewedCount: 0,
@@ -177,20 +202,117 @@ export class DailyExposurePlannerRunner {
       },
     });
   }
+
+  private async resolveProfileForDate(user: PlanningUser, learningDate: LocalDate): Promise<PlanningProfile | null> {
+    if (user.learningProfiles === undefined) return null;
+    const dueInSnapshot = user.learningProfiles.some(
+      (profile) =>
+        profile.status === "paused" &&
+        profile.scheduledActivationOn !== null &&
+        profile.scheduledActivationOn <= localDateToDbDate(learningDate),
+    );
+    if (!dueInSnapshot) {
+      return user.learningProfiles.find((profile) => profile.status === "active") ?? null;
+    }
+    const activated = await this.dependencies.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id} FOR UPDATE`;
+      const due = await tx.learningProfile.findFirst({
+        where: {
+          userId: user.id,
+          status: "paused",
+          scheduledActivationOn: { lte: localDateToDbDate(learningDate) },
+        },
+        orderBy: [{ scheduledActivationOn: "desc" }, { updatedAt: "desc" }],
+      });
+      if (!due) {
+        return tx.learningProfile.findFirst({
+          where: { userId: user.id, status: "active" },
+          include: {
+            vocabulary: {
+              where: { status: "active" },
+              orderBy: [{ lastExposedAt: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+            },
+          },
+        });
+      }
+      await tx.learningProfile.updateMany({
+        where: { userId: user.id, status: "active" },
+        data: { status: "paused" },
+      });
+      const active = await tx.learningProfile.update({
+        where: { id: due.id },
+        data: { status: "active", scheduledActivationOn: null, revision: { increment: 1 } },
+        include: {
+          vocabulary: {
+            where: { status: "active" },
+            orderBy: [{ lastExposedAt: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+          },
+        },
+      });
+      await tx.exposureBatch.updateMany({
+        where: {
+          userId: user.id,
+          status: "scheduled",
+          learningDate: { gte: localDateToDbDate(learningDate) },
+          learningProfileId: { not: due.id },
+        },
+        data: { status: "skipped", lastError: "profile_changed" },
+      });
+      return active;
+    });
+    return activated as PlanningProfile | null;
+  }
 }
 
-function mapSettings(user: PlanningUser): UserSettingsRecord {
+function mapSettings(user: PlanningUser, profile: PlanningProfile | null): UserSettingsRecord {
   return {
     userId: user.id,
-    dailyTargetCount: user.settings?.dailyTargetCount ?? defaultDailyTargetCount,
+    dailyTargetCount: profile?.dailyTargetCount ?? user.settings?.dailyTargetCount ?? defaultDailyTargetCount,
     allowedWindowStart: (user.settings?.allowedWindowStart ?? defaultAllowedWindowStart) as LocalTime,
     allowedWindowEnd: (user.settings?.allowedWindowEnd ?? defaultAllowedWindowEnd) as LocalTime,
     maxPingsPerDay: user.settings?.maxPingsPerDay ?? defaultMaxPingsPerDay,
     minPingIntervalMinutes: user.settings?.minPingIntervalMinutes ?? defaultMinPingIntervalMinutes,
-    carryoverEnabled: user.settings?.carryoverEnabled ?? true,
+    carryoverEnabled: profile?.carryoverEnabled ?? user.settings?.carryoverEnabled ?? true,
   };
 }
 
-function localDateToDbDate(date: string): Date {
+function mapLearningProfile(profile: PlanningProfile): LearningProfileRecord {
+  return {
+    id: profile.id,
+    userId: profile.userId,
+    targetLanguage: profile.targetLanguage,
+    explanationLanguage: profile.explanationLanguage,
+    fallbackLanguage: profile.fallbackLanguage,
+    fallbackOptIn: profile.fallbackOptIn,
+    revision: profile.revision,
+    dailyTargetCount: profile.dailyTargetCount,
+    carryoverEnabled: profile.carryoverEnabled,
+    scheduledActivationOn: profile.scheduledActivationOn
+      ? (profile.scheduledActivationOn.toISOString().slice(0, 10) as LocalDate)
+      : null,
+    status: profile.status,
+  };
+}
+
+function mapVocabulary(item: PlanningProfile["vocabulary"][number]): VocabularyItemRecord {
+  return {
+    id: item.id,
+    userId: item.userId,
+    learningProfileId: item.learningProfileId,
+    term: item.term,
+    normalizedTerm: item.normalizedTerm,
+    meaning: item.meaning,
+    meaningLanguage: item.meaningLanguage,
+    sourceType: item.sourceType,
+    identityType: item.identityType,
+    identityKey: item.identityKey,
+    corpusReleaseId: item.corpusReleaseId,
+    corpusSenseId: item.corpusSenseId,
+    selectedGlossId: item.selectedGlossId,
+    status: item.status,
+  };
+}
+
+function localDateToDbDate(date: LocalDate): Date {
   return new Date(`${date}T00:00:00.000Z`);
 }

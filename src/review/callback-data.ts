@@ -13,6 +13,11 @@ export type ReviewCallback =
       result: ReviewResult;
     }
   | {
+      kind: "next";
+      sessionId: string;
+      sequence: number;
+    }
+  | {
       kind: "exit";
       sessionId: string;
     };
@@ -23,6 +28,10 @@ export function reviewHintCallback(sessionId: string, sequence: number): string 
 
 export function reviewAnswerCallback(sessionId: string, sequence: number, result: ReviewResult): string {
   return `rv:a:${sessionId}:${sequence}:${result}`;
+}
+
+export function reviewNextCallback(sessionId: string, sequence: number): string {
+  return `rv:n:${sessionId}:${sequence}`;
 }
 
 export function reviewExitCallback(sessionId: string): string {
@@ -52,6 +61,15 @@ export function parseReviewCallback(data: string): ReviewCallback | null {
       return null;
     }
     return { kind: "answer", sessionId, sequence, result };
+  }
+
+  if (parts[1] === "n" && parts.length === 4) {
+    const sequence = Number(parts[3]);
+    const sessionId = parts[2];
+    if (!sessionId || !Number.isInteger(sequence) || sequence < 1) {
+      return null;
+    }
+    return { kind: "next", sessionId, sequence };
   }
 
   if (parts[1] === "e" && parts.length === 3) {

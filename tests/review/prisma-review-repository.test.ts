@@ -1,7 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { PrismaReviewRepository } from "../../src/review/prisma-review-repository.js";
-import type { ReviewAnswerTransition } from "../../src/review/review-repository.js";
 
 const now = new Date("2026-06-12T00:00:00.000Z");
 const expiresAt = new Date("2026-06-12T00:30:00.000Z");
@@ -33,6 +32,10 @@ describe("PrismaReviewRepository", () => {
       data: {
         userId: "user_1",
         sourceExposureBatchId: "batch_1",
+        learningProfileId: "profile_de",
+        profileRevision: 3,
+        targetLanguageSnapshot: "de",
+        explanationLanguageSnapshot: "ko",
         startedAt: now,
         status: "active",
         itemCount: 2,
@@ -41,7 +44,7 @@ describe("PrismaReviewRepository", () => {
         lastInteractionAt: now,
         items: {
           create: [
-            { userId: "user_1", vocabularyItemId: "vocab_1", sequence: 1, termSnapshot: "word1", meaningSnapshot: "meaning1" },
+            { userId: "user_1", vocabularyItemId: "vocab_1", sequence: 1, termSnapshot: "word1", meaningSnapshot: "meaning1", meaningLanguageSnapshot: "ko" },
             { userId: "user_1", vocabularyItemId: "vocab_2", sequence: 2, termSnapshot: "word2", meaningSnapshot: "meaning2" },
           ],
         },
@@ -52,7 +55,7 @@ describe("PrismaReviewRepository", () => {
         },
       },
     });
-    expect(session.items).toEqual([
+    expect(session.items).toMatchObject([
       { id: "vocab_1", term: "word1", meaning: "meaning1" },
       { id: "vocab_2", term: "word2", meaning: "meaning2" },
     ]);
@@ -240,9 +243,13 @@ describe("PrismaReviewRepository", () => {
       where: { reviewSessionId: "review_1", sequence: 1, firstInteractionAt: null },
       data: { firstInteractionAt: now },
     });
+    expect(calls.itemUpdateMany[0]).toMatchObject({
+      where: { reviewSessionId: "review_1", sequence: 1, responsePhase: "recall_pending" },
+      data: { responsePhase: "meaning_revealed", meaningRevealedAt: now, hintUsed: true },
+    });
     expect(calls.sessionUpdateMany[0]).toMatchObject({
       where: { id: "review_1", status: "active", currentSequence: 1 },
-      data: { currentSequence: 2, lastInteractionAt: now },
+      data: { lastInteractionAt: now },
     });
     expect(calls.vocabularyUpdate[0]).toMatchObject({
       where: { id: "vocab_1" },
@@ -274,7 +281,7 @@ describe("PrismaReviewRepository", () => {
     });
   });
 
-  it("can complete the session in the same answer save transaction", async () => {
+  it("keeps the session on the reveal phase after saving the final recall", async () => {
     const sessionUpdates: unknown[] = [];
     const repository = new PrismaReviewRepository(
       fakePrisma({
@@ -286,12 +293,67 @@ describe("PrismaReviewRepository", () => {
       }),
     );
 
-    await expect(repository.saveAnswer(makeSaveAnswerInput({ transition: { type: "complete" } }))).resolves.toMatchObject({
+    await expect(repository.saveAnswer(makeSaveAnswerInput())).resolves.toMatchObject({
       sessionId: "review_1",
     });
     expect(sessionUpdates[0]).toMatchObject({
       where: { id: "review_1", status: "active", currentSequence: 1 },
-      data: { status: "completed", endedAt: now, lastInteractionAt: now },
+      data: { lastInteractionAt: now },
+    });
+  });
+
+  it("advances on Next and stores the next question shown_at atomically", async () => {
+    const itemUpdates: unknown[] = [];
+    const sessionUpdates: unknown[] = [];
+    const repository = new PrismaReviewRepository(
+      fakePrisma({
+        reviewSessionFindUnique: async () =>
+          makeSession({
+            answers: [{ id: "answer_1" }],
+            items: [
+              makeSessionItem({ responsePhase: "meaning_revealed", meaningRevealedAt: now }),
+              makeSessionItem({
+                vocabularyItemId: "vocab_2",
+                sequence: 2,
+                termSnapshot: "word2",
+                meaningSnapshot: "meaning2",
+                responsePhase: "queued",
+                questionShownAt: null,
+              }),
+            ],
+          }),
+        reviewSessionItemUpdateMany: async (input) => {
+          itemUpdates.push(input);
+          return { count: 1 };
+        },
+        reviewSessionUpdateMany: async (input) => {
+          sessionUpdates.push(input);
+          return { count: 1 };
+        },
+      }),
+    );
+    const shownAt = new Date("2026-06-12T00:00:09.000Z");
+
+    await expect(
+      repository.advanceAfterReveal({
+        sessionId: "review_1",
+        sequence: 1,
+        advancedAt: shownAt,
+        nextQuestionShownAt: shownAt,
+        transition: { type: "advance", nextSequence: 2 },
+      }),
+    ).resolves.toBe("advanced");
+
+    expect(itemUpdates[0]).toMatchObject({
+      where: { reviewSessionId: "review_1", sequence: 1, responsePhase: "meaning_revealed" },
+      data: { responsePhase: "advanced", advancedAt: shownAt },
+    });
+    expect(itemUpdates[1]).toMatchObject({
+      where: { reviewSessionId: "review_1", sequence: 2, responsePhase: "queued", questionShownAt: null },
+      data: { responsePhase: "recall_pending", questionShownAt: shownAt },
+    });
+    expect(sessionUpdates[0]).toMatchObject({
+      data: { currentSequence: 2, lastInteractionAt: shownAt },
     });
   });
 
@@ -504,6 +566,7 @@ function fakePrisma(overrides: {
   reviewAnswerFindMany?: (input: unknown) => Promise<unknown[]>;
   vocabularyItemUpdate?: (input: unknown) => Promise<unknown>;
   dailyLearningStateUpsert?: (input: unknown) => Promise<unknown>;
+  exposureBatchFindFirst?: (input: unknown) => Promise<unknown>;
 }): PrismaClient {
   const prisma = {
     $transaction: async (fn: (tx: PrismaClient) => Promise<unknown>) => fn(prisma as unknown as PrismaClient),
@@ -529,6 +592,42 @@ function fakePrisma(overrides: {
     dailyLearningState: {
       upsert: overrides.dailyLearningStateUpsert ?? (async () => ({})),
     },
+    exposureBatch: {
+      findFirst:
+        overrides.exposureBatchFindFirst ??
+        (async () => ({
+          learningProfileId: "profile_de",
+          profileRevision: 3,
+          targetLanguageSnapshot: "de",
+          explanationLanguageSnapshot: "ko",
+          items: [
+            {
+              vocabularyItemId: "vocab_1",
+              termSnapshot: "word1",
+              meaningSnapshot: "meaning1",
+              sourceTypeSnapshot: "manual",
+              meaningLanguageSnapshot: "ko",
+              corpusReleaseIdSnapshot: null,
+              corpusSenseIdSnapshot: null,
+              selectedGlossIdSnapshot: null,
+              displaySnapshot: { term: "word1", meaning: "meaning1" },
+              rendererVersion: "exposure-v2",
+            },
+            {
+              vocabularyItemId: "vocab_2",
+              termSnapshot: "word2",
+              meaningSnapshot: "meaning2",
+              sourceTypeSnapshot: "manual",
+              meaningLanguageSnapshot: "ko",
+              corpusReleaseIdSnapshot: null,
+              corpusSenseIdSnapshot: null,
+              selectedGlossIdSnapshot: null,
+              displaySnapshot: { term: "word2", meaning: "meaning2" },
+              rendererVersion: "exposure-v2",
+            },
+          ],
+        })),
+    },
   };
 
   return prisma as unknown as PrismaClient;
@@ -537,6 +636,7 @@ function fakePrisma(overrides: {
 function makeSession(
   input: {
     items?: unknown[];
+    answers?: unknown[];
     sourceExposureBatchId?: string | null;
     settings?: { dailyTargetCount: number } | null;
     timezone?: string;
@@ -556,6 +656,7 @@ function makeSession(
       settings: input.settings === undefined ? { dailyTargetCount: 10 } : input.settings,
     },
     items: input.items ?? [makeSessionItem(), makeSessionItem({ vocabularyItemId: "vocab_2", sequence: 2, termSnapshot: "word2", meaningSnapshot: "meaning2" })],
+    answers: input.answers ?? [],
   };
 }
 
@@ -565,14 +666,24 @@ function makeSessionItem(
     sequence?: number;
     termSnapshot?: string;
     meaningSnapshot?: string;
+    responsePhase?: "queued" | "recall_pending" | "meaning_revealed" | "advanced";
+    questionShownAt?: Date | null;
+    meaningRevealedAt?: Date | null;
   } = {},
 ) {
   return {
+    reviewSessionId: "review_1",
     userId: "user_1",
     vocabularyItemId: input.vocabularyItemId ?? "vocab_1",
     sequence: input.sequence ?? 1,
     termSnapshot: input.termSnapshot ?? "word1",
     meaningSnapshot: input.meaningSnapshot ?? "meaning1",
+    responsePhase: input.responsePhase ?? "recall_pending",
+    promptVersion: "review-recall-v2",
+    questionShownAt: input.questionShownAt === undefined ? now : input.questionShownAt,
+    meaningRevealedAt: input.meaningRevealedAt ?? null,
+    advancedAt: null,
+    hintUsed: false,
   };
 }
 
@@ -588,7 +699,7 @@ function makeAnswer() {
   };
 }
 
-function makeSaveAnswerInput(input: { answeredAt?: Date; transition?: ReviewAnswerTransition } = {}) {
+function makeSaveAnswerInput(input: { answeredAt?: Date } = {}) {
   return {
     sessionId: "review_1",
     sequence: 1,
@@ -596,10 +707,5 @@ function makeSaveAnswerInput(input: { answeredAt?: Date; transition?: ReviewAnsw
     responseTimeMs: 5000,
     hintUsed: true,
     answeredAt: input.answeredAt ?? now,
-    transition: input.transition ?? makeTransition(),
   };
-}
-
-function makeTransition() {
-  return { type: "advance" as const, nextSequence: 2 };
 }

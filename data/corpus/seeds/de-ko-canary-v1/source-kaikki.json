@@ -1,0 +1,260 @@
+{
+  "schemaVersion": "2.0.0",
+  "policyVersion": "corpus-collection-policy-2026-07-20",
+  "source": {
+    "id": "kaikki-de-seed",
+    "name": "Kaikki German dictionary extract from English Wiktionary",
+    "sourcePage": "https://kaikki.org/dictionary/German/index.html",
+    "downloads": [
+      "https://kaikki.org/dictionary/rawdata.html"
+    ],
+    "languages": [
+      "de",
+      "en"
+    ],
+    "lifecycle": {
+      "state": "active",
+      "reviewedAt": "2026-07-20T09:30:00.000Z",
+      "reviewDueAt": "2027-07-20T00:00:00.000Z",
+      "reviewer": "langti-corpus-policy-review",
+      "reason": "CC BY-SA 4.0 permits commercial use, modification, storage, display, and redistribution with attribution/share-alike obligations."
+    },
+    "snapshots": [
+      {
+        "id": "kaikki-de-seed-enwiktionary-2026-07-06-extract-2026-07-16",
+        "upstreamVersion": "enwiktionary-2026-07-06;kaikki-extract-2026-07-16",
+        "retrievedAt": "2026-07-20T06:01:48.000Z",
+        "immutable": true,
+        "files": [
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Bank.jsonl",
+            "bytes": 13671,
+            "mediaType": "application/x-ndjson",
+            "sha256": "1eb6425cd08dc5805ecbfdcc7613477972adf42fcd0a7a5e9bb5ae9021324487"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Birne.jsonl",
+            "bytes": 6354,
+            "mediaType": "application/x-ndjson",
+            "sha256": "54fafd2fcdb41b5e808bc390af607765af0743cee442ca51a2f9fdbe9d6034e8"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Decke.jsonl",
+            "bytes": 6953,
+            "mediaType": "application/x-ndjson",
+            "sha256": "7df185c1381b34c55c0adad76591b9ad70ec418d605b49ed61509bbdfdb331c8"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Gericht.jsonl",
+            "bytes": 7816,
+            "mediaType": "application/x-ndjson",
+            "sha256": "f08d5cb0419f89d26d06e127e100b28bbd1a5795e5b337749ad38082aacbca85"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Hahn.jsonl",
+            "bytes": 11979,
+            "mediaType": "application/x-ndjson",
+            "sha256": "1b590746e5fad75368ce3ab1501ae1648fff0807e1bf1471c62e861337bbb3f7"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Haus.jsonl",
+            "bytes": 53090,
+            "mediaType": "application/x-ndjson",
+            "sha256": "4b11f8842d16752bdff2548e06e73d6e2714e6701ec5c46401ea00b049a26cc9"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Kiefer.jsonl",
+            "bytes": 8055,
+            "mediaType": "application/x-ndjson",
+            "sha256": "18d0c8fd444799514fa277a210331aedfa5b0d06c46ed0bfd85d1faa3d4a631c"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Leiter.jsonl",
+            "bytes": 14095,
+            "mediaType": "application/x-ndjson",
+            "sha256": "bb0a7a346ce46897ad52a1e98404a086bd2e54910633f36e56986d338977589b"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Mutter.jsonl",
+            "bytes": 17697,
+            "mediaType": "application/x-ndjson",
+            "sha256": "1ed9e92f4a3e77221e1a43b361a172788272f18f8cea8a4a711683e4aaae7a21"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Schild.jsonl",
+            "bytes": 21449,
+            "mediaType": "application/x-ndjson",
+            "sha256": "c1e10f60d162c666bea34fe575e8078a7bb394aa373f1bc90985277b3b8f00e2"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Schloss.jsonl",
+            "bytes": 6229,
+            "mediaType": "application/x-ndjson",
+            "sha256": "eae382986f39d298339f7f7bb2b2c5ae00f0a896f9c6b8f283411a725c270175"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/See.jsonl",
+            "bytes": 14324,
+            "mediaType": "application/x-ndjson",
+            "sha256": "b2c8e885c3d0a361a02af17818359d5fee1910f5baa981eda632b40c780906f8"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Steuer.jsonl",
+            "bytes": 12108,
+            "mediaType": "application/x-ndjson",
+            "sha256": "6a3a9f20846be3c41a4592261186320dc9fac49640a131ef3e3e106a8dc35603"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Ton.jsonl",
+            "bytes": 10750,
+            "mediaType": "application/x-ndjson",
+            "sha256": "1c5b6e78d893eeccdae878ca90c76a779bf9c732822475c0c2d8603bb7194a80"
+          },
+          {
+            "path": "data/corpus/raw/kaikki-de-seed/Zug.jsonl",
+            "bytes": 18208,
+            "mediaType": "application/x-ndjson",
+            "sha256": "69e5212af0e43a83fa6a82d47ff7d6143a431c221cfdaae6009ef3af09023550"
+          }
+        ]
+      }
+    ],
+    "rights": {
+      "licenseExpression": "CC-BY-SA-4.0",
+      "evidence": [
+        {
+          "id": "cc-by-sa",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.en",
+          "retrievedAt": "2026-07-20T09:30:00.000Z"
+        },
+        {
+          "id": "wikimedia-terms",
+          "url": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+          "retrievedAt": "2026-07-20T09:30:00.000Z"
+        }
+      ],
+      "grants": {
+        "commercialUse": {
+          "state": "granted",
+          "evidenceRefs": [
+            "cc-by-sa",
+            "wikimedia-terms"
+          ]
+        },
+        "copyAndStore": {
+          "state": "granted",
+          "evidenceRefs": [
+            "cc-by-sa",
+            "wikimedia-terms"
+          ]
+        },
+        "modify": {
+          "state": "granted",
+          "evidenceRefs": [
+            "cc-by-sa",
+            "wikimedia-terms"
+          ]
+        },
+        "publicDisplay": {
+          "state": "granted",
+          "evidenceRefs": [
+            "cc-by-sa",
+            "wikimedia-terms"
+          ]
+        },
+        "redistribute": {
+          "state": "granted",
+          "evidenceRefs": [
+            "cc-by-sa",
+            "wikimedia-terms"
+          ]
+        }
+      },
+      "obligations": [
+        {
+          "type": "attribution",
+          "appliesTo": [
+            "collect",
+            "internalUse",
+            "userDisplay",
+            "redistribute"
+          ],
+          "fulfillmentRule": "retain-kaikki-wiktionary-attribution"
+        },
+        {
+          "type": "shareAlike",
+          "appliesTo": [
+            "userDisplay",
+            "redistribute"
+          ],
+          "fulfillmentRule": "release-adaptations-under-CC-BY-SA-4.0",
+          "compatibleOutputLicenses": [
+            "CC-BY-SA-4.0"
+          ]
+        },
+        {
+          "type": "indicateChanges",
+          "appliesTo": [
+            "userDisplay",
+            "redistribute"
+          ],
+          "fulfillmentRule": "identify-korean-translation-cefr-estimate-and-generated-example"
+        },
+        {
+          "type": "preserveNotices",
+          "appliesTo": [
+            "redistribute"
+          ],
+          "fulfillmentRule": "ship-attribution-bundle"
+        }
+      ]
+    },
+    "contentPolicy": {
+      "cefrSourceScopes": [],
+      "glossLanguages": [
+        "en"
+      ],
+      "contentKinds": [
+        "lexeme",
+        "sense",
+        "gloss",
+        "form"
+      ],
+      "pii": {
+        "classification": "none",
+        "reviewState": "automated",
+        "publicReleaseAllowed": true,
+        "evidenceRefs": []
+      },
+      "notes": [
+        "This source provides no German sense-level CEFR labels."
+      ]
+    },
+    "decisions": {
+      "collect": {
+        "state": "approved",
+        "gateResults": [
+          "kaikki-de-seed:collect:pass"
+        ]
+      },
+      "internalUse": {
+        "state": "approved",
+        "gateResults": [
+          "kaikki-de-seed:internalUse:pass"
+        ]
+      },
+      "userDisplay": {
+        "state": "approved",
+        "gateResults": [
+          "kaikki-de-seed:userDisplay:pass"
+        ]
+      },
+      "redistribute": {
+        "state": "approved",
+        "gateResults": [
+          "kaikki-de-seed:redistribute:pass"
+        ]
+      }
+    }
+  }
+}

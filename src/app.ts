@@ -24,7 +24,11 @@ export function createApp(env: AppEnv) {
   const exposureReviewSource = new PrismaExposureReviewSource(prisma);
   const reviewRepository = new PrismaReviewRepository(prisma);
   const reviewService = new ReviewService({ repository: reviewRepository, now: () => new Date() });
-  const commands = new CommandService({ users, vocabulary });
+  const commands = new CommandService({
+    users,
+    vocabulary,
+    ...(env.multilingualProfilesEnabled ? { languages: users } : {}),
+  });
   const bot = createBot(env.telegramBotToken, commands, reviewService, exposureReviewSource, reviewRepository);
   const dailyPlanner = new DailyExposurePlannerRunner({
     prisma,

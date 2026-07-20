@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0.0",
+  "releaseId": "langti-de-ko-canary-2026-07-20.1",
+  "language": "de",
+  "glossLanguage": "ko",
+  "policyVersion": "corpus-collection-policy-2026-07-20",
+  "review": {
+    "status": "project-agent-curated-unreviewed",
+    "reviewerType": "project-agent",
+    "externalHumanReview": false,
+    "reviewPasses": 2,
+    "reviewedAt": "2026-07-20T09:30:00.000Z",
+    "limitations": [
+      "No external human linguist review has been completed.",
+      "Korean glosses and German examples are project-agent curated pilot content and remain unreviewed until external human review.",
+      "CEFR values are project estimates, not source-provided German word or sense labels."
+    ]
+  },
+  "cefrPolicy": {
+    "method": "derived",
+    "sourceScope": "sense",
+    "assertedScope": "sense",
+    "evidenceReference": "langti-de-ko-pilot-cefr-guideline",
+    "evidenceVersion": "1.0.0",
+    "displayPrefix": "프로젝트 추정"
+  },
+  "items": [
+    { "sourceLexemeId": "de:lexeme:94965ca7b8444d452066", "sourceSenseId": "kaikki-de-seed:sense:ad7589560ef0397a8a38", "sourceGlossIndex": 0, "koGloss": "(앉는) 벤치, 긴 의자", "example": "Wir sitzen auf einer Bank im Park.", "cefr": { "level": "A1", "confidence": 0.72 } },
+    { "sourceLexemeId": "de:lexeme:5778b7f2f331500d50eb", "sourceSenseId": "kaikki-de-seed:sense:2e6e6e06eeaf3fd18073", "sourceGlossIndex": 0, "koGloss": "은행, 금융 기관", "example": "Sie arbeitet bei einer Bank.", "cefr": { "level": "A1", "confidence": 0.72 } },
+    { "sourceLexemeId": "de:lexeme:398f7924e8afaba11ae4", "sourceSenseId": "kaikki-de-seed:sense:b78726f50d0b918f9e68", "sourceGlossIndex": 0, "koGloss": "배(과일)", "example": "Die Birne ist reif.", "cefr": { "level": "A1", "confidence": 0.75 } },
+    { "sourceLexemeId": "de:lexeme:398f7924e8afaba11ae4", "sourceSenseId": "kaikki-de-seed:sense:ceb6024161b3d27bfd51", "sourceGlossIndex": 0, "koGloss": "전구(구어)", "example": "Die Birne in der Lampe ist kaputt.", "cefr": { "level": "A2", "confidence": 0.66 } },
+    { "sourceLexemeId": "de:lexeme:6d097d92acea53a8f7a7", "sourceSenseId": "kaikki-de-seed:sense:3344cb60ff2ee875f52b", "sourceGlossIndex": 0, "koGloss": "덮개, 담요, 이불", "example": "Ich schlafe unter einer warmen Decke.", "cefr": { "level": "A1", "confidence": 0.72 } },
+    { "sourceLexemeId": "de:lexeme:6d097d92acea53a8f7a7", "sourceSenseId": "kaikki-de-seed:sense:6dee5bed3d8e07d7c3b8", "sourceGlossIndex": 0, "koGloss": "천장", "example": "Die Lampe hängt an der Decke.", "cefr": { "level": "A1", "confidence": 0.74 } },
+    { "sourceLexemeId": "de:lexeme:652dd1499f304d6e33e0", "sourceSenseId": "kaikki-de-seed:sense:72736b6b40c9a5e5dcac", "sourceGlossIndex": 0, "koGloss": "법원, 재판소", "example": "Das Gericht entscheidet morgen.", "cefr": { "level": "B1", "confidence": 0.66 } },
+    { "sourceLexemeId": "de:lexeme:75eb48b1b299964b52ce", "sourceSenseId": "kaikki-de-seed:sense:cc0cb266191396eceb5d", "sourceGlossIndex": 0, "koGloss": "요리, 음식 한 접시", "example": "Dieses Gericht ist sehr scharf.", "cefr": { "level": "A2", "confidence": 0.7 } },
+    { "sourceLexemeId": "de:lexeme:423b3e888a083fab2dcb", "sourceSenseId": "kaikki-de-seed:sense:5cecf25889450b3e6ddf", "sourceGlossIndex": 0, "koGloss": "수탉", "example": "Der Hahn kräht am Morgen.", "cefr": { "level": "A1", "confidence": 0.7 } },
+    { "sourceLexemeId": "de:lexeme:423b3e888a083fab2dcb", "sourceSenseId": "kaikki-de-seed:sense:16a7bcda1a7432c342c2", "sourceGlossIndex": 0, "koGloss": "수도꼭지", "example": "Dreh bitte den Hahn zu.", "cefr": { "level": "A2", "confidence": 0.66 } },
+    { "sourceLexemeId": "de:lexeme:794ef0fc27e9ad688fbd", "sourceSenseId": "kaikki-de-seed:sense:df9a7ded9206701ff6f0", "sourceGlossIndex": 0, "koGloss": "집, 건물", "example": "Das Haus hat einen kleinen Garten.", "cefr": { "level": "A1", "confidence": 0.78 } },
+    { "sourceLexemeId": "de:lexeme:794ef0fc27e9ad688fbd", "sourceSenseId": "kaikki-de-seed:sense:d610c6c2baf4079f014d", "sourceGlossIndex": 0, "koGloss": "집, 가정(관용 표현에서)", "example": "Nach der Arbeit gehe ich nach Hause.", "cefr": { "level": "A1", "confidence": 0.78 } },
+    { "sourceLexemeId": "de:lexeme:9ddd95e1e58c923b3654", "sourceSenseId": "kaikki-de-seed:sense:056ba93cedddf5564e53", "sourceGlossIndex": 0, "koGloss": "소나무", "example": "Eine Kiefer wächst vor dem Haus.", "cefr": { "level": "B1", "confidence": 0.58 } },
+    { "sourceLexemeId": "de:lexeme:1af649bf8e66b616dd36", "sourceSenseId": "kaikki-de-seed:sense:43730c399de8757e37a5", "sourceGlossIndex": 0, "koGloss": "턱, 턱뼈", "example": "Mein Kiefer tut weh.", "cefr": { "level": "B1", "confidence": 0.62 } },
+    { "sourceLexemeId": "de:lexeme:226c8b3d7b5bfa17b55b", "sourceSenseId": "kaikki-de-seed:sense:53e8040981bf348582e7", "sourceGlossIndex": 0, "koGloss": "사다리", "example": "Er steigt auf die Leiter.", "cefr": { "level": "A2", "confidence": 0.67 } },
+    { "sourceLexemeId": "de:lexeme:cb74f4f5249cbff53c7d", "sourceSenseId": "kaikki-de-seed:sense:94d824647d8564fec8e3", "sourceGlossIndex": 1, "koGloss": "책임자, 관리자, 지도자", "example": "Der Leiter eröffnet die Sitzung.", "cefr": { "level": "B1", "confidence": 0.66 } },
+    { "sourceLexemeId": "de:lexeme:8491fd9a1574dd2f8f01", "sourceSenseId": "kaikki-de-seed:sense:4b892ab4ad379b7f4252", "sourceGlossIndex": 0, "koGloss": "어머니", "example": "Meine Mutter kommt morgen.", "cefr": { "level": "A1", "confidence": 0.8 } },
+    { "sourceLexemeId": "de:lexeme:7296ca95df3c95d9bf18", "sourceSenseId": "kaikki-de-seed:sense:cc0732876e34c48ce2b7", "sourceGlossIndex": 0, "koGloss": "너트, 암나사", "example": "Zieh die Mutter mit einem Schlüssel fest.", "cefr": { "level": "B1", "confidence": 0.57 } },
+    { "sourceLexemeId": "de:lexeme:6f222915b4bbf9bd688f", "sourceSenseId": "kaikki-de-seed:sense:f8e5d6919720c71fba9d", "sourceGlossIndex": 0, "koGloss": "표지판, 안내판", "example": "Auf dem Schild steht der Name der Straße.", "cefr": { "level": "A1", "confidence": 0.72 } },
+    { "sourceLexemeId": "de:lexeme:76ac90cc508fabfeca3a", "sourceSenseId": "kaikki-de-seed:sense:979256a76a58265bc043", "sourceGlossIndex": 0, "koGloss": "방패", "example": "Der Ritter trägt ein Schild.", "cefr": { "level": "B1", "confidence": 0.61 } },
+    { "sourceLexemeId": "de:lexeme:86fbfba25dbb65bb351d", "sourceSenseId": "kaikki-de-seed:sense:b40032acf6230c91587b", "sourceGlossIndex": 0, "koGloss": "자물쇠, 잠금장치", "example": "Das Schloss an der Tür ist kaputt.", "cefr": { "level": "A2", "confidence": 0.7 } },
+    { "sourceLexemeId": "de:lexeme:86fbfba25dbb65bb351d", "sourceSenseId": "kaikki-de-seed:sense:4c204ef042019b370ac4", "sourceGlossIndex": 0, "koGloss": "성, 궁전", "example": "Wir besichtigen das alte Schloss.", "cefr": { "level": "A2", "confidence": 0.7 } },
+    { "sourceLexemeId": "de:lexeme:08064d9ec23ee118bce9", "sourceSenseId": "kaikki-de-seed:sense:b7017983e71d4e624c4d", "sourceGlossIndex": 0, "koGloss": "호수", "example": "Dieser See ist sehr klein.", "cefr": { "level": "A1", "confidence": 0.76 } },
+    { "sourceLexemeId": "de:lexeme:3be36f9615e8fcb9b188", "sourceSenseId": "kaikki-de-seed:sense:f195e19ee5aa4f25f607", "sourceGlossIndex": 0, "koGloss": "바다, 대양", "example": "Im Sommer fahren wir an die See.", "cefr": { "level": "A1", "confidence": 0.74 } },
+    { "sourceLexemeId": "de:lexeme:addbd81ec1bcae14d95a", "sourceSenseId": "kaikki-de-seed:sense:0e090dbf7d1fae507ac2", "sourceGlossIndex": 0, "koGloss": "세금", "example": "Die Steuer ist dieses Jahr höher.", "cefr": { "level": "B1", "confidence": 0.65 } },
+    { "sourceLexemeId": "de:lexeme:a66f813c9f12ef265c8a", "sourceSenseId": "kaikki-de-seed:sense:cd245b01a0168ac95d77", "sourceGlossIndex": 0, "koGloss": "운전대, 핸들", "example": "Sie hält das Steuer mit beiden Händen.", "cefr": { "level": "A2", "confidence": 0.63 } },
+    { "sourceLexemeId": "de:lexeme:6561b9d97228944d3673", "sourceSenseId": "kaikki-de-seed:sense:9bdbee08c55c87bfbd3e", "sourceGlossIndex": 0, "koGloss": "점토, 찰흙", "example": "Der Topf ist aus Ton.", "cefr": { "level": "B1", "confidence": 0.58 } },
+    { "sourceLexemeId": "de:lexeme:26aee93a2da7037d5ae9", "sourceSenseId": "kaikki-de-seed:sense:c5cba36b96b3e53b980a", "sourceGlossIndex": 0, "koGloss": "말투, 어조", "example": "Sein Ton war freundlich.", "cefr": { "level": "A2", "confidence": 0.66 } },
+    { "sourceLexemeId": "de:lexeme:1c5d6a8a66a707672793", "sourceSenseId": "kaikki-de-seed:sense:48ea8bb3293b2b223384", "sourceGlossIndex": 0, "koGloss": "행렬; 열차", "example": "Der Zug fährt um acht Uhr ab.", "cefr": { "level": "A1", "confidence": 0.68 } },
+    { "sourceLexemeId": "de:lexeme:1c5d6a8a66a707672793", "sourceSenseId": "kaikki-de-seed:sense:853ec82323beef7442f4", "sourceGlossIndex": 0, "koGloss": "특징, 특성", "example": "Geduld ist ein wichtiger Zug seines Charakters.", "cefr": { "level": "B2", "confidence": 0.55 } }
+  ]
+}

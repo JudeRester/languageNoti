@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "releaseId": "langti-de-ko-canary-2026-07-20.1",
+  "outputLicense": "CC-BY-SA-4.0",
+  "sources": [
+    {
+      "path": "source-kaikki.json",
+      "bytes": 8237,
+      "mediaType": "application/json",
+      "sha256": "d0531cc703b88fa9f683617cce49a141488e183e1943b18c0eb080b95f107edc",
+      "licenseExpression": "CC-BY-SA-4.0"
+    },
+    {
+      "path": "source-project-curation.json",
+      "bytes": 4925,
+      "mediaType": "application/json",
+      "sha256": "cc3d38e11b254856b84e3d7d1b5b8dd0652dd3222afe9e4237e3489cd84c5a6e",
+      "licenseExpression": "CC-BY-SA-4.0"
+    }
+  ],
+  "grants": {
+    "commercialUse": true,
+    "modification": true,
+    "storage": true,
+    "publicDisplay": true,
+    "redistribution": true
+  },
+  "obligations": [
+    "attribution",
+    "share-alike",
+    "indicate-changes",
+    "preserve-notices"
+  ],
+  "reviewDisclosure": {
+    "status": "project-agent-curated-unreviewed",
+    "reviewerType": "project-agent",
+    "externalHumanReview": false,
+    "reviewPasses": 2,
+    "reviewedAt": "2026-07-20T09:30:00.000Z"
+  }
+}

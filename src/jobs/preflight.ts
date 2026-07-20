@@ -6,7 +6,13 @@ import { checkTelegramToken, errorMessage, evaluatePreflightOk } from "./preflig
 const requiredTables = [
   "users",
   "user_settings",
+  "learning_profiles",
   "vocabulary_items",
+  "corpus_releases",
+  "corpus_lexemes",
+  "corpus_senses",
+  "corpus_glosses",
+  "corpus_examples",
   "exposure_batches",
   "exposure_batch_items",
   "exposure_events",
@@ -19,12 +25,19 @@ const requiredTables = [
 const requiredEnums = [
   "UserStatus",
   "VocabularyStatus",
+  "LearningProfileStatus",
+  "VocabularySourceType",
+  "VocabularyIdentityType",
+  "CorpusReleaseStatus",
+  "CorpusReviewStatus",
+  "CorpusContentKind",
   "BatchStatus",
   "BatchSizeMode",
   "ExposureEventStatus",
   "ExposureEventSource",
   "ReviewSessionStatus",
   "ReviewResult",
+  "ReviewResponsePhase",
 ];
 
 type NamedRow = {
@@ -161,7 +174,13 @@ async function checkPrismaModels(prisma: PrismaClient): Promise<string[]> {
   const failed: string[] = [];
   await checkModel(failed, "user", () => prisma.user.count());
   await checkModel(failed, "userSettings", () => prisma.userSettings.count());
+  await checkModel(failed, "learningProfile", () => prisma.learningProfile.count());
   await checkModel(failed, "vocabularyItem", () => prisma.vocabularyItem.count());
+  await checkModel(failed, "corpusRelease", () => prisma.corpusRelease.count());
+  await checkModel(failed, "corpusLexeme", () => prisma.corpusLexeme.count());
+  await checkModel(failed, "corpusSense", () => prisma.corpusSense.count());
+  await checkModel(failed, "corpusGloss", () => prisma.corpusGloss.count());
+  await checkModel(failed, "corpusExample", () => prisma.corpusExample.count());
   await checkModel(failed, "exposureBatch", () => prisma.exposureBatch.count());
   await checkModel(failed, "exposureBatchItem", () => prisma.exposureBatchItem.count());
   await checkModel(failed, "exposureEvent", () => prisma.exposureEvent.count());

@@ -15,6 +15,13 @@ export type SaveReviewAnswerInput = {
   responseTimeMs: number | null;
   hintUsed: boolean;
   answeredAt: Date;
+};
+
+export type AdvanceAfterRevealInput = {
+  sessionId: string;
+  sequence: number;
+  advancedAt: Date;
+  nextQuestionShownAt: Date;
   transition: ReviewAnswerTransition;
 };
 
@@ -34,6 +41,8 @@ export type ReviewRepository = {
   markHintUsed(sessionId: string, sequence: number, now: Date): Promise<boolean>;
   getFirstInteractionAt(sessionId: string, sequence: number): Promise<Date | null>;
   saveAnswer(input: SaveReviewAnswerInput): Promise<ReviewAnswerRecord | "duplicate" | "stale">;
+  getAnswer(sessionId: string, sequence: number): Promise<ReviewAnswerRecord | null>;
+  advanceAfterReveal(input: AdvanceAfterRevealInput): Promise<"advanced" | "duplicate" | "stale">;
   setSessionStatus(sessionId: string, status: Extract<ReviewSessionStatus, "abandoned" | "expired">, now: Date): Promise<boolean>;
   listAnswers(sessionId: string): Promise<ReviewAnswerRecord[]>;
   wasHintUsed(sessionId: string, sequence: number): Promise<boolean>;

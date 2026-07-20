@@ -32,6 +32,8 @@ Status: active
 - [M45 Sender Recovery Note](./m45-sender-recovery-note.md)
 - [M46 Pilot Daily Evidence](./m46-pilot-daily-evidence.md)
 - [M6 Pilot Runbook](./m6-pilot-runbook.md)
+- [Multilingual Rollout Record](./multilingual-rollout-2026-07-20.md)
+- [German-Korean Corpus Shadow Runbook](./de-ko-corpus-shadow-runbook.md)
 
 ## Numbering Model
 
@@ -53,6 +55,8 @@ Status: active
 - [Multilingual Corpus Pilot](./corpus-pilot.md) — CEFR·의미·용법·라이선스 조건을 만족하는 별도 데이터 수집 경로
 - [Corpus Dataset Standard](./corpus-dataset-standard.md) — 향후 단어 수집용 v2 레코드 모델, 출처·릴리스 manifest, 단계별 승인 조건
 - [Multilingual Learning and Corpus Multi-Agent Meeting](./multilingual-learning-policy-meeting-2026-07-20.md) — 다국어 학습·코퍼스 연동 합의안, 정책 결정 대기 항목, 병렬 에이전트 운영 방식
+- [Multilingual Rollout Record](./multilingual-rollout-2026-07-20.md) — D-01~D-08 구현, DB migration, synthetic canary, 남은 실제 pilot gate
+- [German-Korean Corpus Shadow Runbook](./de-ko-corpus-shadow-runbook.md) — 30-sense 내부 release의 audit/import/노출 차단 절차
 
 ## Status Labels
 

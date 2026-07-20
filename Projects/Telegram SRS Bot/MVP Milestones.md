@@ -6,7 +6,7 @@ Status: active
 
 **M6 Pilot Readiness is in progress and remains no-go.**
 
-M0-M5 product capabilities and M7-M13 technical slices are implemented; Gates A-G, M18/M21, consent, and the stop drill pass. M42 is Red and M20 is no-go on current-manifest provenance.
+M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. Gates A-G, M18/M21, consent, and the stop drill pass. M42 is Red and M20 remains no-go on current-manifest provenance.
 
 ## How To Read The Numbers
 
@@ -46,7 +46,7 @@ Completion: migration, preflight, build, tests, and clean-commit runtime capture
 
 ### M1 User and Vocabulary Loop
 
-Scope: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/pause`, and `/resume`.
+Scope: `/start`, `/help`, `/add`, `/remove`, `/list`, `/today`, `/settings`, `/language`, `/pause`, and `/resume`, with multiple stored learning profiles and one active profile.
 
 Completion: commands update the intended PostgreSQL rows and duplicate vocabulary is prevented.
 
@@ -64,9 +64,9 @@ Completion: one batch is delivered at most once and unrecorded outcomes stop exe
 
 ### M4 Review Session
 
-Scope: explicit Exposure CTA entry, 3-item Review, hints, answers, response time, stale/duplicate/wrong-user safety, and persisted state.
+Scope: explicit Exposure CTA entry, 3-item Review, pre-reveal recall, meaning reveal, Next, hints, response time, stale/duplicate/wrong-user safety, and persisted state.
 
-Completion: callback and DB evidence proves one answer per sequence and atomic session transition.
+Completion: callback and DB evidence proves one recall answer per sequence, idempotent reveal/advance transitions, and atomic persisted state.
 
 There is no standalone `/review` command in v0.1.
 

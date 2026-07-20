@@ -26,6 +26,8 @@ describe("PrismaExposureSenderRepository", () => {
     expect(queryCalls).toHaveLength(1);
     const claimSql = String((queryCalls[0] as [TemplateStringsArray])[0]);
     expect(claimSql).toContain("FOR UPDATE SKIP LOCKED");
+    expect(claimSql).toContain("stale_learning_profile");
+    expect(claimSql).toContain("active_profile.revision = exposure_batches.profile_revision");
     expect(claimSql).toContain("INNER JOIN user_settings");
     expect(claimSql).toContain("exposure_batches.learning_date");
     expect(claimSql).toContain("AT TIME ZONE users.timezone");

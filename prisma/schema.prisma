@@ -18,6 +18,41 @@ enum VocabularyStatus {
   archived
 }
 
+enum LearningProfileStatus {
+  active
+  paused
+  archived
+}
+
+enum VocabularySourceType {
+  manual
+  corpus
+}
+
+enum VocabularyIdentityType {
+  custom_sense
+  corpus_sense
+}
+
+enum CorpusReleaseStatus {
+  shadow
+  active
+  quarantined
+  retired
+}
+
+enum CorpusReviewStatus {
+  unreviewed
+  reviewed
+  rejected
+}
+
+enum CorpusContentKind {
+  original
+  generated
+  quoted_licensed
+}
+
 enum BatchStatus {
   scheduled
   sending
@@ -56,17 +91,26 @@ enum ReviewResult {
   unknown
 }
 
+enum ReviewResponsePhase {
+  queued
+  recall_pending
+  meaning_revealed
+  advanced
+}
+
 model User {
   id             String               @id @default(cuid())
   telegramUserId String               @unique @map("telegram_user_id") @db.VarChar(64)
   username       String?              @db.VarChar(255)
   firstName      String?              @map("first_name") @db.VarChar(255)
+  uiLanguage     String               @default("ko") @map("ui_language") @db.VarChar(16)
   timezone       String               @default("Asia/Seoul") @db.VarChar(64)
   status         UserStatus           @default(active)
   createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   settings       UserSettings?
+  learningProfiles LearningProfile[]
   vocabulary     VocabularyItem[]
   exposureBatchItems ExposureBatchItem[]
   exposureBatches ExposureBatch[]
@@ -76,6 +120,34 @@ model User {
   dailyStates    DailyLearningState[]
 
   @@map("users")
+}
+
+model LearningProfile {
+  id                    String                @id @default(cuid())
+  userId                String                @map("user_id")
+  targetLanguage        String                @map("target_language") @db.VarChar(16)
+  explanationLanguage   String                @map("explanation_language") @db.VarChar(16)
+  fallbackLanguage      String?               @map("fallback_language") @db.VarChar(16)
+  fallbackOptIn         Boolean               @default(false) @map("fallback_opt_in")
+  revision              Int                   @default(1)
+  dailyTargetCount      Int                   @default(10) @map("daily_target_count")
+  carryoverEnabled      Boolean               @default(true) @map("carryover_enabled")
+  scheduledActivationOn DateTime?             @map("scheduled_activation_on") @db.Date
+  status                LearningProfileStatus @default(paused)
+  createdAt             DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabulary     VocabularyItem[]
+  batches        ExposureBatch[]
+  reviewSessions ReviewSession[]
+  dailyStates    DailyLearningState[]
+
+  @@unique([userId, targetLanguage, explanationLanguage])
+  @@index([userId, status])
+  @@index([status, scheduledActivationOn])
+  @@index([userId, scheduledActivationOn])
+  @@map("learning_profiles")
 }
 
 model UserSettings {
@@ -102,6 +174,14 @@ model VocabularyItem {
   term           String           @db.VarChar(255)
   normalizedTerm String           @map("normalized_term") @db.VarChar(255)
   meaning        String
+  learningProfileId String?       @map("learning_profile_id")
+  sourceType     VocabularySourceType @default(manual) @map("source_type")
+  identityType   VocabularyIdentityType @default(custom_sense) @map("identity_type")
+  identityKey    String?          @map("identity_key") @db.VarChar(255)
+  meaningLanguage String?         @map("meaning_language") @db.VarChar(16)
+  corpusReleaseId String?         @map("corpus_release_id")
+  corpusSenseId  String?          @map("corpus_sense_id")
+  selectedGlossId String?         @map("selected_gloss_id")
   note           String?
   level          String?          @db.VarChar(64)
   status         VocabularyStatus @default(active)
@@ -114,12 +194,18 @@ model VocabularyItem {
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learningProfile LearningProfile? @relation(fields: [learningProfileId], references: [id], onDelete: Cascade)
+  corpusRelease   CorpusRelease?   @relation(fields: [corpusReleaseId], references: [id], onDelete: Restrict)
+  corpusSense     CorpusSense?     @relation(fields: [corpusSenseId], references: [id], onDelete: Restrict)
+  selectedGloss   CorpusGloss?     @relation("SelectedVocabularyGloss", fields: [selectedGlossId], references: [id], onDelete: Restrict)
   exposureEvents  ExposureEvent[]
   exposureBatchItems ExposureBatchItem[]
   reviewSessionItems ReviewSessionItem[]
   reviewAnswers   ReviewAnswer[]
 
-  @@unique([userId, normalizedTerm])
+  @@index([userId, normalizedTerm])
+  @@unique([learningProfileId, identityKey])
+  @@index([learningProfileId, status])
   @@index([userId, status])
   @@map("vocabulary_items")
 }
@@ -127,6 +213,13 @@ model VocabularyItem {
 model ExposureBatch {
   id                String      @id @default(cuid())
   userId            String      @map("user_id")
+  learningProfileId String?     @map("learning_profile_id")
+  profileRevision   Int?        @map("profile_revision")
+  planSequence      Int?        @map("plan_sequence")
+  targetLanguageSnapshot String? @map("target_language_snapshot") @db.VarChar(16)
+  explanationLanguageSnapshot String? @map("explanation_language_snapshot") @db.VarChar(16)
+  fallbackLanguageSnapshot String? @map("fallback_language_snapshot") @db.VarChar(16)
+  fallbackOptInSnapshot Boolean? @map("fallback_opt_in_snapshot")
   learningDate      DateTime    @map("learning_date") @db.Date
   scheduledFor      DateTime    @map("scheduled_for") @db.Timestamptz(3)
   scheduledLocalTime String     @default("00:00") @map("scheduled_local_time") @db.VarChar(5)
@@ -146,11 +239,14 @@ model ExposureBatch {
   updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learningProfile LearningProfile? @relation(fields: [learningProfileId], references: [id], onDelete: SetNull)
   events ExposureEvent[]
   items  ExposureBatchItem[]
   reviewSession ReviewSession?
 
   @@index([userId, scheduledFor])
+  @@index([learningProfileId, learningDate])
+  @@unique([learningProfileId, learningDate, profileRevision, planSequence])
   @@index([status, scheduledFor])
   @@map("exposure_batches")
 }
@@ -164,6 +260,13 @@ model ExposureBatchItem {
   source           ExposureEventSource @default(scheduled)
   termSnapshot     String   @map("term_snapshot") @db.VarChar(255)
   meaningSnapshot  String   @map("meaning_snapshot")
+  sourceTypeSnapshot VocabularySourceType? @map("source_type_snapshot")
+  meaningLanguageSnapshot String? @map("meaning_language_snapshot") @db.VarChar(16)
+  corpusReleaseIdSnapshot String? @map("corpus_release_id_snapshot")
+  corpusSenseIdSnapshot String? @map("corpus_sense_id_snapshot")
+  selectedGlossIdSnapshot String? @map("selected_gloss_id_snapshot")
+  displaySnapshot Json? @map("display_snapshot")
+  rendererVersion String? @map("renderer_version") @db.VarChar(64)
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -204,6 +307,10 @@ model ExposureEvent {
 model ReviewSession {
   id                String              @id @default(cuid())
   userId            String              @map("user_id")
+  learningProfileId String?             @map("learning_profile_id")
+  profileRevision   Int?                @map("profile_revision")
+  targetLanguageSnapshot String?        @map("target_language_snapshot") @db.VarChar(16)
+  explanationLanguageSnapshot String?   @map("explanation_language_snapshot") @db.VarChar(16)
   sourceExposureBatchId String?         @unique @map("source_exposure_batch_id")
   startedAt         DateTime            @default(now()) @map("started_at") @db.Timestamptz(3)
   endedAt           DateTime?           @map("ended_at") @db.Timestamptz(3)
@@ -217,6 +324,7 @@ model ReviewSession {
   updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learningProfile LearningProfile? @relation(fields: [learningProfileId], references: [id], onDelete: SetNull)
   sourceExposureBatch ExposureBatch? @relation(fields: [sourceExposureBatchId], references: [id], onDelete: SetNull)
   items   ReviewSessionItem[]
   answers ReviewAnswer[]
@@ -234,6 +342,18 @@ model ReviewSessionItem {
   sequence         Int
   termSnapshot     String   @map("term_snapshot") @db.VarChar(255)
   meaningSnapshot  String   @map("meaning_snapshot")
+  responsePhase    ReviewResponsePhase @default(queued) @map("response_phase")
+  promptVersion    String   @default("review-recall-v2") @map("prompt_version") @db.VarChar(64)
+  questionShownAt  DateTime? @map("question_shown_at") @db.Timestamptz(3)
+  meaningRevealedAt DateTime? @map("meaning_revealed_at") @db.Timestamptz(3)
+  advancedAt       DateTime? @map("advanced_at") @db.Timestamptz(3)
+  sourceTypeSnapshot VocabularySourceType? @map("source_type_snapshot")
+  meaningLanguageSnapshot String? @map("meaning_language_snapshot") @db.VarChar(16)
+  corpusReleaseIdSnapshot String? @map("corpus_release_id_snapshot")
+  corpusSenseIdSnapshot String? @map("corpus_sense_id_snapshot")
+  selectedGlossIdSnapshot String? @map("selected_gloss_id_snapshot")
+  displaySnapshot Json? @map("display_snapshot")
+  rendererVersion String? @map("renderer_version") @db.VarChar(64)
   hintUsed         Boolean  @default(false) @map("hint_used")
   firstInteractionAt DateTime? @map("first_interaction_at") @db.Timestamptz(3)
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -246,6 +366,7 @@ model ReviewSessionItem {
   @@unique([reviewSessionId, sequence])
   @@unique([reviewSessionId, vocabularyItemId])
   @@index([userId, vocabularyItemId])
+  @@index([reviewSessionId, responsePhase])
   @@map("review_session_items")
 }
 
@@ -274,6 +395,7 @@ model ReviewAnswer {
 model DailyLearningState {
   id             String   @id @default(cuid())
   userId         String   @map("user_id")
+  learningProfileId String? @map("learning_profile_id")
   learningDate   DateTime @map("learning_date") @db.Date
   targetCount    Int      @default(0) @map("target_count")
   exposedCount   Int      @default(0) @map("exposed_count")
@@ -284,7 +406,108 @@ model DailyLearningState {
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learningProfile LearningProfile? @relation(fields: [learningProfileId], references: [id], onDelete: Cascade)
 
   @@unique([userId, learningDate])
+  @@unique([learningProfileId, learningDate])
   @@map("daily_learning_states")
+}
+
+model CorpusRelease {
+  id             String              @id @default(cuid())
+  releaseKey     String              @unique @map("release_key") @db.VarChar(128)
+  language       String              @db.VarChar(16)
+  schemaVersion  String              @map("schema_version") @db.VarChar(32)
+  policyVersion  String              @map("policy_version") @db.VarChar(64)
+  status         CorpusReleaseStatus @default(shadow)
+  licenseSpdx    String              @map("license_spdx") @db.VarChar(128)
+  sourceUrl      String?             @map("source_url")
+  artifactSha256 String              @map("artifact_sha256") @db.VarChar(64)
+  manifest       Json
+  importedAt     DateTime            @default(now()) @map("imported_at") @db.Timestamptz(3)
+  activatedAt    DateTime?           @map("activated_at") @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  lexemes    CorpusLexeme[]
+  vocabulary VocabularyItem[]
+
+  @@index([language, status])
+  @@map("corpus_releases")
+}
+
+model CorpusLexeme {
+  id              String   @id @default(cuid())
+  releaseId       String   @map("release_id")
+  stableId        String   @map("stable_id") @db.VarChar(255)
+  language        String   @db.VarChar(16)
+  lemma           String   @db.VarChar(255)
+  normalizedLemma String   @map("normalized_lemma") @db.VarChar(255)
+  partOfSpeech    String?  @map("part_of_speech") @db.VarChar(64)
+  cefrLevel       String?  @map("cefr_level") @db.VarChar(16)
+  data            Json?
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  release CorpusRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  senses  CorpusSense[]
+
+  @@unique([releaseId, stableId])
+  @@index([language, normalizedLemma])
+  @@map("corpus_lexemes")
+}
+
+model CorpusSense {
+  id          String   @id @default(cuid())
+  lexemeId    String   @map("lexeme_id")
+  stableId    String   @map("stable_id") @db.VarChar(255)
+  definition  String?
+  usageLabels Json?    @map("usage_labels")
+  cefrLevel   String?  @map("cefr_level") @db.VarChar(16)
+  data        Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  lexeme     CorpusLexeme @relation(fields: [lexemeId], references: [id], onDelete: Cascade)
+  glosses    CorpusGloss[]
+  examples   CorpusExample[]
+  vocabulary VocabularyItem[]
+
+  @@unique([lexemeId, stableId])
+  @@map("corpus_senses")
+}
+
+model CorpusGloss {
+  id           String             @id @default(cuid())
+  senseId      String             @map("sense_id")
+  language     String             @db.VarChar(16)
+  text         String
+  reviewStatus CorpusReviewStatus @default(unreviewed) @map("review_status")
+  provenance   Json
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sense              CorpusSense      @relation(fields: [senseId], references: [id], onDelete: Cascade)
+  selectedVocabulary VocabularyItem[] @relation("SelectedVocabularyGloss")
+
+  @@unique([senseId, language, text])
+  @@index([language, reviewStatus])
+  @@map("corpus_glosses")
+}
+
+model CorpusExample {
+  id           String             @id @default(cuid())
+  senseId      String             @map("sense_id")
+  language     String             @db.VarChar(16)
+  text         String
+  contentKind  CorpusContentKind  @default(original) @map("content_kind")
+  reviewStatus CorpusReviewStatus @default(unreviewed) @map("review_status")
+  provenance   Json
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sense CorpusSense @relation(fields: [senseId], references: [id], onDelete: Cascade)
+
+  @@index([senseId, reviewStatus])
+  @@map("corpus_examples")
 }

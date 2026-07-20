@@ -205,8 +205,9 @@ function questionResult(): ReviewActionResult {
         term: "word1",
         meaning: "meaning1",
       },
-      hintVisible: false,
-      sentAt,
+      hintUsed: false,
+      promptVersion: "review-recall-v2",
+      questionShownAt: sentAt,
     },
   };
 }

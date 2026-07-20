@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "2.0.0",
+  "releaseId": "langti-de-ko-canary-2026-07-20.1",
+  "recordSchemaVersion": "2.0.0",
+  "policyVersion": "corpus-collection-policy-2026-07-20",
+  "language": "de",
+  "status": "internal",
+  "immutable": true,
+  "builtAt": "2026-07-20T09:30:00.000Z",
+  "builder": {
+    "name": "build-de-ko-corpus-seed.mjs",
+    "version": "1.0.0",
+    "gitCommit": "627e996ba11e215a545ec30c6c70b248f77bf1b7"
+  },
+  "inputSnapshots": [
+    "kaikki-de-seed-enwiktionary-2026-07-06-extract-2026-07-16",
+    "langti-de-ko-curation-2026-07-20.1"
+  ],
+  "artifacts": [
+    {
+      "path": "records.jsonl",
+      "bytes": 251948,
+      "mediaType": "application/x-ndjson",
+      "sha256": "467379705ffe5e0f8d41ac2a2d761f30a7bd16ba072d0be2ecfa8ee18fe3e5a5",
+      "recordCount": 24,
+      "licenseFamily": "CC-BY-SA-4.0"
+    }
+  ],
+  "licenseBundle": {
+    "manifestPath": "license-manifest.json",
+    "manifestSha256": "a72ea6c16128c138254a2945b9d27321bf8fde3aec14f6eedf3c141fb20b5193",
+    "attributionPath": "ATTRIBUTION.md",
+    "attributionSha256": "a18a8fbcca496947f343ed7388cb7a6032cf875d3f880a70bf426f9da2c5e2e3"
+  },
+  "gateResults": [
+    {
+      "gateId": "de-ko-canary:collect:pass",
+      "stage": "collect",
+      "outcome": "pass",
+      "blocking": true,
+      "checkedAt": "2026-07-20T09:30:00.000Z",
+      "checker": "langti-project-agent",
+      "evidenceRefs": [
+        "license-manifest.json",
+        "ATTRIBUTION.md",
+        "curation.json"
+      ],
+      "violations": []
+    },
+    {
+      "gateId": "de-ko-canary:internalUse:pass",
+      "stage": "internalUse",
+      "outcome": "pass",
+      "blocking": true,
+      "checkedAt": "2026-07-20T09:30:00.000Z",
+      "checker": "langti-project-agent",
+      "evidenceRefs": [
+        "license-manifest.json",
+        "ATTRIBUTION.md",
+        "curation.json"
+      ],
+      "violations": []
+    },
+    {
+      "gateId": "de-ko-canary:userDisplay:blocked",
+      "stage": "userDisplay",
+      "outcome": "fail",
+      "blocking": true,
+      "checkedAt": "2026-07-20T09:30:00.000Z",
+      "checker": "langti-project-agent",
+      "evidenceRefs": [
+        "curation.json"
+      ],
+      "violations": [
+        "External human review has not been completed."
+      ]
+    },
+    {
+      "gateId": "de-ko-canary:redistribute:blocked",
+      "stage": "redistribute",
+      "outcome": "notApplicable",
+      "blocking": false,
+      "checkedAt": "2026-07-20T09:30:00.000Z",
+      "checker": "langti-project-agent",
+      "evidenceRefs": [
+        "curation.json"
+      ],
+      "violations": [
+        "Staged seed is restricted to internal shadow evaluation."
+      ]
+    }
+  ],
+  "previousReleaseId": null
+}

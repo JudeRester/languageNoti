@@ -1,5 +1,19 @@
 import type { VocabularyItemRecord } from "../domain/types.js";
 
+export type AddVocabularyInput = {
+  userId: string;
+  learningProfileId?: string;
+  term: string;
+  meaning: string;
+  meaningLanguage?: string;
+  corpus?: {
+    releaseId: string;
+    senseId: string;
+    selectedGlossId?: string;
+  };
+  customSenseKey?: string;
+};
+
 export type AddVocabularyResult =
   | {
       status: "created";
@@ -24,7 +38,7 @@ export type ArchiveVocabularyResult =
     };
 
 export type VocabularyRepository = {
-  addVocabulary(input: { userId: string; term: string; meaning: string }): Promise<AddVocabularyResult>;
-  archiveVocabulary(input: { userId: string; term: string }): Promise<ArchiveVocabularyResult>;
-  listActiveVocabulary(userId: string, limit: number): Promise<VocabularyItemRecord[]>;
+  addVocabulary(input: AddVocabularyInput): Promise<AddVocabularyResult>;
+  archiveVocabulary(input: { userId: string; term: string; learningProfileId?: string }): Promise<ArchiveVocabularyResult>;
+  listActiveVocabulary(userId: string, limit: number, learningProfileId?: string): Promise<VocabularyItemRecord[]>;
 };

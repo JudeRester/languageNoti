@@ -31,6 +31,12 @@ export function createBot(
     await ctx.reply((await commands.help()).text);
   });
 
+  bot.command("language", async (ctx) => {
+    await ctx.reply(
+      (await commands.language({ profile: profileFromContext(ctx), now: new Date() }, ctx.message?.text ?? "")).text,
+    );
+  });
+
   bot.command("add", async (ctx) => {
     await ctx.reply((await commands.add({ profile: profileFromContext(ctx), now: new Date() }, ctx.message?.text ?? "")).text);
   });

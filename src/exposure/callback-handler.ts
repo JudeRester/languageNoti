@@ -1,4 +1,9 @@
-import { formatReviewQuestion, formatReviewSummary, type ReviewMessage } from "../review/messages.js";
+import {
+  formatReviewQuestion,
+  formatReviewReveal,
+  formatReviewSummary,
+  type ReviewMessage,
+} from "../review/messages.js";
 import type { ReviewService } from "../review/review-service.js";
 import { parseExposureCallback } from "./callback-data.js";
 import type { ExposureReviewSource } from "./prisma-review-source.js";
@@ -106,6 +111,14 @@ function formatReviewActionResult(result: Awaited<ReturnType<ReviewService["star
           text: formatReviewSummary(result.summary),
         },
       },
+    };
+  }
+
+  if (result.status === "reveal") {
+    return {
+      handled: true,
+      callbackText: "Continuing your quick review.",
+      action: { kind: "reply", message: formatReviewReveal(result.reveal) },
     };
   }
 

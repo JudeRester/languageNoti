@@ -363,7 +363,79 @@ describe("DailyExposurePlannerRunner", () => {
       ["utc_user", "2026-06-11"],
     ]);
   });
+
+  it("plans only the active profile and snapshots its revision in identity and daily state", async () => {
+    const persistedPlans: ExposurePlan[] = [];
+    const dailyStateUpserts: unknown[] = [];
+    const user = makeUser({ vocabularyCount: 0 });
+    const activeVocabulary = [makeVocabulary("de_1", { term: "Bank", meaning: "은행" })];
+    const profiledUser = {
+      ...user,
+      learningProfiles: [
+        makeProfile("profile_de", "active", activeVocabulary),
+        makeProfile("profile_fr", "paused", [makeVocabulary("fr_1", { term: "bonjour" })]),
+      ],
+    };
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({ users: [profiledUser], dailyStateUpserts }),
+      repository: fakeRepository(async (plan) => {
+        persistedPlans.push(plan);
+        return { createdBatches: plan.batches, skippedExistingCount: 0 };
+      }),
+      now: () => new Date("2026-06-12T00:00:00.000Z"),
+    });
+
+    await runner.runOnce();
+
+    expect(persistedPlans[0]?.batches[0]?.items.map((item) => item.id)).toEqual(["de_1"]);
+    expect(persistedPlans[0]?.batches[0]?.idempotencyKey).toBe(
+      "exposure:profile_de:r3:2026-06-12:1",
+    );
+    expect(dailyStateUpserts[0]).toMatchObject({
+      where: {
+        learningProfileId_learningDate: {
+          learningProfileId: "profile_de",
+          learningDate: new Date("2026-06-12T00:00:00.000Z"),
+        },
+      },
+      create: { learningProfileId: "profile_de" },
+    });
+  });
 });
+
+function makeProfile(
+  id: string,
+  status: "active" | "paused",
+  vocabulary: ReturnType<typeof makeVocabulary>[],
+) {
+  return {
+    id,
+    userId: "user_1",
+    targetLanguage: id === "profile_de" ? "de" : "fr",
+    explanationLanguage: "ko",
+    fallbackLanguage: null,
+    fallbackOptIn: false,
+    revision: 3,
+    dailyTargetCount: 10,
+    carryoverEnabled: true,
+    scheduledActivationOn: null,
+    status,
+    updatedAt: new Date("2026-06-11T00:00:00.000Z"),
+    vocabulary: vocabulary.map((item) => ({
+      ...item,
+      userId: "user_1",
+      learningProfileId: id,
+      normalizedTerm: item.term.toLowerCase(),
+      meaningLanguage: "ko",
+      sourceType: "manual",
+      identityType: "custom_sense",
+      identityKey: `custom:${item.id}`,
+      corpusReleaseId: null,
+      corpusSenseId: null,
+      selectedGlossId: null,
+    })),
+  };
+}
 
 function fakePrisma(input: { users: unknown[]; calls?: unknown[]; reviewAnswers?: unknown[]; dailyStateUpserts?: unknown[] }): PrismaClient {
   return {

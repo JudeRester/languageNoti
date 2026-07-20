@@ -1,239 +1,162 @@
 import { describe, expect, it } from "vitest";
 import { InMemoryReviewRepository } from "../../src/review/in-memory-review-repository.js";
-import { formatReviewQuestion, formatReviewSummary } from "../../src/review/messages.js";
-import type { ReviewRepository } from "../../src/review/review-repository.js";
+import { formatReviewQuestion, formatReviewReveal } from "../../src/review/messages.js";
 import { ReviewService } from "../../src/review/review-service.js";
 
-describe("ReviewService", () => {
-  it("starts a lightweight session with at most five default items", async () => {
-    const service = createService(new Date("2026-06-12T00:00:00.000Z"));
+describe("ReviewService recall-before-meaning flow", () => {
+  it("stores the first question shown_at and hides meaning before recall", async () => {
+    const { service } = setup();
     const result = await service.startSession({ userId: "user_1", candidates: makeItems(8) });
 
     expect(result.status).toBe("question");
-    if (result.status === "question") {
-      expect(result.question.sequence).toBe(1);
-      expect(result.question.totalCount).toBe(5);
-      expect(formatReviewQuestion(result.question).text).toContain("Quick check 1 / 5");
-    }
+    if (result.status !== "question") return;
+    expect(result.question).toMatchObject({
+      sequence: 1,
+      totalCount: 5,
+      hintUsed: false,
+      promptVersion: "review-recall-v2",
+      questionShownAt: new Date("2026-06-12T00:00:00.000Z"),
+    });
+    const message = formatReviewQuestion(result.question);
+    expect(message.text).toContain("word1");
+    expect(message.text).not.toContain("meaning1");
+    expect(message.replyMarkup.inline_keyboard[0]).toHaveLength(3);
   });
 
-  it("reuses an active exposure-sourced session", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const repository = new InMemoryReviewRepository();
-    const service = new ReviewService({ repository, now: () => now.value });
-    const first = await service.startSession({
-      userId: "user_1",
-      sourceExposureBatchId: "batch_1",
-      candidates: makeItems(3),
-      requestedCount: 3,
-    });
-    const second = await service.startSession({
-      userId: "user_1",
-      sourceExposureBatchId: "batch_1",
-      candidates: makeItems(3),
-      requestedCount: 3,
-    });
+  it("saves recall, keeps the sequence, and reveals meaning until Next", async () => {
+    const { service, repository, now } = setup();
+    const started = await start(service, 2);
+    now.value = new Date("2026-06-12T00:00:05.000Z");
 
-    expect(first.status).toBe("question");
-    expect(second.status).toBe("question");
-    if (first.status === "question" && second.status === "question") {
-      expect(second.question.sessionId).toBe(first.question.sessionId);
-      expect(second.question.totalCount).toBe(3);
-    }
-    expect(await repository.findSessionBySourceExposureBatch("batch_1")).toMatchObject({
-      sourceExposureBatchId: "batch_1",
-    });
-  });
-
-  it("does not create a new session for a completed exposure-sourced session", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const repository = new InMemoryReviewRepository();
-    const service = new ReviewService({ repository, now: () => now.value });
-    const first = await service.startSession({
-      userId: "user_1",
-      sourceExposureBatchId: "batch_1",
-      candidates: makeItems(1),
-      requestedCount: 1,
-    });
-    if (first.status !== "question") throw new Error("Expected question");
-    await service.answer({
-      sessionId: first.question.sessionId,
+    const result = await service.answer({
+      sessionId: started.question.sessionId,
       sequence: 1,
       result: "known",
-      questionSentAt: first.question.sentAt,
     });
 
-    const second = await service.startSession({
-      userId: "user_1",
-      sourceExposureBatchId: "batch_1",
-      candidates: makeItems(1),
-      requestedCount: 1,
-    });
-
-    expect(second).toEqual({
-      status: "stale",
-      message: "This exposure review was already started.\nKeep going from the active review message or the next notification.",
+    expect(result.status).toBe("reveal");
+    if (result.status !== "reveal") return;
+    expect(formatReviewReveal(result.reveal).text).toContain("meaning1");
+    expect(result.reveal.answer).toMatchObject({ result: "known", responseTimeMs: 5000, hintUsed: false });
+    const session = await repository.getSession(started.question.sessionId);
+    expect(session).toMatchObject({ currentSequence: 1, status: "active" });
+    expect(session?.items[0]).toMatchObject({
+      responsePhase: "meaning_revealed",
+      meaningRevealedAt: now.value,
     });
   });
 
-  it("shows a hint and records an answer once", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const repository = new InMemoryReviewRepository();
-    const service = new ReviewService({ repository, now: () => now.value });
-    const started = await service.startSession({ userId: "user_1", candidates: makeItems(1) });
-    if (started.status !== "question") throw new Error("Expected question");
+  it("idempotently re-renders the stored reveal for duplicate recall callbacks", async () => {
+    const { service, repository } = setup();
+    const started = await start(service, 1);
+    const first = await service.answer({ sessionId: started.question.sessionId, sequence: 1, result: "unsure" });
+    const duplicate = await service.answer({ sessionId: started.question.sessionId, sequence: 1, result: "known" });
 
-    now.value = new Date("2026-06-12T00:00:05.000Z");
+    expect(first.status).toBe("reveal");
+    expect(duplicate.status).toBe("reveal");
+    if (duplicate.status === "reveal") {
+      expect(duplicate.reveal.answer.result).toBe("unsure");
+    }
+    expect(await repository.listAnswers(started.question.sessionId)).toHaveLength(1);
+  });
+
+  it("advances only on Next and stores the next question shown_at once", async () => {
+    const { service, repository, now } = setup();
+    const started = await start(service, 2);
+    await service.answer({ sessionId: started.question.sessionId, sequence: 1, result: "known" });
+    now.value = new Date("2026-06-12T00:00:09.000Z");
+
+    const next = await service.next({ sessionId: started.question.sessionId, sequence: 1 });
+    const duplicateNext = await service.next({ sessionId: started.question.sessionId, sequence: 1 });
+
+    expect(next.status).toBe("question");
+    expect(duplicateNext.status).toBe("question");
+    if (next.status === "question" && duplicateNext.status === "question") {
+      expect(next.question.sequence).toBe(2);
+      expect(next.question.questionShownAt).toEqual(now.value);
+      expect(duplicateNext.question.questionShownAt).toEqual(now.value);
+    }
+    expect(await repository.getSession(started.question.sessionId)).toMatchObject({
+      currentSequence: 2,
+      items: [
+        { responsePhase: "advanced", advancedAt: now.value },
+        { responsePhase: "recall_pending", questionShownAt: now.value },
+      ],
+    });
+  });
+
+  it("does not complete the final item until Finish/Next", async () => {
+    const { service, repository } = setup();
+    const started = await start(service, 1);
+    const reveal = await service.answer({ sessionId: started.question.sessionId, sequence: 1, result: "known" });
+
+    expect(reveal.status).toBe("reveal");
+    expect((await repository.getSession(started.question.sessionId))?.status).toBe("active");
+
+    const completed = await service.next({ sessionId: started.question.sessionId, sequence: 1 });
+    expect(completed).toMatchObject({
+      status: "completed",
+      summary: { answeredCount: 1, knownCount: 1 },
+    });
+    expect((await repository.getSession(started.question.sessionId))?.status).toBe("completed");
+
+    await expect(service.next({ sessionId: started.question.sessionId, sequence: 1 })).resolves.toEqual(completed);
+  });
+
+  it("records Hint as support without exposing meaning before recall", async () => {
+    const { service, repository, now } = setup();
+    const started = await start(service, 1);
+    now.value = new Date("2026-06-12T00:00:03.000Z");
+
     const hinted = await service.showHint({ sessionId: started.question.sessionId, sequence: 1 });
     expect(hinted.status).toBe("question");
     if (hinted.status === "question") {
-      expect(hinted.question.hintVisible).toBe(true);
-      expect(formatReviewQuestion(hinted.question).text).toContain("meaning1");
+      expect(hinted.question.hintUsed).toBe(true);
+      expect(formatReviewQuestion(hinted.question).text).not.toContain("meaning1");
     }
 
     now.value = new Date("2026-06-12T00:00:08.000Z");
-    const answered = await service.answer({
-      sessionId: started.question.sessionId,
-      sequence: 1,
-      result: "unsure",
-      questionSentAt: started.question.sentAt,
+    await service.answer({ sessionId: started.question.sessionId, sequence: 1, result: "unknown" });
+    expect(await repository.getAnswer(started.question.sessionId, 1)).toMatchObject({
+      hintUsed: true,
+      responseTimeMs: 8000,
     });
-
-    expect(answered.status).toBe("completed");
-    if (answered.status === "completed") {
-      expect(answered.summary).toMatchObject({ answeredCount: 1, unsureCount: 1, weakCount: 1 });
-      expect(formatReviewSummary(answered.summary)).toContain("Unsure: 1");
-    }
-    expect(await repository.listAnswers(started.question.sessionId)).toMatchObject([{ responseTimeMs: 5000, hintUsed: true }]);
-
-    const duplicate = await service.answer({
-      sessionId: started.question.sessionId,
-      sequence: 1,
-      result: "known",
-      questionSentAt: started.question.sentAt,
-    });
-    expect(duplicate).toEqual({ status: "stale", message: "This review is no longer active.\nKeep going from the next notification." });
   });
 
-  it("sets response time to null after ten minutes", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const repository = new InMemoryReviewRepository();
-    const service = new ReviewService({ repository, now: () => now.value });
-    const started = await service.startSession({ userId: "user_1", candidates: makeItems(1) });
-    if (started.status !== "question") throw new Error("Expected question");
-
+  it("sets response time to null after ten minutes using persisted question_shown_at", async () => {
+    const { service, repository, now } = setup();
+    const started = await start(service, 1);
     now.value = new Date("2026-06-12T00:11:00.000Z");
-    await service.answer({
-      sessionId: started.question.sessionId,
-      sequence: 1,
-      result: "known",
-      questionSentAt: started.question.sentAt,
-    });
 
-    expect(await repository.listAnswers(started.question.sessionId)).toMatchObject([{ responseTimeMs: null }]);
+    await service.answer({ sessionId: started.question.sessionId, sequence: 1, result: "known" });
+    expect(await repository.getAnswer(started.question.sessionId, 1)).toMatchObject({ responseTimeMs: null });
   });
 
-  it("treats expired sessions as stale", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const service = createService(now.value, now);
-    const started = await service.startSession({ userId: "user_1", candidates: makeItems(1) });
+  it("restores a durable meaning reveal when an exposure session is reopened", async () => {
+    const { service } = setup();
+    const started = await service.startSession({
+      userId: "user_1",
+      sourceExposureBatchId: "batch_1",
+      candidates: makeItems(1),
+    });
     if (started.status !== "question") throw new Error("Expected question");
+    await service.answer({ sessionId: started.question.sessionId, sequence: 1, result: "unsure" });
 
+    const resumed = await service.startSession({
+      userId: "user_1",
+      sourceExposureBatchId: "batch_1",
+      candidates: makeItems(1),
+    });
+    expect(resumed.status).toBe("reveal");
+    if (resumed.status === "reveal") expect(resumed.reveal.answer.result).toBe("unsure");
+  });
+
+  it("expires inactive sessions", async () => {
+    const { service, now } = setup();
+    const started = await start(service, 1);
     now.value = new Date("2026-06-12T00:31:00.000Z");
-    expect(await service.showHint({ sessionId: started.question.sessionId, sequence: 1 })).toEqual({
-      status: "stale",
-      message: "This review is no longer active.\nKeep going from the next notification.",
-    });
-  });
 
-  it("rejects stale sequence callbacks", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const service = createService(now.value, now);
-    const started = await service.startSession({ userId: "user_1", candidates: makeItems(2) });
-    if (started.status !== "question") throw new Error("Expected question");
-
-    await service.answer({
-      sessionId: started.question.sessionId,
-      sequence: 1,
-      result: "known",
-      questionSentAt: started.question.sentAt,
-    });
-
-    const stale = await service.answer({
-      sessionId: started.question.sessionId,
-      sequence: 1,
-      result: "known",
-      questionSentAt: started.question.sentAt,
-    });
-    expect(stale.status).toBe("stale");
-  });
-
-  it("asks the repository to save an answer and advance the session together", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const repository = new RecordingReviewRepository(new InMemoryReviewRepository());
-    const service = new ReviewService({ repository, now: () => now.value });
-    const started = await service.startSession({ userId: "user_1", candidates: makeItems(2), requestedCount: 2 });
-    if (started.status !== "question") throw new Error("Expected question");
-
-    const answered = await service.answer({
-      sessionId: started.question.sessionId,
-      sequence: 1,
-      result: "known",
-      questionSentAt: started.question.sentAt,
-    });
-
-    expect(answered.status).toBe("question");
-    expect(repository.saveAnswerInputs).toMatchObject([{ transition: { type: "advance", nextSequence: 2 } }]);
-  });
-
-  it("asks the repository to save a final answer and complete the session together", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const repository = new RecordingReviewRepository(new InMemoryReviewRepository());
-    const service = new ReviewService({ repository, now: () => now.value });
-    const started = await service.startSession({ userId: "user_1", candidates: makeItems(1), requestedCount: 1 });
-    if (started.status !== "question") throw new Error("Expected question");
-
-    const answered = await service.answer({
-      sessionId: started.question.sessionId,
-      sequence: 1,
-      result: "known",
-      questionSentAt: started.question.sentAt,
-    });
-
-    expect(answered.status).toBe("completed");
-    expect(repository.saveAnswerInputs).toMatchObject([{ transition: { type: "complete" } }]);
-  });
-
-  it("does not show success when answer save and transition returns stale", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const repository = new RecordingReviewRepository(new InMemoryReviewRepository(), { saveAnswerResult: "stale" });
-    const service = new ReviewService({ repository, now: () => now.value });
-    const started = await service.startSession({ userId: "user_1", candidates: makeItems(2), requestedCount: 2 });
-    if (started.status !== "question") throw new Error("Expected question");
-
-    const answered = await service.answer({
-      sessionId: started.question.sessionId,
-      sequence: 1,
-      result: "known",
-      questionSentAt: started.question.sentAt,
-    });
-
-    expect(answered).toEqual({
-      status: "stale",
-      message: "This review is no longer active.\nKeep going from the next notification.",
-    });
-  });
-
-  it("does not report abandoned completion when abandon recording fails", async () => {
-    const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
-    const repository = new RecordingReviewRepository(new InMemoryReviewRepository(), { failSetSessionStatus: true });
-    const service = new ReviewService({ repository, now: () => now.value });
-    const started = await service.startSession({ userId: "user_1", candidates: makeItems(1), requestedCount: 1 });
-    if (started.status !== "question") throw new Error("Expected question");
-
-    const abandoned = await service.abandon({ sessionId: started.question.sessionId });
-
-    expect(abandoned).toEqual({
+    await expect(service.answer({ sessionId: started.question.sessionId, sequence: 1, result: "known" })).resolves.toEqual({
       status: "stale",
       message: "This review is no longer active.\nKeep going from the next notification.",
     });
@@ -244,73 +167,26 @@ class MutableNow {
   constructor(public value: Date) {}
 }
 
-function createService(date: Date, mutable?: MutableNow) {
-  const now = mutable ?? new MutableNow(date);
-  return new ReviewService({ repository: new InMemoryReviewRepository(), now: () => now.value });
+function setup() {
+  const now = new MutableNow(new Date("2026-06-12T00:00:00.000Z"));
+  const repository = new InMemoryReviewRepository();
+  return {
+    now,
+    repository,
+    service: new ReviewService({ repository, now: () => now.value }),
+  };
+}
+
+async function start(service: ReviewService, count: number) {
+  const result = await service.startSession({ userId: "user_1", candidates: makeItems(count), requestedCount: count });
+  if (result.status !== "question") throw new Error("Expected question");
+  return result;
 }
 
 function makeItems(count: number) {
-  return Array.from({ length: count }, (_, index) => {
-    const sequence = index + 1;
-    return {
-      id: `vocab_${sequence}`,
-      term: `word${sequence}`,
-      meaning: `meaning${sequence}`,
-    };
-  });
-}
-
-class RecordingReviewRepository implements ReviewRepository {
-  readonly saveAnswerInputs: Parameters<ReviewRepository["saveAnswer"]>[0][] = [];
-
-  constructor(
-    private readonly inner: ReviewRepository,
-    private readonly options: {
-      failSetSessionStatus?: boolean;
-      saveAnswerResult?: Awaited<ReturnType<ReviewRepository["saveAnswer"]>>;
-    } = {},
-  ) {}
-
-  createSession(input: Parameters<ReviewRepository["createSession"]>[0]) {
-    return this.inner.createSession(input);
-  }
-
-  getSession(sessionId: string) {
-    return this.inner.getSession(sessionId);
-  }
-
-  findSessionBySourceExposureBatch(sourceExposureBatchId: string) {
-    return this.inner.findSessionBySourceExposureBatch(sourceExposureBatchId);
-  }
-
-  markHintUsed(sessionId: string, sequence: number, now: Date) {
-    return this.inner.markHintUsed(sessionId, sequence, now);
-  }
-
-  getFirstInteractionAt(sessionId: string, sequence: number) {
-    return this.inner.getFirstInteractionAt(sessionId, sequence);
-  }
-
-  async saveAnswer(input: Parameters<ReviewRepository["saveAnswer"]>[0]) {
-    this.saveAnswerInputs.push(input);
-    if (this.options.saveAnswerResult) {
-      return this.options.saveAnswerResult;
-    }
-    return this.inner.saveAnswer(input);
-  }
-
-  setSessionStatus(sessionId: string, status: Parameters<ReviewRepository["setSessionStatus"]>[1], now: Date) {
-    if (this.options.failSetSessionStatus) {
-      return Promise.resolve(false);
-    }
-    return this.inner.setSessionStatus(sessionId, status, now);
-  }
-
-  listAnswers(sessionId: string) {
-    return this.inner.listAnswers(sessionId);
-  }
-
-  wasHintUsed(sessionId: string, sequence: number) {
-    return this.inner.wasHintUsed(sessionId, sequence);
-  }
+  return Array.from({ length: count }, (_, index) => ({
+    id: `vocab_${index + 1}`,
+    term: `word${index + 1}`,
+    meaning: `meaning${index + 1}`,
+  }));
 }

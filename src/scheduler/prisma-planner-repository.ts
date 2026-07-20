@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import type { ExposurePlan, PlannedExposureBatch } from "./planner.js";
 import type { ExposurePlannerRepository, PersistExposurePlanResult } from "./planner-repository.js";
+import type { ProfileExposurePlan } from "./daily-planner-runner.js";
 
 export class PrismaExposurePlannerRepository implements ExposurePlannerRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -25,10 +26,22 @@ export class PrismaExposurePlannerRepository implements ExposurePlannerRepositor
   }
 
   private async createBatch(plan: ExposurePlan, batch: PlannedExposureBatch): Promise<boolean> {
+    const snapshot = (plan as ProfileExposurePlan).profileSnapshot;
     try {
       await this.prisma.exposureBatch.create({
         data: {
           userId: plan.userId,
+          ...(snapshot
+            ? {
+                learningProfileId: snapshot.learningProfile.id,
+                profileRevision: snapshot.learningProfile.revision,
+                planSequence: batch.sequence,
+                targetLanguageSnapshot: snapshot.learningProfile.targetLanguage,
+                explanationLanguageSnapshot: snapshot.learningProfile.explanationLanguage,
+                fallbackLanguageSnapshot: snapshot.learningProfile.fallbackLanguage,
+                fallbackOptInSnapshot: snapshot.learningProfile.fallbackOptIn,
+              }
+            : {}),
           learningDate: localDateToDbDate(plan.learningDate),
           scheduledFor: batch.scheduledFor,
           scheduledLocalTime: batch.scheduledLocalTime,
@@ -39,14 +52,33 @@ export class PrismaExposurePlannerRepository implements ExposurePlannerRepositor
           status: "scheduled",
           itemCount: batch.items.length,
           items: {
-            create: batch.items.map((item, index) => ({
-              userId: plan.userId,
-              vocabularyItemId: item.id,
-              sequence: index + 1,
-              source: "scheduled",
-              termSnapshot: item.term,
-              meaningSnapshot: item.meaning,
-            })),
+            create: batch.items.map((item, index) => {
+              const vocabulary = snapshot?.vocabularyById[item.id];
+              return {
+                userId: plan.userId,
+                vocabularyItemId: item.id,
+                sequence: index + 1,
+                source: "scheduled" as const,
+                termSnapshot: item.term,
+                meaningSnapshot: item.meaning,
+                ...(vocabulary
+                  ? {
+                      sourceTypeSnapshot: vocabulary.sourceType,
+                      meaningLanguageSnapshot: vocabulary.meaningLanguage,
+                      corpusReleaseIdSnapshot: vocabulary.corpusReleaseId,
+                      corpusSenseIdSnapshot: vocabulary.corpusSenseId,
+                      selectedGlossIdSnapshot: vocabulary.selectedGlossId,
+                      displaySnapshot: {
+                        term: item.term,
+                        meaning: item.meaning,
+                        targetLanguage: snapshot.learningProfile.targetLanguage,
+                        explanationLanguage: snapshot.learningProfile.explanationLanguage,
+                      },
+                      rendererVersion: "exposure-v2",
+                    }
+                  : {}),
+              };
+            }),
           },
         },
       });

@@ -1,5 +1,20 @@
 # Decision Log
 
+## 2026-07-20 multilingual learning rollout
+
+### Decision: deploy the additive profile schema and keep the real pilot paused
+
+D-01 through D-08 were implemented and deployed after a verified backup, isolated restore rehearsal, disposable learning-data reset, migration rehearsal, and previous-code rollback preflight.
+
+- The real user and notification settings were preserved exactly; learning rows were reset.
+- The live database has six applied migrations and zero unresolved migrations.
+- The German-Korean release is `shadow`, contains no reviewed Korean glosses, and cannot create user vocabulary automatically.
+- A synthetic one-user live-DB canary passed without external Telegram delivery and cleaned up its rows.
+- The real user remains paused. `de -> ko` is scheduled for 2026-07-21, English fallback is off, and no vocabulary was auto-added.
+- M20 remains no-go until same-commit real Telegram evidence and explicit resume authorization exist.
+
+Evidence is summarized in `docs/multilingual-rollout-2026-07-20.md`.
+
 ## 2026-07-20 multilingual learning and corpus decision
 
 ### Decision: separate language settings and learn at sense level
@@ -10,7 +25,7 @@ The owner accepted D-01 through D-08 from the multilingual learning and corpus m
 - UI language, target language, and explanation language are separate settings.
 - Corpus-backed learning items represent one sense. Manual entries are custom senses.
 - English gloss fallback requires explicit user opt-in and the actual display language is snapshotted.
-- Disposable vocabulary, batch, exposure, review, and daily-state test data may be reset before the migration instead of inferring legacy languages. The user account and notification settings remain. The reset has not been executed.
+- Disposable vocabulary, batch, exposure, review, and daily-state test data may be reset before the migration instead of inferring legacy languages. The user account and notification settings remain. The reset was executed on 2026-07-20 after backup creation; a restore rehearsal and exact preserved-row hash comparison passed.
 - A learning-language switch applies on the next user-local learning date by default.
 - The German canary starts with manual additions and a reviewed German-Korean seed. Unreviewed machine translation is not automatically displayed.
 - MERLIN CEFR remains text-scoped and is not presented as German word or sense CEFR.

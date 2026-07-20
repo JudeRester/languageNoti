@@ -14,6 +14,26 @@ export class PrismaExposureSenderRepository implements ExposureSenderRepository 
 
   async claimNextDueBatch(now: Date, lockOwner: string): Promise<SendableExposureBatch | null> {
     const claimed = await this.prisma.$queryRaw<ClaimedBatchId[]>`
+      WITH stale_batches AS (
+        UPDATE exposure_batches AS stale
+        SET status = 'skipped',
+            locked_at = NULL,
+            lock_owner = NULL,
+            last_error = 'stale_learning_profile',
+            updated_at = ${now}
+        WHERE stale.status = 'scheduled'
+          AND stale.scheduled_for <= ${now}
+          AND stale.learning_profile_id IS NOT NULL
+          AND NOT EXISTS (
+            SELECT 1
+            FROM learning_profiles AS active_profile
+            WHERE active_profile.id = stale.learning_profile_id
+              AND active_profile.user_id = stale.user_id
+              AND active_profile.status = 'active'
+              AND active_profile.revision = stale.profile_revision
+          )
+        RETURNING stale.id
+      )
       UPDATE exposure_batches
       SET status = 'sending',
           locked_at = ${now},
@@ -29,6 +49,17 @@ export class PrismaExposureSenderRepository implements ExposureSenderRepository 
           AND exposure_batches.scheduled_for <= ${now}
           AND users.status = 'active'
           AND exposure_batches.learning_date = ((${now} AT TIME ZONE users.timezone)::date)
+          AND (
+            exposure_batches.learning_profile_id IS NULL
+            OR EXISTS (
+              SELECT 1
+              FROM learning_profiles AS active_profile
+              WHERE active_profile.id = exposure_batches.learning_profile_id
+                AND active_profile.user_id = exposure_batches.user_id
+                AND active_profile.status = 'active'
+                AND active_profile.revision = exposure_batches.profile_revision
+            )
+          )
           AND ((${now} AT TIME ZONE users.timezone)::time >= user_settings.allowed_window_start::time)
           AND ((${now} AT TIME ZONE users.timezone)::time <= user_settings.allowed_window_end::time)
           AND (
@@ -109,14 +140,22 @@ export class PrismaExposureSenderRepository implements ExposureSenderRepository 
         });
       }
       await tx.dailyLearningState.upsert({
-        where: {
-          userId_learningDate: {
-            userId: batch.userId,
-            learningDate: batch.learningDate,
-          },
-        },
+        where: batch.learningProfileId
+          ? {
+              learningProfileId_learningDate: {
+                learningProfileId: batch.learningProfileId,
+                learningDate: batch.learningDate,
+              },
+            }
+          : {
+              userId_learningDate: {
+                userId: batch.userId,
+                learningDate: batch.learningDate,
+              },
+            },
         create: {
           userId: batch.userId,
+          ...(batch.learningProfileId ? { learningProfileId: batch.learningProfileId } : {}),
           learningDate: batch.learningDate,
           targetCount: batch.itemCount,
           exposedCount: batch.items.length,

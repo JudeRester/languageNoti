@@ -21,7 +21,7 @@ Date: 2026-07-20 UTC
 - D-07: MERLIN text CEFR을 독일어 단어/sense CEFR로 표시하지 않음
 - D-08: 뜻을 보기 전 회상 응답을 수집하고 기존 `known`을 숙달 근거로 사용하지 않음
 
-D-04는 삭제 실행 승인이 아니라 migration 정책 승인이다. 사용자 계정과 알림 설정은 유지하고, 실제 삭제 범위와 backup은 실행 직전에 다시 확인한다.
+D-04 실행은 2026-07-20에 완료했다. 사용자 계정 1건과 알림 설정 1건을 유지하고 학습 항목 및 종속 학습 기록을 초기화했다. 실행 직전 PostgreSQL custom-format backup을 생성하고 `pg_restore --list`와 SHA-256으로 검증했다. backup은 Git 외부의 `backups/languageNoti/language_noti_pre_multilingual_20260720T090210Z.dump`에 보관한다.
 
 ## Participants
 
@@ -344,13 +344,8 @@ D-01~D-08은 승인됐다. D-09~D-15는 구현 단계별 실험값과 외부 배
 11. 독일어 1-user 수동 `plan:once`/`send:once` canary
 12. 언어 불일치, 중복 발송, 허용시간 위반 0건
 
-## Next Action
+## Implementation Status
 
-승인된 D-01~D-08을 기준으로 다음 문서 계약과 corpus 데이터 표준을 갱신한다.
+2026-07-20에 D-01~D-08 구현, 학습 테스트 데이터 reset, additive migration, shadow import, rollback rehearsal, synthetic de-ko canary를 완료했다. 실제 사용자는 `paused` 상태를 유지하며 `de -> ko` 전환만 다음 로컬 날짜로 예약했다. 외부 Telegram 발송은 수행하지 않았다.
 
-1. `Decision Log.md`
-2. `MVP Spec.md`
-3. `Database Schema.md`
-4. `Review Session Logic.md`
-
-그 뒤 additive Prisma migration과 승인된 test-data reset 절차를 별도 변경으로 구현한다. 실제 DB reset은 이 문서 변경에 포함하지 않는다.
+세부 실행 증거와 남은 gate는 [Multilingual Learning Rollout Record](./multilingual-rollout-2026-07-20.md)를 따른다. D-09~D-15, 외부 인간 검수, 실제 Telegram same-commit evidence, M20 go는 계속 보류한다.

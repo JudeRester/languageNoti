@@ -1,6 +1,12 @@
 import { parseReviewCallback } from "./callback-data.js";
-import { formatReviewQuestion, formatReviewSummary, type ReviewMessage } from "./messages.js";
+import {
+  formatReviewQuestion,
+  formatReviewReveal,
+  formatReviewSummary,
+  type ReviewMessage,
+} from "./messages.js";
 import type { ReviewService } from "./review-service.js";
+import type { ReviewActionResult } from "./review-types.js";
 
 export type ReviewCallbackHandlerInput = {
   data: string | undefined;
@@ -15,9 +21,7 @@ export type ReviewSessionAccessChecker = {
 };
 
 export type ReviewCallbackHandlerResult =
-  | {
-      handled: false;
-    }
+  | { handled: false }
   | {
       handled: true;
       callbackText: string;
@@ -31,41 +35,43 @@ export async function handleReviewCallback(input: ReviewCallbackHandlerInput): P
 
   const callback = parseReviewCallback(input.data);
   if (!callback) {
-    if (input.data.startsWith("rv:")) {
-      return staleResult("This review is no longer available.\nKeep going from the next notification.");
-    }
-    return { handled: false };
+    return input.data.startsWith("rv:")
+      ? staleResult("This review is no longer available.\nKeep going from the next notification.")
+      : { handled: false };
   }
 
   if (input.accessChecker) {
-    if (!input.telegramUserId || !(await input.accessChecker.isSessionOwnedByTelegramUser(callback.sessionId, input.telegramUserId))) {
+    if (
+      !input.telegramUserId ||
+      !(await input.accessChecker.isSessionOwnedByTelegramUser(callback.sessionId, input.telegramUserId))
+    ) {
       return staleResult("This review belongs to a different Telegram user.\nKeep going from your own notification.");
     }
   }
 
   if (callback.kind === "hint") {
-    return formatActionResult(await input.service.showHint({ sessionId: callback.sessionId, sequence: callback.sequence }));
+    return formatActionResult(
+      await input.service.showHint({ sessionId: callback.sessionId, sequence: callback.sequence }),
+    );
   }
-
   if (callback.kind === "answer") {
-    if (!input.messageDate) {
-      return staleResult("This review cannot be recorded anymore.\nKeep going from the next notification.");
-    }
-
     return formatActionResult(
       await input.service.answer({
         sessionId: callback.sessionId,
         sequence: callback.sequence,
         result: callback.result,
-        questionSentAt: input.messageDate,
       }),
     );
   }
-
+  if (callback.kind === "next") {
+    return formatActionResult(
+      await input.service.next({ sessionId: callback.sessionId, sequence: callback.sequence }),
+    );
+  }
   return formatActionResult(await input.service.abandon({ sessionId: callback.sessionId }));
 }
 
-function formatActionResult(result: Awaited<ReturnType<ReviewService["answer"]>>): ReviewCallbackHandlerResult {
+function formatActionResult(result: ReviewActionResult): ReviewCallbackHandlerResult {
   if (result.status === "question") {
     return {
       handled: true,
@@ -73,17 +79,20 @@ function formatActionResult(result: Awaited<ReturnType<ReviewService["answer"]>>
       edit: formatReviewQuestion(result.question),
     };
   }
-
+  if (result.status === "reveal") {
+    return {
+      handled: true,
+      callbackText: "Recall recorded.",
+      edit: formatReviewReveal(result.reveal),
+    };
+  }
   if (result.status === "completed") {
     return {
       handled: true,
       callbackText: "Review recorded.",
-      edit: {
-        text: formatReviewSummary(result.summary),
-      },
+      edit: { text: formatReviewSummary(result.summary) },
     };
   }
-
   return staleResult(result.message);
 }
 
@@ -91,8 +100,6 @@ function staleResult(text: string): ReviewCallbackHandlerResult {
   return {
     handled: true,
     callbackText: "This review is stale.",
-    edit: {
-      text,
-    },
+    edit: { text },
   };
 }

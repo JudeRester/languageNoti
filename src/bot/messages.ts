@@ -15,6 +15,7 @@ export function formatStartMessage(result: EnsureUserResult): string {
       "/list",
       "/today",
       "/settings",
+      "/language",
       "/help",
     ].join("\n");
   }
@@ -26,6 +27,7 @@ export function formatStartMessage(result: EnsureUserResult): string {
     "Add a word with /add word - meaning.",
     "Remove a word with /remove word.",
     "Change learning settings with /settings.",
+    "See or change learning languages with /language.",
   ].join("\n");
 }
 
@@ -38,6 +40,9 @@ export function formatHelpMessage(): string {
     "/list : show active words",
     "/today : show today's learning state",
     "/settings : show or change learning settings",
+    "/language : show the active and scheduled language profile",
+    "/language switch de ko : learn German with Korean meanings from your next local date",
+    "/language fallback en on|off : explicitly opt in or out of English fallback",
     "/pause : pause notifications",
     "/resume : resume notifications",
   ].join("\n");

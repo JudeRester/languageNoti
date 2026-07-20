@@ -130,7 +130,21 @@ async function main() {
     const id = "D-" + String(number).padStart(2, "0");
     requireValue(approved.get(id)?.status === "approved", id + " must be recorded as approved");
   }
-  requireValue(approved.get("D-04")?.executionStatus === "not-executed", "test-data reset must not be recorded as already executed");
+  const resetDecision = approved.get("D-04");
+  requireValue(
+    resetDecision?.executionStatus === "not-executed" || resetDecision?.executionStatus === "executed",
+    "test-data reset execution status must be explicit"
+  );
+  if (resetDecision?.executionStatus === "executed") {
+    requireValue(
+      /^[a-f0-9]{64}$/.test(resetDecision.backupSha256 ?? ""),
+      "executed test-data reset must record the backup SHA-256"
+    );
+    requireValue(
+      resetDecision.preservedTables?.includes("users") && resetDecision.preservedTables?.includes("user_settings"),
+      "executed test-data reset must record preserved users and user_settings"
+    );
+  }
 
   if (failures.length) {
     console.error("Corpus standards audit failed:");

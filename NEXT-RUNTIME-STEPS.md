@@ -2,7 +2,7 @@
 
 Status: current — Linux/Bash operator path
 
-Current position: Gates A-G, M18, M21, consent, and the timed stop drill passed. M42 is Red and M20 is explicit no-go because the current manifest lacks plan/send/exposure provenance.
+Current position: Gates A-G, M18, M21, consent, and the timed stop drill passed. Multilingual D-01-D-08, six migrations, shadow corpus import, and the synthetic de-ko canary also pass. M42 is Red and M20 remains explicit no-go because the real Telegram manifest lacks current-commit plan/send/exposure provenance.
 
 Docker is optional. Use the configured PostgreSQL 16 database through `DATABASE_URL` and host `psql`.
 
@@ -25,6 +25,7 @@ Recurring scheduling stays off.
 cd /home/jude/langTi/languageNoti
 source "$HOME/.nvm/nvm.sh"
 source ./scripts/load-env.sh .env
+export MULTILINGUAL_PROFILES_ENABLED=true
 
 git status --short
 pg_isready -d "$PSQL_DATABASE_URL"
@@ -59,7 +60,7 @@ Continue only with zero required failures.
 
 ## 3. Completed Evidence Baseline
 
-The Telegram command, plan/send, read-only, Review, and weak-priority paths have already been exercised. M18 is reconciled and the current `mvp-20260717-142442-m21-reconciliation` pack passes the `db-evidence` profile with zero required failures. Do not create another real send merely to repeat those interactions.
+The earlier Telegram command, plan/send, read-only, Review, and weak-priority paths were exercised and remain in ignored evidence packs. Their disposable learning rows were reset on 2026-07-20 before the multilingual migration; the user and notification settings were preserved exactly. Do not create another real send merely to repeat those interactions.
 
 Review the existing local runs and consolidate the required references into the intended evidence pack:
 
@@ -79,9 +80,17 @@ The completed reconciliation covers:
 
 The final pre-M42 review must explicitly note that Telegram proof originated on earlier clean commits while the `9ad81ba` M21 pack verifies the latest committed runtime and database state.
 
-## 4. Timed Stop Drill — Complete
+## 4. Current Live State
 
-The user is paused, polling is stopped, sender risk is 0, and the 2026-07-18 09:00 batch remains scheduled with attempt 0 and no lock/send timestamp. The measured pause-to-confirmation time was approximately 29 seconds.
+The user is paused, polling is active on the migrated code, recurring scheduling is disabled, and there are no user vocabulary, batch, or Review rows. A `de -> ko` profile is scheduled for 2026-07-21; English fallback is off. The shadow corpus has 30 senses and zero reviewed glosses. `send:once` reports attempted 0, sent 0, unrecorded 0, and `no_due_batch: true`.
+
+Recheck without sending:
+
+```bash
+npm run preflight
+npm run corpus:seed:de-ko:audit
+npm run corpus:shadow:de-ko
+```
 
 ## 5. Audit Result
 
@@ -107,12 +116,13 @@ The `db-evidence` profile passes. `pre-m42` and `pre-m20` each have exactly thre
 
 M42 is Red and M20 is no-go. REFERENCE ONLY files preserve earlier clean-run lineage but do not replace current manifest provenance.
 
-The next permitted readiness action is a new clean evidence run during an allowed window with explicit authorization to resume the user and perform one controlled, manifest-backed send/exposure/callback path. Until then, do not run `send:once`.
+The next permitted real-pilot action is a new clean evidence run during an allowed window with explicit authorization to resume the user and perform one controlled, manifest-backed custom-sense send/exposure/callback path. The unreviewed shadow seed cannot be displayed or auto-added. Until explicit resume authorization, do not create real batches or run a sending path that can claim them.
 
 ## 7. Pilot Boundary
 
 - Recurring scheduling stays disabled unless M33 is separately accepted.
 - Keep the user paused until a new controlled verification or M20 authorizes the pilot.
+- Use manually confirmed German-Korean custom senses; do not expose the shadow seed before external human review and a new approved release.
 - Record M46 daily evidence only after M20 is `go`.
 
 ## Reference
@@ -122,3 +132,5 @@ The next permitted readiness action is a new clean evidence run during an allowe
 - [Verification Gates](./Projects/Telegram%20SRS%20Bot/Verification%20Gates.md)
 - [Sender State Diagnostics](./docs/m34-sender-state-diagnostics.md)
 - [Evidence Pack Audit](./docs/m37-evidence-pack-audit.md)
+- [Multilingual Rollout Record](./docs/multilingual-rollout-2026-07-20.md)
+- [German-Korean Corpus Shadow Runbook](./docs/de-ko-corpus-shadow-runbook.md)

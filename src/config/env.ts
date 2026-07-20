@@ -2,6 +2,7 @@ export type AppEnv = {
   appEnv: "development" | "test" | "production";
   databaseUrl: string;
   telegramBotToken: string;
+  multilingualProfilesEnabled: boolean;
 };
 
 const allowedAppEnvs = new Set(["development", "test", "production"]);
@@ -19,7 +20,21 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     appEnv: appEnv as AppEnv["appEnv"],
     databaseUrl,
     telegramBotToken,
+    multilingualProfilesEnabled: parseBooleanFlag(source.MULTILINGUAL_PROFILES_ENABLED, false),
   };
+}
+
+function parseBooleanFlag(value: string | undefined, defaultValue: boolean): boolean {
+  if (value === undefined || value.trim().length === 0) {
+    return defaultValue;
+  }
+  if (value === "true") {
+    return true;
+  }
+  if (value === "false") {
+    return false;
+  }
+  throw new Error("MULTILINGUAL_PROFILES_ENABLED must be true or false.");
 }
 
 function requireEnv(source: NodeJS.ProcessEnv, key: string): string {

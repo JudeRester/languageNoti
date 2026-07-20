@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "2.0.0",
+  "policyVersion": "corpus-collection-policy-2026-07-20",
+  "source": {
+    "id": "langti-project-curation",
+    "name": "LangTi German-Korean canary project curation",
+    "sourcePage": "https://langti.local/corpus/de-ko-canary-v1",
+    "downloads": [
+      "https://langti.local/corpus/de-ko-canary-v1/curation.json"
+    ],
+    "languages": [
+      "de",
+      "ko"
+    ],
+    "lifecycle": {
+      "state": "active",
+      "reviewedAt": "2026-07-20T09:30:00.000Z",
+      "reviewDueAt": "2026-08-20T00:00:00.000Z",
+      "reviewer": "langti-project-agent",
+      "reason": "Project-agent pilot curation; external human review is explicitly false and user display is blocked."
+    },
+    "snapshots": [
+      {
+        "id": "langti-de-ko-curation-2026-07-20.1",
+        "upstreamVersion": "1.0.0",
+        "retrievedAt": "2026-07-20T09:30:00.000Z",
+        "immutable": true,
+        "files": [
+          {
+            "path": "data/corpus/seeds/de-ko-canary-v1/curation.json",
+            "bytes": 9010,
+            "mediaType": "application/json",
+            "sha256": "00a11da5e838e7abcea05c81d409267cce61d7c03ad33855dd505e32824cbd23"
+          }
+        ]
+      }
+    ],
+    "rights": {
+      "licenseExpression": "CC-BY-SA-4.0",
+      "evidence": [
+        {
+          "id": "cc-by-sa",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.en",
+          "retrievedAt": "2026-07-20T09:30:00.000Z"
+        },
+        {
+          "id": "openai-output-terms",
+          "url": "https://openai.com/policies/service-terms/",
+          "retrievedAt": "2026-07-20T09:30:00.000Z",
+          "note": "As-between-the-parties output terms were checked; project remains responsible for accuracy and rights."
+        }
+      ],
+      "grants": {
+        "commercialUse": {
+          "state": "granted",
+          "evidenceRefs": [
+            "cc-by-sa",
+            "openai-output-terms"
+          ]
+        },
+        "copyAndStore": {
+          "state": "granted",
+          "evidenceRefs": [
+            "cc-by-sa",
+            "openai-output-terms"
+          ]
+        },
+        "modify": {
+          "state": "granted",
+          "evidenceRefs": [
+            "cc-by-sa",
+            "openai-output-terms"
+          ]
+        },
+        "publicDisplay": {
+          "state": "granted",
+          "evidenceRefs": [
+            "cc-by-sa",
+            "openai-output-terms"
+          ]
+        },
+        "redistribute": {
+          "state": "granted",
+          "evidenceRefs": [
+            "cc-by-sa",
+            "openai-output-terms"
+          ]
+        }
+      },
+      "obligations": [
+        {
+          "type": "attribution",
+          "appliesTo": [
+            "collect",
+            "internalUse",
+            "userDisplay",
+            "redistribute"
+          ],
+          "fulfillmentRule": "identify-langti-project-agent-curation"
+        },
+        {
+          "type": "shareAlike",
+          "appliesTo": [
+            "userDisplay",
+            "redistribute"
+          ],
+          "fulfillmentRule": "release-project-contributions-under-CC-BY-SA-4.0",
+          "compatibleOutputLicenses": [
+            "CC-BY-SA-4.0"
+          ]
+        },
+        {
+          "type": "indicateChanges",
+          "appliesTo": [
+            "userDisplay",
+            "redistribute"
+          ],
+          "fulfillmentRule": "preserve-machine-translation-and-derived-cefr-labels"
+        }
+      ]
+    },
+    "contentPolicy": {
+      "cefrSourceScopes": [
+        "sense"
+      ],
+      "glossLanguages": [
+        "ko"
+      ],
+      "contentKinds": [
+        "gloss",
+        "example",
+        "cefr"
+      ],
+      "pii": {
+        "classification": "none",
+        "reviewState": "automated",
+        "publicReleaseAllowed": true,
+        "evidenceRefs": []
+      },
+      "notes": [
+        "Korean glosses and German examples are project-agent curated.",
+        "External human review has not been completed.",
+        "CEFR labels are derived project estimates at sense scope and do not use MERLIN text CEFR."
+      ]
+    },
+    "decisions": {
+      "collect": {
+        "state": "approved",
+        "gateResults": [
+          "langti-project-curation:collect:pass"
+        ]
+      },
+      "internalUse": {
+        "state": "approved",
+        "gateResults": [
+          "langti-project-curation:internalUse:pass"
+        ]
+      },
+      "userDisplay": {
+        "state": "denied",
+        "gateResults": [
+          "langti-project-curation:userDisplay:blocked"
+        ],
+        "conditions": [
+          "External human review is required before user display."
+        ]
+      },
+      "redistribute": {
+        "state": "denied",
+        "gateResults": [
+          "langti-project-curation:redistribute:blocked"
+        ],
+        "conditions": [
+          "This staged seed is restricted to internal shadow evaluation."
+        ]
+      }
+    }
+  }
+}

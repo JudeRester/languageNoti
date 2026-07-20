@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { parseReviewCallback, reviewAnswerCallback, reviewExitCallback, reviewHintCallback } from "../../src/review/callback-data.js";
+import {
+  parseReviewCallback,
+  reviewAnswerCallback,
+  reviewExitCallback,
+  reviewHintCallback,
+  reviewNextCallback,
+} from "../../src/review/callback-data.js";
 
 describe("review callback data", () => {
   it("formats and parses hint callbacks", () => {
@@ -17,11 +23,21 @@ describe("review callback data", () => {
     });
   });
 
+  it("formats and parses Next callbacks", () => {
+    expect(reviewNextCallback("review_1", 2)).toBe("rv:n:review_1:2");
+    expect(parseReviewCallback("rv:n:review_1:2")).toEqual({
+      kind: "next",
+      sessionId: "review_1",
+      sequence: 2,
+    });
+  });
+
   it("rejects malformed callbacks", () => {
     expect(parseReviewCallback("rv:a:review_1:2:bad")).toBeNull();
     expect(parseReviewCallback("rv:h::1")).toBeNull();
     expect(parseReviewCallback("rv:a::1:known")).toBeNull();
     expect(parseReviewCallback("rv:e:")).toBeNull();
+    expect(parseReviewCallback("rv:n:review_1:0")).toBeNull();
     expect(parseReviewCallback("ex:r:batch_1")).toBeNull();
   });
 

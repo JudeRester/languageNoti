@@ -72,7 +72,8 @@ npm test
 
 M18 smoke:
 
-- `/start`, `/add`, `/remove`, `/list`, `/settings`, `/today`, `/pause`, and `/resume` pass.
+- `/start`, `/add`, `/remove`, `/list`, `/settings`, `/language`, `/today`, `/pause`, and `/resume` pass.
+- `/language switch <target> <explanation>` applies on the next user-local date and English fallback remains off unless explicitly enabled.
 - Removed vocabulary is archived, hidden from `/list`, and can be re-added.
 - `/settings` updates N/day, allowed window, and max pings/day.
 - `/settings` is exercised before `plan:once` so the next planning run uses the updated values.
@@ -96,6 +97,7 @@ Start the pilot only if all items are true:
 - M18 smoke checklist has dated evidence.
 - Pilot user can pause and resume notifications.
 - Pilot user has received a short data notice before the first real send.
+- Any corpus-backed content shown to the user has a user-display-approved release and reviewed gloss/example; otherwise the pilot uses manually confirmed custom senses only.
 - Operator can inspect DB rows for user, settings, vocabulary, batches, events, reviews, and daily state.
 - Operator can stop all sends within 10 minutes.
 - There is a written rollback or stop procedure.

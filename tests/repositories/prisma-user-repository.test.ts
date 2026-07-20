@@ -80,8 +80,9 @@ function fakePrisma(overrides: {
   dailyLearningStateFindUnique?: (input: unknown) => Promise<unknown>;
   vocabularyItemCount?: (input: unknown) => Promise<number>;
 }): PrismaClient {
-  return {
-    $transaction: async (input: Array<Promise<unknown>>) => Promise.all(input),
+  const prisma = {
+    $transaction: async (input: Array<Promise<unknown>> | ((tx: PrismaClient) => Promise<unknown>)) =>
+      typeof input === "function" ? input(prisma as unknown as PrismaClient) : Promise.all(input),
     user: {
       findUniqueOrThrow: overrides.userFindUniqueOrThrow ?? (async () => makeUser()),
     },
@@ -89,19 +90,25 @@ function fakePrisma(overrides: {
       findUnique: overrides.userSettingsFindUnique ?? (async () => makeSettings()),
       upsert: overrides.userSettingsUpsert ?? (async () => makeSettings()),
     },
+    learningProfile: {
+      findFirst: async () => null,
+      updateMany: async () => ({ count: 1 }),
+    },
     dailyLearningState: {
       findUnique: overrides.dailyLearningStateFindUnique ?? (async () => null),
     },
     vocabularyItem: {
       count: overrides.vocabularyItemCount ?? (async () => 0),
     },
-  } as unknown as PrismaClient;
+  };
+  return prisma as unknown as PrismaClient;
 }
 
 function makeUser() {
   return {
     id: "user_1",
     telegramUserId: "123",
+    uiLanguage: "ko",
     timezone: "Asia/Seoul",
     status: "active",
     username: null,

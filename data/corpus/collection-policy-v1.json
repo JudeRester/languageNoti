@@ -268,7 +268,14 @@
       "id": "D-04",
       "decision": "Reset disposable learning test data before migration instead of inferring legacy languages.",
       "status": "approved",
-      "executionStatus": "not-executed"
+      "executionStatus": "executed",
+      "executionDate": "2026-07-20",
+      "preservedTables": [
+        "users",
+        "user_settings"
+      ],
+      "backupArtifact": "backups/languageNoti/language_noti_pre_multilingual_20260720T090210Z.dump",
+      "backupSha256": "bf5f02d72ddf2ae5d55678886da1b3aadaf7a32049ec51d3d3c7db62cfc8cec0"
     },
     {
       "id": "D-05",

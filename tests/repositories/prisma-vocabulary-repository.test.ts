@@ -44,12 +44,12 @@ describe("PrismaVocabularyRepository", () => {
   });
 
   it("archives active vocabulary by normalized term", async () => {
-    const findUniqueCalls: unknown[] = [];
+    const findFirstCalls: unknown[] = [];
     const updateCalls: unknown[] = [];
     const repository = new PrismaVocabularyRepository(
       fakePrisma({
-        vocabularyItemFindUnique: async (input) => {
-          findUniqueCalls.push(input);
+        vocabularyItemFindFirst: async (input) => {
+          findFirstCalls.push(input);
           return makeVocabulary();
         },
         vocabularyItemUpdate: async (input) => {
@@ -66,12 +66,12 @@ describe("PrismaVocabularyRepository", () => {
       },
     });
 
-    expect(findUniqueCalls[0]).toMatchObject({
+    expect(findFirstCalls[0]).toMatchObject({
       where: {
-        userId_normalizedTerm: {
-          userId: "user_1",
-          normalizedTerm: "inevitable",
-        },
+        userId: "user_1",
+        learningProfileId: "profile_1",
+        normalizedTerm: "inevitable",
+        status: "active",
       },
     });
     expect(updateCalls[0]).toMatchObject({
@@ -84,7 +84,7 @@ describe("PrismaVocabularyRepository", () => {
     await expect(
       new PrismaVocabularyRepository(
         fakePrisma({
-          vocabularyItemFindUnique: async () => null,
+          vocabularyItemFindFirst: async () => null,
         }),
       ).archiveVocabulary({ userId: "user_1", term: "missing" }),
     ).resolves.toEqual({ status: "not_found" });
@@ -92,7 +92,7 @@ describe("PrismaVocabularyRepository", () => {
     await expect(
       new PrismaVocabularyRepository(
         fakePrisma({
-          vocabularyItemFindUnique: async () => makeVocabulary({ status: "archived" }),
+          vocabularyItemFindFirst: async () => null,
         }),
       ).archiveVocabulary({ userId: "user_1", term: "inevitable" }),
     ).resolves.toEqual({ status: "not_found" });
@@ -101,14 +101,17 @@ describe("PrismaVocabularyRepository", () => {
 
 function fakePrisma(overrides: {
   vocabularyItemCreate?: (input: unknown) => Promise<unknown>;
-  vocabularyItemFindUnique?: (input: unknown) => Promise<unknown>;
+  vocabularyItemFindFirst?: (input: unknown) => Promise<unknown>;
   vocabularyItemFindUniqueOrThrow?: (input: unknown) => Promise<unknown>;
   vocabularyItemUpdate?: (input: unknown) => Promise<unknown>;
 }): PrismaClient {
   return {
+    learningProfile: {
+      findFirst: async () => makeLearningProfile(),
+    },
     vocabularyItem: {
       create: overrides.vocabularyItemCreate ?? (async () => makeVocabulary()),
-      findUnique: overrides.vocabularyItemFindUnique ?? (async () => makeVocabulary()),
+      findFirst: overrides.vocabularyItemFindFirst ?? (async () => makeVocabulary()),
       findUniqueOrThrow: overrides.vocabularyItemFindUniqueOrThrow ?? (async () => makeVocabulary()),
       update: overrides.vocabularyItemUpdate ?? (async () => makeVocabulary()),
     },
@@ -119,9 +122,33 @@ function makeVocabulary(input: { term?: string; meaning?: string; status?: "acti
   return {
     id: "vocab_1",
     userId: "user_1",
+    learningProfileId: "profile_1",
     term: input.term ?? "inevitable",
     normalizedTerm: "inevitable",
     meaning: input.meaning ?? "impossible to avoid",
+    meaningLanguage: "ko",
+    sourceType: "manual",
+    identityType: "custom_sense",
+    identityKey: "custom:inevitable:test",
+    corpusReleaseId: null,
+    corpusSenseId: null,
+    selectedGlossId: null,
     status: input.status ?? "active",
+  };
+}
+
+function makeLearningProfile() {
+  return {
+    id: "profile_1",
+    userId: "user_1",
+    targetLanguage: "de",
+    explanationLanguage: "ko",
+    fallbackLanguage: null,
+    fallbackOptIn: false,
+    revision: 1,
+    dailyTargetCount: 10,
+    carryoverEnabled: true,
+    scheduledActivationOn: null,
+    status: "active",
   };
 }
