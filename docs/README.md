@@ -51,6 +51,7 @@ Status: active
 ## Research Data
 
 - [Multilingual Corpus Pilot](./corpus-pilot.md) — CEFR·의미·용법·라이선스 조건을 만족하는 별도 데이터 수집 경로
+- [Multilingual Learning and Corpus Multi-Agent Meeting](./multilingual-learning-policy-meeting-2026-07-20.md) — 다국어 학습·코퍼스 연동 합의안, 정책 결정 대기 항목, 병렬 에이전트 운영 방식
 
 ## Status Labels
 

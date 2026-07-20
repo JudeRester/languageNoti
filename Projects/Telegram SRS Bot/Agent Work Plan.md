@@ -92,6 +92,29 @@ MVP 구현을 멀티에이전트로 진행할 때 작업 충돌을 줄이고, �
 
 ## 병렬화 전략
 
+### 다국어·코퍼스 decision cell
+
+제품 의미, DB, 학습 알고리즘, 라이선스, 운영이 함께 바뀌는 작업은 구현 전에 다음 역할을 읽기 전용으로 병렬 실행한다.
+
+- Product/UX reviewer
+- Data architect
+- Corpus/license governor
+- Learning-science reviewer
+- Operations/red-team reviewer
+
+Main Integrator는 합의와 충돌을 통합하고, 제품 책임자의 선택이 필요한 항목을 decision register로 만든다. 승인 전에는 공통 schema나 제품 기능을 구현하지 않는다.
+
+전체 회의 결과와 현재 결정 대기 항목은 [2026-07-20 다국어 학습·코퍼스 멀티 에이전트 회의록](../../docs/multilingual-learning-policy-meeting-2026-07-20.md)에 기록한다.
+
+### 실행 원칙
+
+- decision phase에서는 역할별 검토를 병렬화하고 파일 변경은 Main Integrator만 수행한다.
+- implementation phase에서는 서로 겹치지 않는 파일 소유권을 배정한 뒤 병렬화한다.
+- schema·migration은 단일 owner가 먼저 확정한다.
+- 공통 문서, decision log, migration 파일은 여러 agent가 동시에 수정하지 않는다.
+- 각 agent는 evidence, 결론, 반대 의견, 권장안, owner decision, 변경 파일, 검증 결과를 보고한다.
+- routine 변경은 필요한 worker와 verification agent만 사용한다. 전체 decision cell은 교차 정책 변경에만 사용한다.
+
 ### 병렬 가능
 
 - UX message templates 작성
