@@ -7,3 +7,5 @@ coverage/
 *.log
 evidence/
 .obsidian/
+data/corpus/raw/
+data/corpus/derived/

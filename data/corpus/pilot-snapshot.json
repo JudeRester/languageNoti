@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "collectedAt": "2026-07-20",
+  "status": "audit-passed",
+  "germanRequired": true,
+  "checksumManifest": {
+    "algorithm": "sha256",
+    "fileCount": 31,
+    "digest": "78246e8732fa430bcb2f8f1412b3733a36be2255f668c2dcdd3d3efbeafdcaed"
+  },
+  "sourceDigests": {
+    "kaikki-simple-en": "8534f0488b0d8889fbcab3ce61eee7e693d27423eaed5b08980b555bf0d1cbf1",
+    "octanove-en-c1c2": "18c33a407f2f89f7b8de9671c6d45fe3ea0bce45e7d2d7dcaab48d73e0f7b380",
+    "kelly-sv": "80495f31a6695a7819cacfa318059fe85b52953b6fbc7d3bfb74fd4be24e7cdb",
+    "merlin-metadata-v1.2": "6963b5542bc2355aaca0425714ef134505152eb94b36b67106905fccc3e5c007",
+    "merlin-text-v1.2": "5fd811853d18fe73b0db6bde48c38c562758168c81c7ba60740fe249a5f3ca5"
+  },
+  "counts": {
+    "lexemes": {
+      "en": 1193,
+      "de": 45,
+      "sv": 8425
+    },
+    "senses": {
+      "en": 1733,
+      "de": 184,
+      "sv": 0
+    },
+    "usageExamples": {
+      "en": 991,
+      "de": 185,
+      "sv": 245
+    },
+    "cefrRatedTexts": {
+      "de": 1033
+    },
+    "cefrAnnotations": {
+      "lexeme": 9631,
+      "sense": 0,
+      "example": 0,
+      "text": 1033
+    }
+  },
+  "limitations": [
+    "English approved CEFR coverage is C1/C2 only.",
+    "German CEFR is source-provided at text scope, not lexeme or sense scope.",
+    "Swedish Kelly does not supply distinct senses."
+  ]
+}

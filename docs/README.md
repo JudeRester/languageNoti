@@ -48,6 +48,10 @@ Status: active
 
 제품 명세와 설계 문서는 [Product Documentation Index](../Projects/Telegram%20SRS%20Bot/README.md)에서 찾는다.
 
+## Research Data
+
+- [Multilingual Corpus Pilot](./corpus-pilot.md) — CEFR·의미·용법·라이선스 조건을 만족하는 별도 데이터 수집 경로
+
 ## Status Labels
 
 - `active`: 현재 기준 문서

@@ -1,0 +1,28 @@
+# ASCII-only seed lemmas keep the Bash URL builder portable.
+# Select polysemous and high-utility words so sense separation is exercised.
+Absatz
+Band
+Bank
+Birne
+Decke
+Gericht
+Hahn
+Haus
+Kiefer
+Leiter
+Mutter
+Schild
+Schloss
+See
+Steuer
+Ton
+Zug
+einstellen
+gehen
+halten
+lassen
+laufen
+machen
+nehmen
+stellen
+ziehen

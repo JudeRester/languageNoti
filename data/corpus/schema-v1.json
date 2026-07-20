@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://langti.local/schema/corpus-record-v1.json",
+  "title": "LangTi multilingual corpus record",
+  "oneOf": [
+    { "$ref": "#/$defs/lexeme" },
+    { "$ref": "#/$defs/text" }
+  ],
+  "$defs": {
+    "cefr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "scope", "method", "sourceId", "confidence"],
+      "properties": {
+        "level": { "type": "string", "pattern": "^[ABC][12]\\+?$" },
+        "scope": { "enum": ["lexeme", "sense", "example", "text"] },
+        "method": { "enum": ["source", "mapped", "derived", "human"] },
+        "sourceId": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": { "type": "string" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "sourceRecordKey"],
+      "properties": {
+        "sourceId": { "type": "string", "minLength": 1 },
+        "sourceRecordKey": { "type": "string", "minLength": 1 }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "language": { "type": "string" },
+        "labels": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "sense": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "glosses", "usageLabels", "examples"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "sourceSenseId": { "type": "string" },
+        "glosses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "language"],
+            "properties": {
+              "text": { "type": "string", "minLength": 1 },
+              "language": { "type": "string", "minLength": 2 }
+            }
+          }
+        },
+        "usageLabels": { "type": "array", "items": { "type": "string" } },
+        "examples": { "type": "array", "items": { "$ref": "#/$defs/example" } }
+      }
+    },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["form", "tags"],
+      "properties": {
+        "form": { "type": "string", "minLength": 1 },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "lexeme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "recordType", "id", "language", "lemma", "pos", "forms", "senses", "usageExamples", "cefr", "provenance", "attributes"],
+      "properties": {
+        "schemaVersion": { "const": "1.0.0" },
+        "recordType": { "const": "lexeme" },
+        "id": { "type": "string", "minLength": 1 },
+        "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$" },
+        "lemma": { "type": "string", "minLength": 1 },
+        "pos": { "type": "string", "minLength": 1 },
+        "forms": { "type": "array", "items": { "$ref": "#/$defs/form" } },
+        "senses": { "type": "array", "items": { "$ref": "#/$defs/sense" } },
+        "usageExamples": { "type": "array", "items": { "$ref": "#/$defs/example" } },
+        "cefr": { "type": "array", "items": { "$ref": "#/$defs/cefr" } },
+        "provenance": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/provenance" } },
+        "attributes": { "type": "object" }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "recordType", "id", "language", "text", "cefr", "provenance", "attributes"],
+      "properties": {
+        "schemaVersion": { "const": "1.0.0" },
+        "recordType": { "const": "text" },
+        "id": { "type": "string", "minLength": 1 },
+        "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$" },
+        "text": { "type": "string", "minLength": 1 },
+        "cefr": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/cefr" } },
+        "provenance": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/provenance" } },
+        "attributes": { "type": "object" }
+      }
+    }
+  }
+}

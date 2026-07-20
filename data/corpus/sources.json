@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "1.0.0",
+  "policy": {
+    "commercialUseRequired": true,
+    "modificationRequired": true,
+    "storageRequired": true,
+    "redistributionRequired": true,
+    "approvedSourcesOnly": true,
+    "note": "Approval is a project intake decision, not legal advice. Re-check source terms before a public data release."
+  },
+  "sources": [
+    {
+      "id": "kaikki-simple-en",
+      "status": "approved",
+      "languages": ["en"],
+      "provides": ["lexeme", "sense", "usage", "form"],
+      "cefrGranularity": null,
+      "sourcePage": "https://kaikki.org/dictionary/rawdata.html",
+      "download": "https://kaikki.org/dictionary/downloads/simple/simple-extract.jsonl.gz",
+      "version": "rolling-weekly",
+      "license": {
+        "expression": "CC-BY-SA-4.0",
+        "terms": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+        "commercialUse": true,
+        "modification": true,
+        "storage": true,
+        "redistribution": true,
+        "obligations": ["attribution", "share-alike", "indicate-changes", "preserve-notices"]
+      },
+      "notes": "Wiktextract output derived from Simple English Wiktionary. Entry-level exceptions and imported-content notices must be preserved when present."
+    },
+    {
+      "id": "kaikki-de-seed",
+      "status": "approved",
+      "languages": ["de"],
+      "provides": ["lexeme", "sense", "usage", "form"],
+      "cefrGranularity": null,
+      "sourcePage": "https://kaikki.org/dictionary/German/index.html",
+      "downloadTemplate": "https://kaikki.org/dictionary/German/meaning/{first}/{first2}/{lemma}.jsonl",
+      "version": "rolling-weekly",
+      "license": {
+        "expression": "CC-BY-SA-4.0",
+        "terms": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+        "commercialUse": true,
+        "modification": true,
+        "storage": true,
+        "redistribution": true,
+        "obligations": ["attribution", "share-alike", "indicate-changes", "preserve-notices"]
+      },
+      "notes": "German is mandatory in the pilot. The seed uses word-level JSONL downloads to avoid a one-gigabyte initial transfer."
+    },
+    {
+      "id": "octanove-en-c1c2",
+      "status": "approved",
+      "languages": ["en"],
+      "provides": ["cefr"],
+      "cefrGranularity": "lexeme",
+      "sourcePage": "https://github.com/openlanguageprofiles/olp-en-cefrj",
+      "download": "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/master/octanove-vocabulary-profile-c1c2-1.0.csv",
+      "version": "1.0",
+      "license": {
+        "expression": "CC-BY-SA-4.0",
+        "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "storage": true,
+        "redistribution": true,
+        "obligations": ["attribution", "share-alike", "indicate-changes"]
+      },
+      "notes": "C1/C2 labels apply to headword/POS records, not individual senses."
+    },
+    {
+      "id": "merlin-v1.2",
+      "status": "approved",
+      "languages": ["de", "cs", "it"],
+      "provides": ["text", "usage", "cefr"],
+      "cefrGranularity": "text",
+      "sourcePage": "https://clarin.eurac.edu/repository/xmlui/handle/20.500.12124/59",
+      "downloads": [
+        "https://gitlab.inf.unibz.it/commul/merlin-platform/merlin-metadata/-/archive/v1.2/merlin-metadata-v1.2.tar.gz",
+        "https://gitlab.inf.unibz.it/commul/merlin-platform/merlin-text/-/archive/v1.2/merlin-text-v1.2.tar.gz"
+      ],
+      "version": "1.2",
+      "license": {
+        "expression": "CC-BY-SA-4.0",
+        "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "storage": true,
+        "redistribution": true,
+        "obligations": ["attribution", "share-alike", "indicate-changes"]
+      },
+      "notes": "The pilot imports German learner texts only. CEFR is an overall text rating and must not be presented as a source-provided word or sense level."
+    },
+    {
+      "id": "kelly-sv",
+      "status": "approved",
+      "languages": ["sv"],
+      "provides": ["lexeme", "usage", "cefr", "frequency"],
+      "cefrGranularity": "lexeme",
+      "sourcePage": "https://spraakbanken.gu.se/en/resources/kelly",
+      "download": "https://svn.spraakbanken.gu.se/sb-arkiv/pub/lexikon/kelly/kelly.xml",
+      "version": "2017-09-15",
+      "license": {
+        "expression": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "modification": true,
+        "storage": true,
+        "redistribution": true,
+        "obligations": ["attribution", "indicate-changes"]
+      },
+      "notes": "The current official resource record labels the downloadable XML as CC-BY-4.0."
+    }
+  ],
+  "excluded": [
+    {
+      "id": "cefrj-en-a1-b2",
+      "reason": "The repository explicitly permits free research and commercial use with citation, but does not clearly grant modification and redistribution under a standard license. Keep quarantined pending rights clarification."
+    },
+    {
+      "id": "universalcefr-aggregate",
+      "reason": "The aggregate mixes source licenses, including non-commercial and unclear terms. Only individually allowlisted upstream sources may be considered."
+    },
+    {
+      "id": "english-vocabulary-profile",
+      "reason": "Sense-level CEFR is useful, but no commercial modification and redistribution grant was verified for this project."
+    }
+  ]
+}

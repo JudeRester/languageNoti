@@ -91,6 +91,18 @@ Run repository and environment diagnostics:
 
 There is no standalone `/review` command in v0.1. Review begins from an Exposure message CTA.
 
+## Corpus R&D
+
+앱 기능과 분리된 다국어 코퍼스 파일럿 수집 경로가 있다. 독일어는 필수 언어이며, 현재 파일럿은 영어·독일어·스웨덴어를 같은 레코드 모델로 정규화한다.
+
+```bash
+npm run corpus:fetch
+npm run corpus:build
+npm run corpus:audit
+```
+
+원본과 파생 데이터는 Git에 커밋하지 않는다. 승인된 출처, 라이선스 의무, CEFR 라벨의 적용 단위와 재현 절차는 [Corpus Pilot](./docs/corpus-pilot.md)을 따른다.
+
 ## Safety Boundary
 
 - Never commit `.env` or `evidence/`.
