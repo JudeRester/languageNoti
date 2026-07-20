@@ -25,7 +25,7 @@ Last verified: 2026-07-20 against the live PostgreSQL schema and synthetic Germa
 | Runtime evidence | clean-commit `runtime-base` audit passed locally |
 | Release decision | M42 Red; M20 explicit no-go on three manifest provenance failures |
 | Recurring scheduler | disabled; M33 decision pending |
-| Operator control | user paused; polling active; recurring scheduling disabled |
+| Operator control | user active after explicit `/resume`; no batches; recurring scheduling disabled |
 
 The functional loop, M21 database evidence, consent, and operator stop control are proven, but the project is not ready for a 1-user pilot. A new clean pack must provide manifest-backed plan/send/exposure/callback proof from one intended commit, bot, user, and database before M42/M20 can be reconsidered.
 
@@ -39,6 +39,7 @@ The functional loop, M21 database evidence, consent, and operator stop control a
 | What command should run next? | [Next Runtime Steps](./NEXT-RUNTIME-STEPS.md) |
 | How are documents organized? | [Documentation Index](./docs/README.md) |
 | What runtime is canonical? | [Linux Runtime Standard](./docs/linux-runtime-standard.md) |
+| How does the current system work? | [System Flow and Architecture](./docs/system-flow-and-architecture.md) |
 | What changed in the multilingual rollout? | [Multilingual Rollout Record](./docs/multilingual-rollout-2026-07-20.md) |
 
 M14-M86 labels found in implementation logs are historical work-item IDs, not additional product milestones. They must not be used to report product completion.

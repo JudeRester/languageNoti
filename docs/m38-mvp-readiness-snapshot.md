@@ -6,7 +6,7 @@ Last verified: 2026-07-20
 
 ## Decision
 
-M6 Pilot Readiness is no-go. M42 is Red, M20 explicitly records no-go, the user is paused, polling is active on the migrated code, and recurring scheduling remains disabled.
+M6 Pilot Readiness is no-go. M42 is Red, M20 explicitly records no-go, the user is active after an explicit `/resume`, polling is active on the migrated code, and recurring scheduling remains disabled.
 
 M0-M5 product capabilities, M7-M13 technical slices, and multilingual D-01 through D-08 are implemented. Gates A-G, M18, M21, consent, and operator stop control pass; three strict real-Telegram current-manifest provenance requirements remain.
 
@@ -39,7 +39,7 @@ M0-M5 product capabilities, M7-M13 technical slices, and multilingual D-01 throu
 - multilingual profile/sense/snapshot migration deployed with stale-profile sender protection
 - 24-lexeme/30-sense German-Korean corpus release imported as immutable `shadow`; user display remains blocked
 - live-DB synthetic de-ko plan/send-record/Review canary passed with zero external Telegram calls and complete cleanup
-- real user remains paused with `de -> ko` scheduled for 2026-07-21, English fallback off, and zero learning rows
+- real user is active after `/resume`, with `de -> ko` scheduled for 2026-07-21, English fallback off, and zero learning rows
 
 The local evidence folder is intentionally ignored by Git. Its existence does not replace portable Telegram screenshots, DB snapshots, or a signed-off M20 decision.
 
@@ -54,8 +54,9 @@ The local evidence folder is intentionally ignored by Git. Its existence does no
 ## Current Sequence
 
 ```text
-User remains paused
-  -> de -> ko profile becomes eligible on the next local date
+User is active with no batches and recurring scheduling disabled
+  -> choose a controlled same-day override or wait for the next local date
+  -> de -> ko profile becomes eligible
   -> controlled same-commit manifest recapture
   -> pre-M42/pre-M20 audits pass
   -> reconsider M42 and M20

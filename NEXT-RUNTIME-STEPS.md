@@ -82,7 +82,7 @@ The final pre-M42 review must explicitly note that Telegram proof originated on 
 
 ## 4. Current Live State
 
-The user is paused, polling is active on the migrated code, recurring scheduling is disabled, and there are no user vocabulary, batch, or Review rows. A `de -> ko` profile is scheduled for 2026-07-21; English fallback is off. The shadow corpus has 30 senses and zero reviewed glosses. `send:once` reports attempted 0, sent 0, unrecorded 0, and `no_due_batch: true`.
+The user is active after an explicit `/resume`, polling is active on the migrated code, recurring scheduling is disabled, and there are no user vocabulary, batch, or Review rows. A `de -> ko` profile is scheduled for 2026-07-21; English fallback is off. The shadow corpus has 30 senses and zero reviewed glosses. The last `send:once` check reported attempted 0, sent 0, unrecorded 0, and `no_due_batch: true`.
 
 Recheck without sending:
 
@@ -116,12 +116,12 @@ The `db-evidence` profile passes. `pre-m42` and `pre-m20` each have exactly thre
 
 M42 is Red and M20 is no-go. REFERENCE ONLY files preserve earlier clean-run lineage but do not replace current manifest provenance.
 
-The next permitted real-pilot action is a new clean evidence run during an allowed window with explicit authorization to resume the user and perform one controlled, manifest-backed custom-sense send/exposure/callback path. The unreviewed shadow seed cannot be displayed or auto-added. Until explicit resume authorization, do not create real batches or run a sending path that can claim them.
+The next permitted real-pilot action is a new clean evidence run during an allowed window with separate explicit authorization to perform one controlled, manifest-backed custom-sense send/exposure/callback path. The user has resumed, but `/resume` alone is not authorization to run `send:once`. The unreviewed shadow seed cannot be displayed or auto-added.
 
 ## 7. Pilot Boundary
 
 - Recurring scheduling stays disabled unless M33 is separately accepted.
-- Keep the user paused until a new controlled verification or M20 authorizes the pilot.
+- Keep the user active only for a controlled verification; use `/pause` when the test ends or if it will not proceed.
 - Use manually confirmed German-Korean custom senses; do not expose the shadow seed before external human review and a new approved release.
 - Record M46 daily evidence only after M20 is `go`.
 
