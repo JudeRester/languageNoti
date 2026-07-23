@@ -1,5 +1,20 @@
 # Decision Log
 
+## 2026-07-23 future-slot planning supersession
+
+### Decision: the allowed-window start is not a planning cutoff
+
+This decision supersedes only the earlier requirement to finish planning before the first user-local slot and to treat a later run as an inactive date.
+
+- Each user owns a configurable IANA timezone and same-day allowed window. `09:00-21:00` is a default/current example, not a global planning hour.
+- One planning run captures one UTC planning instant.
+- The planner builds the canonical configured slots and excludes every slot at or before that instant.
+- Remaining future slots keep their original local/UTC time, sequence, and idempotency identity. The planner does not move, renumber, compress, or catch up elapsed slots.
+- Capacity and carryover are recalculated from the remaining future slots.
+- If no future configured slot remains, the date is time-exhausted and no batch is created.
+- `/pause` and `/resume` remain persistent notification opt-out/opt-in controls, not daily scheduling steps.
+- Recurring coordination, public multi-timezone operation, DST/timezone changes, and late sender execution remain pending under M33.
+
 ## 2026-07-23 scoped M20 GO and user-local planning decision
 
 ### Decision: authorize one fixed-timezone manual pilot; do not claim global scheduler readiness
@@ -202,10 +217,11 @@ MVP에서는 trigger 자체보다 DB 기반 due batch claim, idempotency, retry 
 현재는 소프트캡이 적절해 보인다.
 하드캡은 실제 사용 데이터 이후 판단한다.
 
-### 보류: Exposure 랜덤 발송 기본값
+### 보류 해제: Exposure 발송 횟수 및 슬롯 기본값
 
 당시 후보는 하루 1~3회였다.
 현재 v0.1 기본값은 Max pings/day 2이며, 허용 시간대 안에서 슬롯을 계산한다.
+랜덤 오프셋은 채택하지 않았고, 결정적인 정규 슬롯을 사용한다.
 
 ### 보류: Review 세션 기본값
 

@@ -8,7 +8,7 @@ Last verified: 2026-07-23
 
 M42 is Yellow and the project owner accepted M20 GO for one manually monitored, fixed-`Asia/Seoul`, seven-local-date Telegram pilot. Gate H readiness passes for that scope. M6 remains in progress until M46 daily evidence and final metrics are reviewed.
 
-The pilot is authorized but Day 1 has not started. The user remains paused, bot polling remains available for commands/callbacks, recurring planning/sending is disabled, and sender-state risk is zero.
+The pilot is authorized but Day 1 has not started. At the last live check the user was active after `/resume`, bot polling was available, open/due batches were zero, recurring planning/sending was disabled, and sender-state risk was zero.
 
 This decision is not approval for public, multi-user, multi-timezone, or recurring-scheduler operation.
 
@@ -17,7 +17,7 @@ This decision is not approval for public, multi-user, multi-timezone, or recurri
 - Ubuntu 24.04, Bash 5.2, Node.js 22.23.1, npm 10.9.8
 - PostgreSQL 16.14 through the dedicated `language_noti_app@language_noti` role
 - six applied migrations, zero unresolved migrations, and preflight `ok: true`
-- Prisma validate/generate/migrate, strict TypeScript build, and 167/167 tests
+- Prisma validate/generate/migrate, strict TypeScript build, and 176/176 tests
 - clean commit `237a75c` runtime manifest with install, plan, send, and exposure steps
 - runtime-base, DB-evidence, exposure-callback, pre-M42, and pre-M20 audits with zero required failures
 - real Telegram command evidence plus reconciled user/settings/profile rows
@@ -41,11 +41,11 @@ This decision is not approval for public, multi-user, multi-timezone, or recurri
 - `/remove` and `/resume` live proof comes from the earlier full Telegram command run; the implementations were unchanged except for the additive `/language` route and current tests still cover them.
 - Negative callback ownership/idempotency paths used a same-commit live-DB handler smoke rather than a second real Telegram identity.
 - The current stop record is a dated dry review plus pause-guard proof; the complete process-stop timing comes from the earlier 29-second drill.
-- Planning has no recurring coordinator or late-slot policy in code. The pilot therefore plans only before the first user-local slot and never catch-up sends.
+- Planning has no recurring coordinator, but one-shot planning now excludes slots at or before one captured instant, preserves later canonical sequences, and recomputes capacity/carryover without catch-up compression.
 
 ## Pending
 
-- pilot user deliberately sends `/resume` before the intended Day 1 planning cutoff
+- pilot user remains active or sends `/resume` once if paused, then an operator plans while at least one configured future slot remains
 - seven local dates of M46 daily evidence and final metrics
 - external human review and a new approved corpus release before corpus-backed German-Korean content is displayed
 - timezone self-service, DST/timezone-change policy, and a user-local recurring coordinator before multi-timezone rollout
@@ -55,9 +55,9 @@ This decision is not approval for public, multi-user, multi-timezone, or recurri
 
 ```text
 M42 Yellow + M20 GO for one Asia/Seoul user
-  -> user remains paused; sender risk 0
-  -> choose a future local date and resume deliberately
-  -> plan before 09:00 KST
+  -> confirm live user status, configured window, and sender risk 0
+  -> use /resume only if the user is paused
+  -> plan while at least one configured slot remains strictly in the future
   -> inspect local/UTC slots and sender state
   -> send only at intended due slots
   -> record M46 evidence for seven local dates

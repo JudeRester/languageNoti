@@ -19,6 +19,8 @@ Catch repository and Linux handoff drift before runtime evidence collection with
 - Bash syntax for `scripts/*.sh`
 - Node.js/npm minimum engines
 - planner defaults
+- explicit planning-instant capture, strict future-slot filtering, and stable canonical slot sequence
+- time-exhausted carryover persistence and stored-plan daily-state recovery
 - Prisma idempotency and Review uniqueness contracts
 - sender unrecorded-outcome contracts
 - Review transaction guard

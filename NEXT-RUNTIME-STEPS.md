@@ -1,10 +1,10 @@
 # Next Runtime Steps
 
-Status: current — M20 GO, pilot Day 1 not started
+Status: current — M20 GO, future-slot planning implemented, pilot Day 1 not started
 
-Last verified: 2026-07-23 on Linux/Bash, PostgreSQL 16, and commit `237a75c`
+Last verified: 2026-07-23 on Linux/Bash and PostgreSQL 16; build and 176/176 tests pass on the current change
 
-M42 is Yellow and M20 is GO for one manually monitored Telegram user fixed to `Asia/Seoul`. The user remains paused, recurring scheduling remains disabled, and sender-state risk is zero. The seven-day pilot begins only with the first post-GO sent exposure.
+M42 is Yellow and M20 is GO for one manually monitored Telegram user fixed to `Asia/Seoul`. The last live check found the user active after `/resume`, with zero open/due batches and sender-state risk zero. Recurring scheduling remains disabled; the seven-day pilot begins only with the first post-GO sent exposure.
 
 Docker is optional. Use the configured PostgreSQL database through `DATABASE_URL` and host `psql`.
 
@@ -14,7 +14,7 @@ The GO decision authorizes:
 
 - one Telegram pilot user;
 - seven user-local pilot dates;
-- `Asia/Seoul`, 09:00-21:00, maximum two pings/day;
+- `Asia/Seoul`, a user-configurable same-day allowed window (currently 09:00-21:00), and maximum two pings/day;
 - reviewed manual/custom German-to-Korean senses;
 - explicit `plan:once` and `send:once` operations with daily M46 evidence.
 
@@ -23,7 +23,7 @@ It does not authorize recurring scheduling, multi-timezone/public operation, unr
 Do not plan or send when:
 
 - the user is paused, except a read-only preflight;
-- the first allowed local slot has already passed and no plan exists for that date;
+- no configured slot remains strictly later than the planning instant and no valid already-planned due batch exists for that date;
 - the worktree/runtime no longer matches the verified executable code without proportional re-verification;
 - preflight, migration, build, tests, database identity, or Telegram identity is wrong;
 - sender-state reports unexplained risk;
@@ -32,7 +32,7 @@ Do not plan or send when:
 
 ## 1. Current Live State
 
-- Pilot user: paused, timezone `Asia/Seoul`.
+- Pilot user: active after deliberate `/resume`, timezone `Asia/Seoul`; `/pause` is not required between ordinary pilot days.
 - Active learning profile: `de -> ko`, revision 3.
 - Active content: 12 manually confirmed custom senses.
 - 2026-07-22 pre-gate evidence: one six-item batch sent once; six opened events; one completed three-answer Review.
@@ -46,7 +46,7 @@ The 2026-07-22 activity proves the gate but is excluded from seven-day M46 metri
 
 ## 2. Prepare Pilot Day 1
 
-Day 1 must be a deliberate future `Asia/Seoul` local date for which planning can finish before 09:00 KST.
+Day 1 may start on an `Asia/Seoul` local date whenever at least one configured slot remains strictly later than the planning instant.
 
 Load and inspect the runtime:
 
@@ -62,13 +62,13 @@ npm run preflight
 ./scripts/check-sender-state.sh --env .env --fail-on-risk
 ```
 
-Expected before `/resume`: clean tracked worktree after the documentation commit, PostgreSQL accepting connections, preflight `ok: true`, sender risk 0, and user paused.
+Expected before planning: a clean tracked worktree after this commit, PostgreSQL accepting connections, preflight `ok: true`, sender risk 0, and an active user.
 
-The pilot user then sends `/resume`. Confirm the reply and persisted active status. `/resume` does not plan or send by itself.
+If the user is paused, the user sends `/resume` once and the operator confirms persisted active status. An already-active user does not repeat it daily; `/resume` itself never plans or sends.
 
 ## 3. Plan By User-Local Date
 
-Before 09:00 KST on the intended Day 1:
+At any operator-selected time while a configured user-local slot remains strictly in the future:
 
 ```bash
 npm run plan:once
@@ -78,14 +78,14 @@ npm run plan:once
 Inspect:
 
 - `learning_date` equals the intended `Asia/Seoul` date;
-- scheduled local times lie inside 09:00-21:00;
+- scheduled local times lie inside the snapshotted user-configured allowed window;
 - UTC instants correspond to those local times;
 - two or fewer batches exist;
 - profile/language/policy snapshots are correct;
 - no duplicate idempotency key exists.
 - the number of currently due batches is exactly the number intentionally authorized for this invocation.
 
-If planning did not occur before the first local slot, do not create or send overdue catch-up batches. Keep or restore pause, record the date as inactive, and start on the next local date.
+The planner excludes every slot at or before its captured planning instant, preserves each later slot's original sequence, and recomputes capacity/carryover without compression. If no future slot remains, it reports time exhaustion and creates no batch; this does not require `/pause`.
 
 ## 4. Send Only At Intended Slots
 
@@ -109,7 +109,7 @@ After interaction:
 - fill the matching M46 local-date row;
 - decide continue, pause, lower target, or stop.
 
-All seven local dates must be represented, including intentionally inactive or stopped dates.
+All seven local dates must be represented, including time-exhausted, intentionally inactive, or stopped dates.
 
 ## 6. Stop Procedure
 

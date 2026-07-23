@@ -52,6 +52,7 @@ required_files=(
   prisma/migrations/20260717142000_sender_policy_snapshot/migration.sql
   src/domain/defaults.ts
   src/scheduler/planner.ts
+  src/scheduler/daily-planner-runner.ts
   src/exposure/sender.ts
   src/exposure/prisma-sender-repository.ts
   src/review/prisma-review-repository.ts
@@ -86,6 +87,12 @@ check_pattern "default timezone" src/domain/defaults.ts 'defaultUserTimezone = "
 check_pattern "default target" src/domain/defaults.ts 'defaultDailyTargetCount = 10' "Default daily target remains 10."
 check_pattern "default window" src/domain/defaults.ts 'defaultAllowedWindow(Start|End)' "Allowed-window defaults remain explicit."
 check_pattern "default max pings" src/domain/defaults.ts 'defaultMaxPingsPerDay = 2' "Default max pings remains 2."
+check_pattern "planner planning instant" src/scheduler/planner.ts 'planningInstant: Date' "The planner receives an explicit planning instant."
+check_pattern "planner future-slot filter" src/scheduler/planner.ts 'scheduledFor\.getTime\(\) > input\.planningInstant\.getTime\(\)' "Elapsed slots at or before the planning instant are excluded."
+check_pattern "planner stable slot sequence" src/scheduler/planner.ts 'const sequence = slot\.sequence' "Remaining slots retain their canonical sequence and idempotency identity."
+check_pattern "runner single planning instant" src/scheduler/daily-planner-runner.ts 'const planningInstant = this\.dependencies\.now\(\)' "Each planner run captures one authoritative instant."
+check_pattern "runner time-exhausted daily state" src/scheduler/daily-planner-runner.ts 'await this\.ensurePlanningDailyState\(planningState\)' "Time-exhausted planning still records carryover without overwriting existing state."
+check_pattern "runner persisted-plan recovery" src/scheduler/daily-planner-runner.ts '_sum: \{ itemCount: true \}' "Existing full or partial plans can reconstruct missing daily capacity state."
 check_pattern "batch idempotency" prisma/schema.prisma 'idempotencyKey[[:space:]]+String[[:space:]]+@unique' "Exposure batch idempotency remains unique."
 check_pattern "review answer uniqueness" prisma/schema.prisma '@@unique\(\[reviewSessionId, sequence\]\)' "Review answer sequence remains unique."
 check_pattern "sender unrecorded success" src/exposure/sender.ts 'status: "sent_unrecorded"' "Unrecorded successful sends remain explicit stop outcomes."

@@ -114,6 +114,8 @@ function makePlan(): ExposurePlan {
     diagnostics: {
       requestedTargetCount: 2,
       availableCandidateCount: 2,
+      configuredSlotCount: 1,
+      elapsedSlotCount: 0,
       effectivePingCount: 1,
       capacityWordCount: 2,
       reasons: [],

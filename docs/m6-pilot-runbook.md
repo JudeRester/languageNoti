@@ -35,7 +35,7 @@ npm run build
 npm test
 ```
 
-These commands pass in the current Linux workspace. The current reference result is 167/167 tests, six applied migrations, and preflight `ok: true`. Re-run proportional checks after executable-code, environment, bot, or database changes.
+These commands pass in the current Linux workspace. The current reference result is 176/176 tests, six applied migrations, and preflight `ok: true`. Re-run proportional checks after executable-code, environment, bot, or database changes.
 
 Do not start a real pilot until these commands pass in the target runtime.
 
@@ -47,7 +47,7 @@ Do not start a real pilot until these commands pass in the target runtime.
 - Allowed window is valid and does not cross midnight in v0.1.
 - `maxPingsPerDay` and `minPingIntervalMinutes` create at least one available send slot.
 - No prior-local-date batch remains `scheduled` or `sending` before `/resume`.
-- Planning follows the user's IANA timezone and finishes before the first allowed local slot.
+- Planning follows the user's IANA timezone, excludes elapsed slots, and keeps only configured slots strictly later than the planning instant.
 - Missing or malformed required env vars fail startup before any send attempt.
 
 ## Database Rehearsal
@@ -71,7 +71,7 @@ Dirty DB:
 
 The original English add/remove/re-add and pause/resume script is completed qualification evidence from 2026-07-17. It is reference-only and must not be rerun as the current Day 0. The active profile now contains 12 manually confirmed German-to-Korean custom senses.
 
-Before the deliberately selected Day 1, while still paused, the user may confirm read-only state:
+Before the deliberately selected Day 1, the user may confirm read-only state regardless of current notification eligibility:
 
 ```text
 /language
@@ -79,17 +79,17 @@ Before the deliberately selected Day 1, while still paused, the user may confirm
 /today
 ```
 
-After the operator confirms the correct commit, bot, database, `Asia/Seoul` local date, pre-09:00 cutoff, zero prior-date open batches, and sender risk 0, the user deliberately sends:
+After the operator confirms the correct commit, bot, database, `Asia/Seoul` local date, at least one future configured slot, zero prior-date open batches, and sender risk 0, a currently paused user sends once:
 
 ```text
 /resume
 ```
 
-If the start is abandoned or any stop condition appears, send `/pause`. Do not add/remove seed content or change settings between planning and sending; settings changes affect future planning and do not rewrite already scheduled messages.
+Skip `/resume` when the user is already active. If the start is abandoned, the user opts out, or any stop condition appears, send `/pause`. Do not add/remove seed content or change settings between planning and sending; settings changes affect future planning and do not rewrite already scheduled messages.
 
 Daily:
 
-- Plan before the first user-local allowed slot. If that cutoff is missed, record an inactive date rather than creating overdue catch-up batches.
+- Plan whenever a future configured user-local slot remains. Elapsed slots are discarded without moving or compressing later slots; if none remain, record time exhaustion and create no batch.
 - Read exposure messages.
 - Optionally start the quick review from an exposure message.
 - Use `/today` once at the end of the day.

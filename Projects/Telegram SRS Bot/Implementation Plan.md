@@ -12,7 +12,7 @@ Prove that the implemented notification-learning loop is safe and usable for one
 - M7-M13 persistence and callback slices
 - Linux/Bash runtime and evidence tooling
 - PostgreSQL migration and application preflight
-- strict TypeScript build and 167 automated tests
+- strict TypeScript build and 176 automated tests
 - clean-commit `runtime-base` evidence
 
 ## Verification Progress
@@ -58,7 +58,7 @@ Exit: Gate G passes and Gate H is either explicit go or documented no-go.
 ### Phase 5 — Seven-Day Pilot (authorized; Day 1 pending)
 
 - keep recurring scheduling disabled unless M33 is separately accepted
-- use the approved user-local manual/operator path; plan before the first local slot and never catch-up burst
+- use the approved user-local manual/operator path; plan only canonical slots strictly after the captured planning instant and never create a catch-up burst
 - record M46 daily evidence
 - stop immediately on any Verification Gates stop condition
 

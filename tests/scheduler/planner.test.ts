@@ -13,6 +13,8 @@ const baseSettings: UserSettingsRecord = {
   carryoverEnabled: true,
 };
 
+const beforeFirstSlot = new Date("2026-06-11T23:59:59.999Z");
+
 describe("schedule planner", () => {
   it("calculates batch sizes within the 3 to 8 range", () => {
     expect(calculateBatchSize(10, 2)).toBe(5);
@@ -26,6 +28,7 @@ describe("schedule planner", () => {
       userId: "user_1",
       timezone: "Asia/Seoul",
       learningDate: "2026-06-12",
+      planningInstant: beforeFirstSlot,
       settings: baseSettings,
       candidates: makeVocabulary(10),
     });
@@ -59,6 +62,7 @@ describe("schedule planner", () => {
       userId: "user_1",
       timezone: "Asia/Seoul",
       learningDate: "2026-06-12",
+      planningInstant: beforeFirstSlot,
       settings: { ...baseSettings, dailyTargetCount: 30, maxPingsPerDay: 3 },
       candidates: makeVocabulary(30),
     });
@@ -76,6 +80,7 @@ describe("schedule planner", () => {
       userId: "user_1",
       timezone: "Asia/Seoul",
       learningDate: "2026-06-12",
+      planningInstant: beforeFirstSlot,
       settings: baseSettings,
       candidates: makeVocabulary(3),
     });
@@ -84,6 +89,92 @@ describe("schedule planner", () => {
     expect(plan.plannedCount).toBe(3);
     expect(plan.carryoverCandidateCount).toBe(0);
     expect(plan.diagnostics.reasons).toContain("insufficient_candidates");
+  });
+
+  it("excludes elapsed slots without moving or compressing the remaining schedule", () => {
+    const plan = planExposureBatches({
+      userId: "user_1",
+      timezone: "Asia/Seoul",
+      learningDate: "2026-06-12",
+      planningInstant: new Date("2026-06-12T01:00:00.000Z"),
+      settings: baseSettings,
+      candidates: makeVocabulary(10),
+    });
+
+    expect(plan.batches).toHaveLength(1);
+    expect(plan.batches[0]).toMatchObject({
+      sequence: 2,
+      idempotencyKey: "exposure:user_1:2026-06-12:2",
+      scheduledLocalTime: "15:00",
+      scheduledFor: new Date("2026-06-12T06:00:00.000Z"),
+    });
+    expect(plan.plannedCount).toBe(5);
+    expect(plan.carryoverCandidateCount).toBe(5);
+    expect(plan.diagnostics).toMatchObject({
+      configuredSlotCount: 2,
+      elapsedSlotCount: 1,
+      effectivePingCount: 1,
+      capacityWordCount: 5,
+      reasons: ["elapsed_slots_excluded", "capacity_limited"],
+    });
+  });
+
+  it("uses an arbitrary user window instead of treating 09:00 as a planner cutoff", () => {
+    const plan = planExposureBatches({
+      userId: "user_1",
+      timezone: "Asia/Seoul",
+      learningDate: "2026-06-12",
+      planningInstant: new Date("2026-06-12T05:00:00.000Z"),
+      settings: {
+        ...baseSettings,
+        allowedWindowStart: "13:00",
+        allowedWindowEnd: "19:00",
+      },
+      candidates: makeVocabulary(10),
+    });
+
+    expect(plan.batches).toHaveLength(1);
+    expect(plan.batches[0]).toMatchObject({
+      sequence: 2,
+      scheduledLocalTime: "16:00",
+      scheduledFor: new Date("2026-06-12T07:00:00.000Z"),
+    });
+  });
+
+  it("returns a time-exhausted plan only when no configured future slot remains", () => {
+    const plan = planExposureBatches({
+      userId: "user_1",
+      timezone: "Asia/Seoul",
+      learningDate: "2026-06-12",
+      planningInstant: new Date("2026-06-12T07:00:00.000Z"),
+      settings: baseSettings,
+      candidates: makeVocabulary(10),
+    });
+
+    expect(plan.batches).toEqual([]);
+    expect(plan.plannedCount).toBe(0);
+    expect(plan.carryoverCandidateCount).toBe(10);
+    expect(plan.diagnostics).toMatchObject({
+      configuredSlotCount: 2,
+      elapsedSlotCount: 2,
+      effectivePingCount: 0,
+      capacityWordCount: 0,
+      reasons: ["elapsed_slots_excluded", "no_future_slots", "capacity_limited"],
+    });
+  });
+
+  it("treats a slot exactly at the planning instant as elapsed", () => {
+    const plan = planExposureBatches({
+      userId: "user_1",
+      timezone: "Asia/Seoul",
+      learningDate: "2026-06-12",
+      planningInstant: new Date("2026-06-12T06:00:00.000Z"),
+      settings: baseSettings,
+      candidates: makeVocabulary(10),
+    });
+
+    expect(plan.batches).toEqual([]);
+    expect(plan.diagnostics.reasons).toContain("no_future_slots");
   });
 
   it("rejects overnight windows", () => {
@@ -104,6 +195,7 @@ describe("schedule planner", () => {
       userId: "user_1",
       timezone: "Asia/Seoul",
       learningDate: "2026-06-12",
+      planningInstant: beforeFirstSlot,
       settings: baseSettings,
       candidates: makeVocabulary(10),
     });
@@ -118,6 +210,7 @@ describe("schedule planner", () => {
       userId: "user_1",
       timezone: "Asia/Seoul",
       learningDate: "2026-06-12",
+      planningInstant: beforeFirstSlot,
       settings: baseSettings,
       candidates: makeVocabulary(2),
     });

@@ -18,16 +18,16 @@ Last verified: 2026-07-23 against the live PostgreSQL schema, real German Telegr
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
 | Release milestone | M6 Pilot Readiness in progress |
 | MVP functional gates | Gates A-G passed |
-| Automated verification | build passed; 167/167 tests passed |
+| Automated verification | build passed; 176/176 tests passed |
 | Database | PostgreSQL 16.14, six migrations applied, preflight `ok: true` |
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
 | Runtime evidence | clean same-commit plan/send/exposure/callback pack; all required audits pass |
 | Release decision | M42 Yellow; M20 GO for one manually monitored `Asia/Seoul` user |
 | Recurring scheduler | disabled; M33 decision pending |
-| Operator control | user paused awaiting deliberate Day 1; prior-date batch reconciled; sender risk 0 |
+| Operator control | Day 1 pending; last check found an active user, zero open/due batches, and sender risk 0 |
 
-The scoped pilot is authorized but has not started. The 2026-07-22 send is pre-gate evidence and does not count as a pilot day. Day 1 begins with the first post-GO exposure sent after the user deliberately resumes. This is not global scheduler readiness: planning remains a one-shot operator action tied to the pilot user's local date and must occur before the first local slot.
+The scoped pilot is authorized but has not started. The 2026-07-22 send is pre-gate evidence and does not count as a pilot day. Day 1 begins with the first post-GO exposure. Planning is a one-shot operator action tied to the user's local date and configurable allowed window: slots at or before the planning instant are excluded, while later canonical slots keep their original time and sequence.
 
 ## Source of Truth
 
@@ -126,7 +126,7 @@ export MULTILINGUAL_PROFILES_ENABLED=true
 - Stop before sending if preflight, migration, build, tests, or sender-state checks fail.
 - Stop after any `sent_unrecorded` or `failed_unrecorded` result.
 - Operate only within the accepted M20 scope: one `Asia/Seoul` user, explicit local-time planning/sending, and daily evidence.
-- Keep the user paused outside a deliberately monitored pilot window.
+- Treat `/pause` and `/resume` as persistent user opt-out/opt-in controls, not a daily operator ritual; pause on user request or a stop condition.
 - Keep recurring scheduling disabled until M33 is accepted.
 
 ## Stack

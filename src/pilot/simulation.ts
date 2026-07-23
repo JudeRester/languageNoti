@@ -2,7 +2,7 @@ import type { UserSettingsRecord } from "../domain/types.js";
 import { planExposureBatches } from "../scheduler/planner.js";
 import { selectNextExposureCandidates } from "../carryover/priority-selector.js";
 import type { CandidateVocabularyItem, CarryoverItem, ReviewSignal } from "../carryover/types.js";
-import type { LocalDate } from "../time/local-date.js";
+import { localDateTimeToUtc, type LocalDate } from "../time/local-date.js";
 
 export type PilotSimulationInput = {
   userId: string;
@@ -124,6 +124,9 @@ export function runSevenDaySimulation(input: PilotSimulationInput): PilotSimulat
       userId: input.userId,
       timezone: input.timezone,
       learningDate,
+      planningInstant: new Date(
+        localDateTimeToUtc(learningDate, input.settings.allowedWindowStart, input.timezone).getTime() - 1,
+      ),
       settings: input.settings,
       candidates: selection.todayCandidates,
     });

@@ -34,15 +34,26 @@ export type DailyPlannerRunResult = {
   createdBatchCount: number;
   skippedExistingBatchCount: number;
   plannedWordCount: number;
+  excludedElapsedSlotCount: number;
+  timeExhaustedUserCount: number;
 };
 
 type PlanningUser = Awaited<ReturnType<DailyExposurePlannerRunner["listPlanningUsers"]>>[number];
 type PlanningProfile = NonNullable<PlanningUser["learningProfiles"]>[number];
+type PlanningDailyStateInput = {
+  userId: string;
+  learningProfileId?: string;
+  learningDate: LocalDate;
+  targetCount: number;
+  carryoverCount: number;
+  backlogCount: number;
+};
 
 export class DailyExposurePlannerRunner {
   constructor(private readonly dependencies: DailyPlannerRunnerDependencies) {}
 
   async runOnce(): Promise<DailyPlannerRunResult> {
+    const planningInstant = this.dependencies.now();
     const users = await this.listPlanningUsers();
     const result: DailyPlannerRunResult = {
       checkedUserCount: users.length,
@@ -50,10 +61,12 @@ export class DailyExposurePlannerRunner {
       createdBatchCount: 0,
       skippedExistingBatchCount: 0,
       plannedWordCount: 0,
+      excludedElapsedSlotCount: 0,
+      timeExhaustedUserCount: 0,
     };
 
     for (const user of users) {
-      const learningDate = getLocalDate(this.dependencies.now(), user.timezone);
+      const learningDate = getLocalDate(planningInstant, user.timezone);
       const profile = await this.resolveProfileForDate(user, learningDate);
       const vocabulary = profile
         ? profile.vocabulary
@@ -85,6 +98,7 @@ export class DailyExposurePlannerRunner {
         userId: user.id,
         timezone: user.timezone,
         learningDate,
+        planningInstant,
         settings,
         candidates: prioritySelection.candidates.map((item) => ({
           id: item.id,
@@ -106,23 +120,79 @@ export class DailyExposurePlannerRunner {
           }
         : basePlan;
 
-      await this.upsertPlanningDailyState({
+      const planningState = {
         userId: user.id,
         ...(profile ? { learningProfileId: profile.id } : {}),
         learningDate: plan.learningDate,
         targetCount: settings.dailyTargetCount,
         carryoverCount: prioritySelection.activeCarryoverCount + plan.carryoverCandidateCount,
         backlogCount: prioritySelection.backlogCount + plan.backlogCandidates.length,
-      });
-      if (plan.batches.length === 0) continue;
+      };
+      result.excludedElapsedSlotCount += plan.diagnostics.elapsedSlotCount;
+      const timeExhausted = plan.diagnostics.reasons.includes("no_future_slots");
+      const existingPlan = await this.getExistingPlanSummary(user.id, profile, learningDate);
+      if (existingPlan.batchCount > 0) {
+        await this.ensurePlanningDailyState({
+          ...planningState,
+          carryoverCount:
+            prioritySelection.activeCarryoverCount +
+            Math.max(0, prioritySelection.candidates.length - existingPlan.itemCount),
+        });
+        result.skippedExistingBatchCount += existingPlan.batchCount;
+        continue;
+      }
+
+      if (plan.batches.length === 0) {
+        await this.ensurePlanningDailyState(planningState);
+        if (timeExhausted) {
+          result.timeExhaustedUserCount += 1;
+        }
+        continue;
+      }
 
       const persisted = await this.dependencies.repository.persistExposurePlan(plan);
+      if (persisted.skippedExistingCount > 0) {
+        const recoveredPlan = await this.getExistingPlanSummary(user.id, profile, learningDate);
+        if (recoveredPlan.batchCount === 0) {
+          throw new Error("Planner repository reported existing batches but no matching persisted plan was found.");
+        }
+        await this.ensurePlanningDailyState({
+          ...planningState,
+          carryoverCount:
+            prioritySelection.activeCarryoverCount +
+            Math.max(0, prioritySelection.candidates.length - recoveredPlan.itemCount),
+        });
+      } else {
+        await this.upsertPlanningDailyState(planningState);
+      }
       result.plannedUserCount += 1;
       result.createdBatchCount += persisted.createdBatches.length;
       result.skippedExistingBatchCount += persisted.skippedExistingCount;
       result.plannedWordCount += persisted.createdBatches.reduce((sum, batch) => sum + batch.items.length, 0);
     }
     return result;
+  }
+
+  private async getExistingPlanSummary(
+    userId: string,
+    profile: PlanningProfile | null,
+    learningDate: LocalDate,
+  ): Promise<{ batchCount: number; itemCount: number }> {
+    const summary = await this.dependencies.prisma.exposureBatch.aggregate({
+      where: {
+        userId,
+        learningDate: localDateToDbDate(learningDate),
+        ...(profile
+          ? { learningProfileId: profile.id, profileRevision: profile.revision }
+          : { learningProfileId: null }),
+      },
+      _count: { _all: true },
+      _sum: { itemCount: true },
+    });
+    return {
+      batchCount: summary._count._all,
+      itemCount: summary._sum.itemCount ?? 0,
+    };
   }
 
   async listPlanningUsers() {
@@ -172,14 +242,15 @@ export class DailyExposurePlannerRunner {
     return [...latestByVocabularyId.values()];
   }
 
-  async upsertPlanningDailyState(input: {
-    userId: string;
-    learningProfileId?: string;
-    learningDate: LocalDate;
-    targetCount: number;
-    carryoverCount: number;
-    backlogCount: number;
-  }): Promise<void> {
+  async upsertPlanningDailyState(input: PlanningDailyStateInput): Promise<void> {
+    await this.writePlanningDailyState(input, true);
+  }
+
+  private async ensurePlanningDailyState(input: PlanningDailyStateInput): Promise<void> {
+    await this.writePlanningDailyState(input, false);
+  }
+
+  private async writePlanningDailyState(input: PlanningDailyStateInput, overwrite: boolean): Promise<void> {
     const learningDate = localDateToDbDate(input.learningDate);
     await this.dependencies.prisma.dailyLearningState.upsert({
       where: input.learningProfileId
@@ -195,11 +266,13 @@ export class DailyExposurePlannerRunner {
         carryoverCount: input.carryoverCount,
         backlogCount: input.backlogCount,
       },
-      update: {
-        targetCount: input.targetCount,
-        carryoverCount: input.carryoverCount,
-        backlogCount: input.backlogCount,
-      },
+      update: overwrite
+        ? {
+            targetCount: input.targetCount,
+            carryoverCount: input.carryoverCount,
+            backlogCount: input.backlogCount,
+          }
+        : {},
     });
   }
 

@@ -15,8 +15,8 @@ Last verified: 2026-07-23
 | Database | host PostgreSQL 16; Docker optional |
 | Scheduling | recurring scheduler disabled; operator runs one-shot jobs |
 | Release gate | M42 Yellow; M20 GO for one fixed-`Asia/Seoul` user |
-| User | paused, awaiting deliberate pilot Day 1 |
-| Notification window | Asia/Seoul, 09:00-21:00, maximum 2 pings/day |
+| User | active after deliberate `/resume` at the last check; pilot Day 1 pending |
+| Notification window | Asia/Seoul; user-configured, current snapshot 09:00-21:00; maximum 2 pings/day |
 | Active profile | `de -> ko`, revision 3, 12 manual/custom senses |
 | Pre-gate exposure | 2026-07-22: one six-item send, six opens, three Review answers |
 | Reconciled batch | one undelivered prior-date batch marked `skipped(expired_learning_date)` |
@@ -151,9 +151,9 @@ flowchart LR
     RECHECK -->|invalid| HOLD[No claim or explicit skipped disposition]
 ```
 
-The system does not use a country-wide or server-wide “start of day.” The current planner derives a local date independently for each user, and the sender rechecks that date and local window at claim time. However, `plan:once` has no planning-cutoff or late-slot policy: running it after an early same-day slot can create a batch that is already due.
+The system does not use a country-wide or server-wide “start of day.” The planner derives a local date independently for each user and captures one planning instant. It builds the user's canonical configured slots, excludes slots at or before that instant, and plans only the remaining future slots without moving or renumbering them. Capacity and carryover are recalculated from those remaining slots. The sender then rechecks the local date and current local window at claim time.
 
-For the approved one-user pilot, planning therefore happens before 09:00 KST; a missed cutoff becomes an inactive date rather than a catch-up burst. Multi-timezone automation remains blocked until M33 defines a per-user planning horizon, late-run policy, DST/timezone-change behavior, and recurring coordinator. See [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
+There is no fixed 09:00 planning cutoff. `09:00-21:00` is the current user's configurable window snapshot, not a global operating rule. A same-day run is valid whenever at least one canonical slot remains strictly in the future; if none remains, the date is recorded as time-exhausted and no catch-up batch is created. Multi-timezone recurring automation, DST/timezone-change handling, and late sender execution remain pending under M33. See [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
 
 ## Learning and Corpus Data Boundaries
 
@@ -187,15 +187,17 @@ The current German-Korean release is available for internal audit and synthetic 
 
 No. The German-to-Korean profile is active at revision 3 and owns 12 manually confirmed custom senses. The earlier same-day activation procedure is complete and must not be repeated.
 
-The user is intentionally paused after the evidence run. `/resume` changes only notification eligibility; it does not plan or send. Pilot Day 1 begins on a deliberately selected future `Asia/Seoul` local date after M20 GO, and planning must finish before that date's first 09:00 slot.
+The user was active at the last verified check. `/pause` and `/resume` are persistent opt-out/opt-in controls, not daily scheduling commands; neither command plans or sends. Pilot Day 1 begins with the first post-GO send on a deliberately monitored `Asia/Seoul` local date. Planning may run at any time while a configured canonical slot remains strictly after the captured planning instant.
 
 ```mermaid
 flowchart TD
-    CHECK[Confirm correct commit, bot, DB,<br/>user timezone, pause, and sender risk 0] --> RESUME[User deliberately sends /resume]
-    RESUME --> CUTOFF{Before first local slot?}
-    CUTOFF -->|no| INACTIVE[Record inactive date;<br/>wait for next local date]
-    CUTOFF -->|yes| PLAN[npm run plan:once]
-    PLAN --> VERIFY[Inspect local/UTC slots,<br/>profile and policy snapshots]
+    CHECK[Confirm correct commit, bot, DB,<br/>user timezone, status, and sender risk 0] --> ACTIVE{User active?}
+    ACTIVE -->|no| RESUME[User sends /resume once]
+    ACTIVE -->|yes| PLAN[npm run plan:once]
+    RESUME --> PLAN
+    PLAN --> FUTURE{Any canonical slot strictly<br/>after the planning instant?}
+    FUTURE -->|no| EXHAUSTED[Record time exhaustion;<br/>create no catch-up batch]
+    FUTURE -->|yes| VERIFY[Inspect planning instant, excluded slots,<br/>remaining local/UTC slots, and snapshots]
     VERIFY --> DUE{At intended due slot?}
     DUE -->|no| WAIT[Wait without calling sender]
     WAIT --> DUE
@@ -206,14 +208,14 @@ flowchart TD
 
 Daily order:
 
-1. Before the first user-local slot, confirm the intended commit, user, bot, database, timezone, profile, vocabulary, and sender risk.
-2. The user sends `/resume` only when Day 1 or a later active day is deliberately starting.
-3. Run `plan:once` before 09:00 KST and inspect both local and UTC schedule values.
+1. Confirm the intended commit, user, bot, database, timezone, configured window, profile, vocabulary, notification status, and sender risk.
+2. Use `/resume` only if the user is paused and has chosen to opt back in; an already-active user does not repeat it daily.
+3. Run `plan:once` while at least one configured canonical slot remains in the future. Inspect the captured planning instant, elapsed slots, selected slot sequence, and local/UTC schedule values.
 4. At each intended due slot, verify the due count matches the intended sends, then run sender-state diagnostics, `send:once`, and diagnostics again. The current job can process up to 10 due batches.
 5. Reconcile Telegram delivery, exposure/Review rows, and `/today`.
 6. Fill M46 and apply the continue/pause/stop decision.
 
-If the planning cutoff is missed, do not create an already-due 09:00 batch and send it late. Record an inactive date and continue on the next user-local date. Never use `send:once` as a read-only check.
+If no configured canonical slot remains strictly after the planning instant, create no batch and record the date as time-exhausted. Do not move elapsed slots forward, compress the schedule, or create a catch-up burst. Never use `send:once` as a read-only check.
 
 ## Safety Invariants
 
@@ -222,6 +224,7 @@ If the planning cutoff is missed, do not create an already-due 09:00 batch and s
 - A batch snapshots profile revision, languages, policy, terms, and meanings.
 - Sender revalidates user status, local date/window, daily ping count, active profile, and profile revision.
 - Planner and sender use idempotency keys and row-level locking to prevent duplicate work.
+- Planner recovery preserves an existing full or partial plan and reconstructs missing daily carryover from its stored item counts without overwriting recorded daily activity.
 - Review sessions copy their source batch and item snapshots.
 - Corpus release payloads and child content are immutable after import; status promotion remains an explicit release action.
 - Unreviewed shadow corpus content is not user-displayable and does not auto-create vocabulary.

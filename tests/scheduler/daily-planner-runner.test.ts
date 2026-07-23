@@ -4,6 +4,8 @@ import { DailyExposurePlannerRunner } from "../../src/scheduler/daily-planner-ru
 import type { ExposurePlan } from "../../src/scheduler/planner.js";
 import type { ExposurePlannerRepository, PersistExposurePlanResult } from "../../src/scheduler/planner-repository.js";
 
+const beforeFirstSlot = new Date("2026-06-11T23:59:59.999Z");
+
 describe("DailyExposurePlannerRunner", () => {
   it("queries active users with settings and active vocabulary", async () => {
     const calls: unknown[] = [];
@@ -13,7 +15,7 @@ describe("DailyExposurePlannerRunner", () => {
         createdBatches: plan.batches,
         skippedExistingCount: 0,
       })),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     await runner.runOnce();
@@ -43,7 +45,7 @@ describe("DailyExposurePlannerRunner", () => {
           skippedExistingCount: 0,
         };
       }),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     const result = await runner.runOnce();
@@ -82,6 +84,124 @@ describe("DailyExposurePlannerRunner", () => {
       createdBatchCount: 2,
       skippedExistingBatchCount: 0,
       plannedWordCount: 10,
+      excludedElapsedSlotCount: 0,
+      timeExhaustedUserCount: 0,
+    });
+  });
+
+  it("plans only the remaining canonical slots during a user's window", async () => {
+    const persistedPlans: ExposurePlan[] = [];
+    const dailyStateUpserts: unknown[] = [];
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({ users: [makeUser({ vocabularyCount: 10 })], dailyStateUpserts }),
+      repository: fakeRepository(async (plan) => {
+        persistedPlans.push(plan);
+        return { createdBatches: plan.batches, skippedExistingCount: 0 };
+      }),
+      now: () => new Date("2026-06-12T01:00:00.000Z"),
+    });
+
+    await expect(runner.runOnce()).resolves.toMatchObject({
+      plannedUserCount: 1,
+      createdBatchCount: 1,
+      plannedWordCount: 5,
+      excludedElapsedSlotCount: 1,
+      timeExhaustedUserCount: 0,
+    });
+    expect(persistedPlans[0]?.batches).toHaveLength(1);
+    expect(persistedPlans[0]?.batches[0]).toMatchObject({
+      sequence: 2,
+      scheduledLocalTime: "15:00",
+    });
+    expect(dailyStateUpserts[0]).toMatchObject({
+      create: { carryoverCount: 5 },
+      update: { carryoverCount: 5 },
+    });
+  });
+
+  it("reports time exhaustion and persists carryover without overwriting existing daily state", async () => {
+    const persistedPlans: ExposurePlan[] = [];
+    const dailyStateUpserts: unknown[] = [];
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({ users: [makeUser({ vocabularyCount: 10 })], dailyStateUpserts }),
+      repository: fakeRepository(async (plan) => {
+        persistedPlans.push(plan);
+        return { createdBatches: plan.batches, skippedExistingCount: 0 };
+      }),
+      now: () => new Date("2026-06-12T07:00:00.000Z"),
+    });
+
+    await expect(runner.runOnce()).resolves.toMatchObject({
+      plannedUserCount: 0,
+      createdBatchCount: 0,
+      plannedWordCount: 0,
+      excludedElapsedSlotCount: 2,
+      timeExhaustedUserCount: 1,
+    });
+    expect(persistedPlans).toHaveLength(0);
+    expect(dailyStateUpserts[0]).toMatchObject({
+      create: { carryoverCount: 10, backlogCount: 0 },
+      update: {},
+    });
+  });
+
+  it("reports an existing plan instead of misclassifying a late rerun as time exhaustion", async () => {
+    const persistedPlans: ExposurePlan[] = [];
+    const dailyStateUpserts: unknown[] = [];
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({
+        users: [makeUser({ vocabularyCount: 10 })],
+        dailyStateUpserts,
+        existingBatchCount: 2,
+        existingBatchItemCount: 10,
+      }),
+      repository: fakeRepository(async (plan) => {
+        persistedPlans.push(plan);
+        return { createdBatches: plan.batches, skippedExistingCount: 0 };
+      }),
+      now: () => new Date("2026-06-12T07:00:00.000Z"),
+    });
+
+    await expect(runner.runOnce()).resolves.toMatchObject({
+      plannedUserCount: 0,
+      createdBatchCount: 0,
+      skippedExistingBatchCount: 2,
+      timeExhaustedUserCount: 0,
+    });
+    expect(persistedPlans).toHaveLength(0);
+    expect(dailyStateUpserts[0]).toMatchObject({
+      create: { carryoverCount: 0, backlogCount: 0 },
+      update: {},
+    });
+  });
+
+  it("preserves a partial existing plan and records only its unplanned capacity as carryover", async () => {
+    const persistedPlans: ExposurePlan[] = [];
+    const dailyStateUpserts: unknown[] = [];
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({
+        users: [makeUser({ vocabularyCount: 10 })],
+        dailyStateUpserts,
+        existingBatchCount: 1,
+        existingBatchItemCount: 5,
+      }),
+      repository: fakeRepository(async (plan) => {
+        persistedPlans.push(plan);
+        return { createdBatches: plan.batches, skippedExistingCount: 0 };
+      }),
+      now: () => new Date("2026-06-12T01:00:00.000Z"),
+    });
+
+    await expect(runner.runOnce()).resolves.toMatchObject({
+      plannedUserCount: 0,
+      createdBatchCount: 0,
+      skippedExistingBatchCount: 1,
+      timeExhaustedUserCount: 0,
+    });
+    expect(persistedPlans).toHaveLength(0);
+    expect(dailyStateUpserts[0]).toMatchObject({
+      create: { carryoverCount: 5, backlogCount: 0 },
+      update: {},
     });
   });
 
@@ -113,7 +233,7 @@ describe("DailyExposurePlannerRunner", () => {
           skippedExistingCount: 0,
         };
       }),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     await runner.runOnce();
@@ -153,7 +273,7 @@ describe("DailyExposurePlannerRunner", () => {
         ],
       }),
       repository: fakeRepository(async (plan) => ({ createdBatches: plan.batches, skippedExistingCount: 0 })),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     await runner.runOnce();
@@ -197,7 +317,7 @@ describe("DailyExposurePlannerRunner", () => {
         persistedPlans.push(plan);
         return { createdBatches: plan.batches, skippedExistingCount: 0 };
       }),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     await expect(runner.runOnce()).resolves.toMatchObject({
@@ -212,11 +332,7 @@ describe("DailyExposurePlannerRunner", () => {
         carryoverCount: 10,
         backlogCount: 0,
       },
-      update: {
-        targetCount: 10,
-        carryoverCount: 10,
-        backlogCount: 0,
-      },
+      update: {},
     });
   });
 
@@ -237,7 +353,7 @@ describe("DailyExposurePlannerRunner", () => {
         ],
       }),
       repository: fakeRepository(async (plan) => ({ createdBatches: plan.batches, skippedExistingCount: 0 })),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     await runner.runOnce();
@@ -267,7 +383,7 @@ describe("DailyExposurePlannerRunner", () => {
         ],
       }),
       repository: fakeRepository(async (plan) => ({ createdBatches: plan.batches, skippedExistingCount: 0 })),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     await expect(runner.listReviewSignals("user_1", 20)).resolves.toEqual([
@@ -287,7 +403,7 @@ describe("DailyExposurePlannerRunner", () => {
           skippedExistingCount: 0,
         };
       }),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     await expect(runner.runOnce()).resolves.toMatchObject({
@@ -298,14 +414,22 @@ describe("DailyExposurePlannerRunner", () => {
     expect(persistedPlans).toHaveLength(0);
   });
 
-  it("reports skipped existing batches from the planner repository", async () => {
+  it("repairs missing daily state when a concurrent planner wins persistence", async () => {
+    const dailyStateUpserts: unknown[] = [];
     const runner = new DailyExposurePlannerRunner({
-      prisma: fakePrisma({ users: [makeUser({ vocabularyCount: 10 })] }),
+      prisma: fakePrisma({
+        users: [makeUser({ vocabularyCount: 10 })],
+        dailyStateUpserts,
+        existingPlanSummaries: [
+          { batchCount: 0, itemCount: 0 },
+          { batchCount: 2, itemCount: 10 },
+        ],
+      }),
       repository: fakeRepository(async () => ({
         createdBatches: [],
         skippedExistingCount: 2,
       })),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     await expect(runner.runOnce()).resolves.toMatchObject({
@@ -313,6 +437,40 @@ describe("DailyExposurePlannerRunner", () => {
       createdBatchCount: 0,
       skippedExistingBatchCount: 2,
       plannedWordCount: 0,
+    });
+    expect(dailyStateUpserts[0]).toMatchObject({
+      create: { carryoverCount: 0, backlogCount: 0 },
+      update: {},
+    });
+  });
+
+  it("repairs daily state after a mixed created-and-existing persistence result", async () => {
+    const dailyStateUpserts: unknown[] = [];
+    const runner = new DailyExposurePlannerRunner({
+      prisma: fakePrisma({
+        users: [makeUser({ vocabularyCount: 10 })],
+        dailyStateUpserts,
+        existingPlanSummaries: [
+          { batchCount: 0, itemCount: 0 },
+          { batchCount: 2, itemCount: 10 },
+        ],
+      }),
+      repository: fakeRepository(async (plan) => ({
+        createdBatches: plan.batches.slice(1),
+        skippedExistingCount: 1,
+      })),
+      now: () => beforeFirstSlot,
+    });
+
+    await expect(runner.runOnce()).resolves.toMatchObject({
+      plannedUserCount: 1,
+      createdBatchCount: 1,
+      skippedExistingBatchCount: 1,
+      plannedWordCount: 5,
+    });
+    expect(dailyStateUpserts[0]).toMatchObject({
+      create: { carryoverCount: 0, backlogCount: 0 },
+      update: {},
     });
   });
 
@@ -327,7 +485,7 @@ describe("DailyExposurePlannerRunner", () => {
           skippedExistingCount: 0,
         };
       }),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     await runner.runOnce();
@@ -343,7 +501,15 @@ describe("DailyExposurePlannerRunner", () => {
       prisma: fakePrisma({
         users: [
           makeUser({ id: "seoul_user", timezone: "Asia/Seoul", vocabularyCount: 1 }),
-          makeUser({ id: "utc_user", timezone: "UTC", vocabularyCount: 1 }),
+          makeUser({
+            id: "utc_user",
+            timezone: "UTC",
+            vocabularyCount: 1,
+            settings: {
+              ...makeSettings("utc_user"),
+              maxPingsPerDay: 3,
+            },
+          }),
         ],
       }),
       repository: fakeRepository(async (plan) => {
@@ -382,7 +548,7 @@ describe("DailyExposurePlannerRunner", () => {
         persistedPlans.push(plan);
         return { createdBatches: plan.batches, skippedExistingCount: 0 };
       }),
-      now: () => new Date("2026-06-12T00:00:00.000Z"),
+      now: () => beforeFirstSlot,
     });
 
     await runner.runOnce();
@@ -437,7 +603,16 @@ function makeProfile(
   };
 }
 
-function fakePrisma(input: { users: unknown[]; calls?: unknown[]; reviewAnswers?: unknown[]; dailyStateUpserts?: unknown[] }): PrismaClient {
+function fakePrisma(input: {
+  users: unknown[];
+  calls?: unknown[];
+  reviewAnswers?: unknown[];
+  dailyStateUpserts?: unknown[];
+  existingBatchCount?: number;
+  existingBatchItemCount?: number;
+  existingPlanSummaries?: Array<{ batchCount: number; itemCount: number }>;
+}): PrismaClient {
+  let aggregateCall = 0;
   return {
     user: {
       findMany: async (query: unknown) => {
@@ -455,6 +630,18 @@ function fakePrisma(input: { users: unknown[]; calls?: unknown[]; reviewAnswers?
       upsert: async (query: unknown) => {
         input.dailyStateUpserts?.push(query);
         return {};
+      },
+    },
+    exposureBatch: {
+      aggregate: async () => {
+        const summary = input.existingPlanSummaries?.[aggregateCall++] ?? {
+          batchCount: input.existingBatchCount ?? 0,
+          itemCount: input.existingBatchItemCount ?? 0,
+        };
+        return {
+          _count: { _all: summary.batchCount },
+          _sum: { itemCount: summary.itemCount },
+        };
       },
     },
   } as unknown as PrismaClient;

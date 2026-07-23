@@ -6,7 +6,7 @@ Last reviewed: 2026-07-23
 
 ## Decision
 
-There is no product-wide or country-wide “start of day.” Learning dates, allowed windows, and planning cutoffs belong to each user.
+There is no product-wide or country-wide “start of day” or fixed planning hour. Learning dates, allowed windows, and canonical notification slots belong to each user.
 
 - Store an IANA timezone such as `Asia/Seoul` or `Europe/Berlin` on the user.
 - Derive `learning_date` from the current instant in that timezone.
@@ -21,6 +21,11 @@ The current runtime already:
 
 - validates IANA timezone identifiers;
 - derives each active user's learning date independently in the planner;
+- captures one authoritative planning instant per run;
+- excludes canonical slots at or before that instant without moving later slots;
+- preserves each remaining slot's local time, UTC instant, sequence, and idempotency identity;
+- recomputes planned capacity and carryover from the remaining future slots;
+- persists time-exhausted carryover and repairs a missing daily state from exact profile/date/revision batches without overwriting an existing state;
 - converts local schedule slots to UTC when batches are created;
 - snapshots local time, allowed window, profile revision, and language policy on each batch;
 - rechecks user status, current user-local date, current local allowed window, profile revision, and max pings when claiming a batch;
@@ -33,8 +38,8 @@ A scheduled batch from an earlier user-local date cannot be claimed on a later d
 The one-shot planner is not a global scheduler.
 
 - `plan:once` plans the current local date for every active user at the instant it runs.
-- It does not yet decide whether the user's planning cutoff has passed.
-- If it runs after an early slot on the same local date, that slot is created already due and could be sent immediately.
+- It plans only the current local date; future-date preplanning remains a recurring-coordinator concern.
+- It reports time exhaustion and creates no batch when no configured future slot remains.
 - There is no user-facing timezone selection or timezone-change workflow yet.
 - DST overlap/gap behavior, downtime catch-up, and late-batch expiry are not yet product policies.
 - There is no recurring planning or sending coordinator.
@@ -43,11 +48,11 @@ These limitations block a public multi-timezone rollout, but they do not block t
 
 ## One-User Pilot Rule
 
-The approved pilot is fixed to `Asia/Seoul`, with a 09:00-21:00 window and at most two pings per local date.
+The approved pilot is fixed to `Asia/Seoul`, with a user-configurable same-day window (currently 09:00-21:00) and at most two pings per local date.
 
-1. Keep the user paused until a deliberate pilot start.
-2. Run `plan:once` before the first allowed slot for that user-local date.
-3. If that cutoff is missed, do not create overdue catch-up batches. Record the date as inactive and plan the next local date instead.
+1. Confirm the user is active; use `/resume` only if the user previously opted out with `/pause`.
+2. Run `plan:once` at any time while at least one configured slot is strictly later than the captured planning instant.
+3. Let the planner discard elapsed slots. Do not move, renumber, compress, or catch up those slots; if none remain, record time exhaustion without creating a batch.
 4. Inspect planned local/UTC times and run sender-state diagnostics.
 5. Confirm the due-batch count. `send:once` may process up to 10 due batches, so run it only when that count matches the intended sends.
 6. Run `send:once` at each intended due slot, not once at an arbitrary server-day boundary.
@@ -62,9 +67,9 @@ M33 must define and verify a country-agnostic coordinator before multi-timezone 
 
 1. Run a small global tick, for example every 5-15 minutes.
 2. Select users whose next local learning date is unplanned and whose local planning horizon is open.
-3. Prefer planning the next local date before its first allowed slot rather than planning after slots become due.
+3. Use the same future-slot filter for late ticks; optional next-date preplanning may improve capacity but is not a correctness requirement.
 4. Store due instants in UTC while retaining local date/time and policy snapshots.
-5. Define a late-run grace period. Skip or deliberately reschedule missed slots; never burst-send catch-up batches.
+5. Define late-send expiry and downtime recovery separately; never burst-send or reschedule elapsed slots as catch-up.
 6. Define DST gap/overlap resolution and timezone-change effective-date behavior.
 7. Cap batches per run, prevent overlapping coordinators, and expose lag, skipped, failed, and stale-lock metrics.
 8. Preserve the existing sender's final user-local guards as the last safety boundary.

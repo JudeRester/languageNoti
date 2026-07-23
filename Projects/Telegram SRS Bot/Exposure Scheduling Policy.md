@@ -16,7 +16,7 @@ Status: active
 - Batch size 최소: 3개
 - Batch size 최대: 8개
 - 최소 알림 간격: 90분
-- 랜덤 발송 횟수: Max pings/day 안에서 자동
+- 계획 슬롯 수: Max pings/day와 최소 알림 간격 안에서 자동
 - 기본 허용 시간대: 09:00~21:00
 
 ## Batch 계산
@@ -52,16 +52,18 @@ batch_size = ceil(today_target_count / max_pings_per_day)
 ## 발송 시간 계산
 
 1. 사용자의 허용 시간대를 분 단위 구간으로 변환한다.
-2. max pings/day만큼 슬롯을 나눈다.
-3. 각 슬롯 안에서 랜덤 오프셋을 적용한다.
-4. 슬롯 간격이 최소 알림 간격보다 짧으면 발송 횟수를 줄인다.
+2. max pings/day와 최소 알림 간격을 적용해 결정적인 정규 슬롯(canonical slots)을 만든다.
+3. 실행마다 하나의 planning instant를 캡처하고, 그 시각과 같거나 이전인 슬롯을 제외한다.
+4. 남은 미래 슬롯의 원래 시각과 sequence를 유지한다. 슬롯을 앞으로 옮기거나 다시 번호를 매기거나 압축하지 않는다.
+5. 남은 슬롯만으로 당일 용량과 carryover를 다시 계산한다.
 
 예시:
 
 - 허용 시간대: 09:00~21:00
 - Max pings/day: 2
-- 후보 슬롯: 오전, 저녁
-- 실제 발송 시각은 각 슬롯 안에서 랜덤하게 선택
+- 정규 슬롯: 09:00(sequence 1), 15:00(sequence 2)
+- 10:00에 계획하면 09:00 슬롯은 제외하고 15:00(sequence 2)만 유지
+- 15:00 또는 그 이후에 계획하면 미래 슬롯이 없으므로 batch를 만들지 않고 time-exhausted로 기록
 
 ## Carryover 우선순위
 
@@ -91,4 +93,6 @@ batch_size = ceil(today_target_count / max_pings_per_day)
 - 같은 batch가 여러 번 처리되어도 한 번만 sent 상태가 되어야 한다.
 - scheduled_for는 UTC timestamp로 저장한다.
 - learning_date는 사용자 timezone 기준 local date로 저장한다.
+- planning instant와 같은 시각의 슬롯은 이미 경과한 것으로 취급한다.
+- 미래 슬롯이 없을 때 elapsed 슬롯을 catch-up 발송으로 바꾸지 않는다.
 - v0.1에서는 자정을 넘는 허용 시간대를 지원하지 않는다.

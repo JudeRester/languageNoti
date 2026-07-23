@@ -145,7 +145,7 @@ Before first send:
 
 - Confirm the user's local date and allowed window.
 - Confirm active vocabulary count.
-- Run `npm run plan:once` before the first user-local allowed slot. If that cutoff was missed, record an inactive date rather than creating overdue batches.
+- Run `npm run plan:once` while at least one configured user-local slot remains in the future; inspect excluded/remaining slot counts and record time exhaustion if none remain.
 - Inspect planned batches and daily state.
 - Run `./scripts/check-sender-state.sh`.
 - Confirm the currently due batch count exactly matches the notifications intended for this invocation. `send:once` can process up to 10 due batches.
@@ -179,7 +179,7 @@ Manual pilot launch:
 4. Start the bot process with the project dev/start command.
 5. Confirm `/start`, `/settings`, `/remove`, `/language`, `/today`, `/pause`, and `/resume` work from the sandbox Telegram user or are covered by the accepted M42 Yellow evidence boundary.
 6. Confirm no prior-local-date batch remains `scheduled` or `sending`.
-7. Run `npm run plan:once` before the first allowed user-local slot.
+7. Run `npm run plan:once` at an operator-selected time with at least one configured future user-local slot.
 8. Inspect planned and due batch counts before sending.
 9. Run `./scripts/check-sender-state.sh`.
 10. Run `npm run send:once` only when the due count matches the intended sends.
@@ -187,7 +187,7 @@ Manual pilot launch:
 
 Manual daily operation:
 
-- Use one explicit plan before the first user-local slot, then invoke `send:once` separately at each intended due slot after inspecting the due count.
+- Use one explicit plan; the planner discards slots at or before its captured instant and never compresses them. Invoke `send:once` separately at each remaining intended due slot after inspecting the due count.
 - Do not enable recurring cron for the pilot unless M33 is accepted with dated evidence.
 - Keep command output and DB evidence for each send day.
 

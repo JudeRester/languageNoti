@@ -6,7 +6,7 @@ Status: active — M20 GO recorded; awaiting the first post-GO local pilot date
 
 Capture the 7-day pilot operation in a repeatable daily log and final metric summary.
 
-M20 is `go` for one manually monitored `Asia/Seoul` user. The 2026-07-22 qualification send is excluded. Day 1 is the first local date with a post-GO sent exposure after deliberate `/resume`, pre-slot planning, due-count inspection, and sender-state review.
+M20 is `go` for one manually monitored `Asia/Seoul` user. The 2026-07-22 qualification send is excluded. Day 1 is the first local date with a post-GO sent exposure after active-status confirmation, future-slot planning, due-count inspection, and sender-state review.
 
 ## Evidence Files
 
@@ -29,7 +29,9 @@ Each day should record:
 - stop-condition audit
 - user qualitative feedback in one or two sentences
 - continue / pause / lower target / stop decision
-- planning time relative to the first allowed local slot
+- captured planning instant and configured allowed window
+- configured, elapsed, selected future, and time-exhausted slot counts
+- resulting planned capacity and carryover after elapsed slots are excluded
 - due count immediately before every `send:once` invocation and all outcomes returned by its bounded drain
 
 ## Final Metrics
@@ -52,7 +54,7 @@ Compute after the 7-day pilot using M21 query outputs:
 
 The pilot evidence is acceptable only if:
 
-- all 7 local dates are represented or explicitly marked inactive/stopped
+- all 7 local dates are represented or explicitly marked time-exhausted/inactive/stopped
 - stop conditions are all false, or triggered conditions have M44/M45 evidence
 - final metrics can be traced to M21 query output or DB snapshots
 - final user feedback is recorded

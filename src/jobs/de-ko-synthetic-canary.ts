@@ -27,9 +27,10 @@ async function main(): Promise<void> {
   const prisma = app.prisma;
   const telegramUserId = `internal-canary-${Date.now()}`;
   const sentMessages: Array<{ chatId: string; text: string }> = [];
+  const localDate = getLocalDate(new Date(), "Asia/Seoul");
+  let currentNow = localDateTimeToUtc(localDate, "08:59", "Asia/Seoul");
   let tick = 0;
-  const baseNow = localDateTimeToUtc(getLocalDate(new Date(), "Asia/Seoul"), "12:00", "Asia/Seoul");
-  const now = () => new Date(baseNow.getTime() + tick++ * 1_000);
+  const now = () => new Date(currentNow.getTime() + tick++ * 1_000);
 
   try {
     const [activeRealUsers, preexistingSendableBatches] = await Promise.all([
@@ -68,11 +69,13 @@ async function main(): Promise<void> {
     }
     const plannedBatches = await prisma.exposureBatch.findMany({
       where: { status: { in: ["scheduled", "sending"] } },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, scheduledFor: true },
     });
     if (plannedBatches.length !== 1 || plannedBatches[0]?.userId !== ensured.user.id) {
       throw new Error("Synthetic canary found a foreign sendable batch and refused to run the sender.");
     }
+    currentNow = plannedBatches[0].scheduledFor;
+    tick = 0;
 
     const sender = new ExposureSender({
       repository: new PrismaExposureSenderRepository(prisma),

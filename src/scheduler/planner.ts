@@ -18,6 +18,7 @@ export type ExposurePlanInput = {
   userId: string;
   timezone: string;
   learningDate: LocalDate;
+  planningInstant: Date;
   settings: Pick<
     UserSettingsRecord,
     "dailyTargetCount" | "allowedWindowStart" | "allowedWindowEnd" | "maxPingsPerDay" | "minPingIntervalMinutes"
@@ -50,6 +51,8 @@ export type ExposurePlan = {
   diagnostics: {
     requestedTargetCount: number;
     availableCandidateCount: number;
+    configuredSlotCount: number;
+    elapsedSlotCount: number;
     effectivePingCount: number;
     capacityWordCount: number;
     reasons: string[];
@@ -71,28 +74,39 @@ export function planExposureBatches(input: ExposurePlanInput): ExposurePlan {
     minIntervalMinutes: input.settings.minPingIntervalMinutes,
     maxPingsPerDay: input.settings.maxPingsPerDay,
   });
-  const effectivePingCount = Math.min(input.settings.maxPingsPerDay, maxSlots);
-  const capacityWordCount = batchSize * effectivePingCount;
-  if (input.candidates.length < input.settings.dailyTargetCount) {
-    reasons.push("insufficient_candidates");
-  }
-  if (targetCandidates.length > capacityWordCount) {
-    reasons.push("capacity_limited");
-  }
-  const requiredBatches = Math.ceil(targetCandidates.length / batchSize);
-  const batchCount = Math.min(effectivePingCount, requiredBatches);
-  const plannedCandidates = targetCandidates.slice(0, capacityWordCount);
-  const carryoverCandidates = targetCandidates.slice(capacityWordCount);
+  const configuredSlotCount = Math.min(input.settings.maxPingsPerDay, maxSlots);
   const scheduledTimes = calculateScheduledTimes({
     learningDate: input.learningDate,
     timezone: input.timezone,
     start: input.settings.allowedWindowStart,
     end: input.settings.allowedWindowEnd,
-    count: batchCount,
+    count: configuredSlotCount,
   });
+  const futureScheduledTimes = scheduledTimes.filter(
+    (slot) => slot.scheduledFor.getTime() > input.planningInstant.getTime(),
+  );
+  const elapsedSlotCount = scheduledTimes.length - futureScheduledTimes.length;
+  const requiredBatches = batchSize > 0 ? Math.ceil(targetCandidates.length / batchSize) : 0;
+  const selectedScheduledTimes = futureScheduledTimes.slice(0, requiredBatches);
+  const effectivePingCount = selectedScheduledTimes.length;
+  const capacityWordCount = batchSize * effectivePingCount;
+  if (input.candidates.length < input.settings.dailyTargetCount) {
+    reasons.push("insufficient_candidates");
+  }
+  if (targetCandidates.length > 0 && elapsedSlotCount > 0) {
+    reasons.push("elapsed_slots_excluded");
+  }
+  if (targetCandidates.length > 0 && configuredSlotCount > 0 && futureScheduledTimes.length === 0) {
+    reasons.push("no_future_slots");
+  }
+  if (targetCandidates.length > capacityWordCount) {
+    reasons.push("capacity_limited");
+  }
+  const plannedCandidates = targetCandidates.slice(0, capacityWordCount);
+  const carryoverCandidates = targetCandidates.slice(capacityWordCount);
 
-  const batches = scheduledTimes.map((slot, index) => {
-    const sequence = index + 1;
+  const batches = selectedScheduledTimes.map((slot, index) => {
+    const sequence = slot.sequence;
     const start = index * batchSize;
     const items = plannedCandidates.slice(start, start + batchSize);
 
@@ -128,6 +142,8 @@ export function planExposureBatches(input: ExposurePlanInput): ExposurePlan {
     diagnostics: {
       requestedTargetCount: input.settings.dailyTargetCount,
       availableCandidateCount: input.candidates.length,
+      configuredSlotCount,
+      elapsedSlotCount,
       effectivePingCount,
       capacityWordCount,
       reasons,
@@ -150,7 +166,7 @@ export function calculateScheduledTimes(input: {
   start: LocalTime;
   end: LocalTime;
   count: number;
-}): Array<{ localTime: LocalTime; scheduledFor: Date }> {
+}): Array<{ sequence: number; localTime: LocalTime; scheduledFor: Date }> {
   validateAllowedWindow({ start: input.start, end: input.end });
   if (input.count <= 0) {
     return [];
@@ -165,6 +181,7 @@ export function calculateScheduledTimes(input: {
     const scheduledMinutes = startMinutes + interval * index;
     const localTime = toLocalTime(scheduledMinutes);
     return {
+      sequence: index + 1,
       localTime,
       scheduledFor: localDateTimeToUtc(input.learningDate, localTime, input.timezone),
     };
@@ -185,6 +202,9 @@ export function describeExposurePlan(plan: ExposurePlan): string {
 }
 
 function validatePlannerInput(input: ExposurePlanInput): void {
+  if (Number.isNaN(input.planningInstant.getTime())) {
+    throw new Error("planningInstant must be a valid Date.");
+  }
   if (input.settings.dailyTargetCount < 0) {
     throw new Error("dailyTargetCount must be greater than or equal to 0.");
   }

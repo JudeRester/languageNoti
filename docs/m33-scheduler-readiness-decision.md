@@ -49,7 +49,7 @@ The sender currently does not support:
 - Recovering stale `sending` locks after process crash.
 - Reconciling the case where Telegram send succeeded but the process died before `markBatchSent`.
 - Running a recurring loop with operator rate controls.
-- Rejecting or rescheduling same-local-date slots created after their intended time.
+- Independently expiring a same-local-date batch that becomes late after planning; manual operation still inspects due counts before sending.
 - Expiring prior-date scheduled rows automatically; they remain unclaimable and require an operator disposition.
 
 ## Recurring Scheduler Go Criteria
@@ -65,7 +65,7 @@ Recurring scheduling can be considered only after all items are true:
 - There is a written max loop frequency and max batches per run.
 - There is evidence that allowed-window is revalidated at send time and max-pings/day is enforced by planning.
 - The trigger selects planning eligibility per user-local date and never assumes one server or country day boundary.
-- Late planning, DST overlap/gap, timezone changes, and downtime catch-up have explicit policies and tests.
+- Future-slot filtering is implemented; DST overlap/gap, timezone changes, late-send expiry, and downtime recovery still require explicit policies and tests.
 - There is a stop procedure for repeated failures.
 
 ## Required Recurring Trigger Contract
@@ -134,7 +134,7 @@ Automatic retries are deferred because accidental duplicate Telegram messages ar
 Daily pilot sending is user-local, not server-day based:
 
 1. Confirm the pilot user's IANA timezone and local date.
-2. Run `npm run plan:once` before that user's first allowed local slot. If the cutoff was missed, record an inactive date instead of creating overdue catch-up batches.
+2. Run `npm run plan:once` while a configured slot remains strictly later than the captured instant. Elapsed slots are discarded without movement; if none remain, record time exhaustion and create no batch.
 3. Inspect planned local/UTC times and policy snapshots.
 4. Confirm the due count matches the intended sends. The current `send:once` job can drain up to 10 due batches.
 5. Run `npm run send:once` only at an intended due slot.
