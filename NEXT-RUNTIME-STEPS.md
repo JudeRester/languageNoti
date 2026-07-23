@@ -1,10 +1,10 @@
 # Next Runtime Steps
 
-Status: current — M20 GO, future-slot planning implemented, pilot Day 1 not started
+Status: current — M20 GO, future-slot planning implemented, pilot Day 1 started
 
 Last verified: 2026-07-23 on Linux/Bash and PostgreSQL 16; build and 176/176 tests pass on the current change
 
-M42 is Yellow and M20 is GO for one manually monitored Telegram user fixed to `Asia/Seoul`. The last live check found the user active after `/resume`, with zero open/due batches and sender-state risk zero. Recurring scheduling remains disabled; the seven-day pilot begins only with the first post-GO sent exposure.
+M42 is Yellow and M20 is GO for one manually monitored Telegram user fixed to `Asia/Seoul`. Day 1 began on 2026-07-23 KST with one six-item send at 18:30. The post-send check found the user active, zero open/due batches, no Review session yet, and sender-state risk zero. Recurring scheduling remains disabled.
 
 Docker is optional. Use the configured PostgreSQL database through `DATABASE_URL` and host `psql`.
 
@@ -14,7 +14,7 @@ The GO decision authorizes:
 
 - one Telegram pilot user;
 - seven user-local pilot dates;
-- `Asia/Seoul`, a user-configurable same-day allowed window (currently 09:00-21:00), and maximum two pings/day;
+- `Asia/Seoul`, a user-configurable same-day allowed window (currently 16:00-21:00), and maximum two pings/day;
 - reviewed manual/custom German-to-Korean senses;
 - explicit `plan:once` and `send:once` operations with daily M46 evidence.
 
@@ -35,6 +35,7 @@ Do not plan or send when:
 - Pilot user: active after deliberate `/resume`, timezone `Asia/Seoul`; `/pause` is not required between ordinary pilot days.
 - Active learning profile: `de -> ko`, revision 3.
 - Active content: 12 manually confirmed custom senses.
+- Day 1: 2026-07-23 KST; six items sent at 18:30, six exposed, zero reviewed, six carryover, zero backlog.
 - 2026-07-22 pre-gate evidence: one six-item batch sent once; six opened events; one completed three-answer Review.
 - The remaining 2026-07-22 attempt-0 batch was backed up and marked `skipped(expired_learning_date)` on 2026-07-23. It was never delivered and has no exposure events.
 - Sender diagnostics after reconciliation: all risk sections empty.
@@ -44,9 +45,9 @@ Do not plan or send when:
 
 The 2026-07-22 activity proves the gate but is excluded from seven-day M46 metrics.
 
-## 2. Prepare Pilot Day 1
+## 2. Prepare Each Remaining Pilot Date
 
-Day 1 may start on an `Asia/Seoul` local date whenever at least one configured slot remains strictly later than the planning instant.
+For Day 2 and later, planning may run on an `Asia/Seoul` local date whenever at least one configured slot remains strictly later than the planning instant.
 
 Load and inspect the runtime:
 

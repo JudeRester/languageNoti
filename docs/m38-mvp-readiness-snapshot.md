@@ -8,7 +8,7 @@ Last verified: 2026-07-23
 
 M42 is Yellow and the project owner accepted M20 GO for one manually monitored, fixed-`Asia/Seoul`, seven-local-date Telegram pilot. Gate H readiness passes for that scope. M6 remains in progress until M46 daily evidence and final metrics are reviewed.
 
-The pilot is authorized but Day 1 has not started. At the last live check the user was active after `/resume`, bot polling was available, open/due batches were zero, recurring planning/sending was disabled, and sender-state risk was zero.
+The pilot started on 2026-07-23 KST. Day 1 sent one six-item batch at 18:30; the post-send state was exposed 6, reviewed 0, carryover 6, backlog 0, with zero open/due batches and sender-state risk zero. The user remained active, bot polling was available, and recurring planning/sending remained disabled.
 
 This decision is not approval for public, multi-user, multi-timezone, or recurring-scheduler operation.
 
@@ -29,7 +29,7 @@ This decision is not approval for public, multi-user, multi-timezone, or recurri
 - `/today` reconciled to target 12, exposed 6, reviewed 3, carryover 0, backlog 0 for the evidence date
 - pilot data notice sent and explicitly approved before real exposure activity
 - previous full stop drill passed in approximately 29 seconds
-- current `/pause` persisted and a simulated due-time claim returned no batch
+- the qualification-run `/pause` persisted at that time and a simulated due-time claim returned no batch; the pilot user later resumed and is currently active
 - M42 Yellow review found no immediate no-go item
 - M20 owner approval recorded on 2026-07-23 after the manual and timezone scope was clarified
 - pre-M20 backup created and verified before prior-date batch reconciliation

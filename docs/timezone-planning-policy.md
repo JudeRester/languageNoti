@@ -48,7 +48,7 @@ These limitations block a public multi-timezone rollout, but they do not block t
 
 ## One-User Pilot Rule
 
-The approved pilot is fixed to `Asia/Seoul`, with a user-configurable same-day window (currently 09:00-21:00) and at most two pings per local date.
+The approved pilot is fixed to `Asia/Seoul`, with a user-configurable same-day window (currently 16:00-21:00) and at most two pings per local date.
 
 1. Confirm the user is active; use `/resume` only if the user previously opted out with `/pause`.
 2. Run `plan:once` at any time while at least one configured slot is strictly later than the captured planning instant.

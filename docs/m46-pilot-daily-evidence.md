@@ -1,12 +1,14 @@
 # M46 Pilot Daily Evidence
 
-Status: active — M20 GO recorded; awaiting the first post-GO local pilot date
+Status: active — M20 GO recorded; Day 1 started 2026-07-23 KST
 
 ## Purpose
 
 Capture the 7-day pilot operation in a repeatable daily log and final metric summary.
 
 M20 is `go` for one manually monitored `Asia/Seoul` user. The 2026-07-22 qualification send is excluded. Day 1 is the first local date with a post-GO sent exposure after active-status confirmation, future-slot planning, due-count inspection, and sender-state review.
+
+Current Day 1 aggregate: one six-item batch sent at 18:30 KST, exposed 6, reviewed 0, carryover 6, backlog 0, failed 0, and sender risk 0. Review remains optional and no Review session had started at the last check.
 
 ## Evidence Files
 

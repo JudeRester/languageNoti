@@ -51,8 +51,8 @@ There is no standalone `/review` command in v0.1.
 
 - M0-M5 product capabilities and M7-M13 technical slices implemented
 - Gates A-H pass for the fixed-timezone one-user pilot scope
-- M6 in progress; M42 Yellow and M20 GO, with seven-day M46 evidence pending
-- user paused and bot polling available, awaiting deliberate pilot Day 1
+- M6 in progress; M42 Yellow and M20 GO, with Day 1 recorded and six remaining local dates
+- user active and bot polling available; Day 1 sent six items at 18:30 KST with sender risk 0
 - same-commit real plan/send/exposure/callback evidence and sender reconciliation complete
 - recurring scheduling disabled until M33
 

@@ -25,9 +25,10 @@ Last verified: 2026-07-23 against the live PostgreSQL schema, real German Telegr
 | Runtime evidence | clean same-commit plan/send/exposure/callback pack; all required audits pass |
 | Release decision | M42 Yellow; M20 GO for one manually monitored `Asia/Seoul` user |
 | Recurring scheduler | disabled; M33 decision pending |
-| Operator control | Day 1 pending; last check found an active user, zero open/due batches, and sender risk 0 |
+| Pilot execution | Day 1 started on 2026-07-23 KST: one six-item batch sent at 18:30, no Review session yet |
+| Operator control | user active; zero open/due batches and sender risk 0 after the Day 1 send |
 
-The scoped pilot is authorized but has not started. The 2026-07-22 send is pre-gate evidence and does not count as a pilot day. Day 1 begins with the first post-GO exposure. Planning is a one-shot operator action tied to the user's local date and configurable allowed window: slots at or before the planning instant are excluded, while later canonical slots keep their original time and sequence.
+The scoped pilot started on 2026-07-23 KST. The 2026-07-22 send remains pre-gate evidence and does not count as a pilot day. Planning is a one-shot operator action tied to the user's local date and configurable allowed window: slots at or before the planning instant are excluded, while later canonical slots keep their original time and sequence.
 
 ## Source of Truth
 

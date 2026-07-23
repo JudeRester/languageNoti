@@ -1,6 +1,6 @@
 # M6 Pilot Runbook
 
-Status: active — M20 GO recorded; awaiting deliberate pilot Day 1
+Status: active — M20 GO recorded; Day 1 started 2026-07-23 KST
 
 ## Goal
 
@@ -71,7 +71,7 @@ Dirty DB:
 
 The original English add/remove/re-add and pause/resume script is completed qualification evidence from 2026-07-17. It is reference-only and must not be rerun as the current Day 0. The active profile now contains 12 manually confirmed German-to-Korean custom senses.
 
-Before the deliberately selected Day 1, the user may confirm read-only state regardless of current notification eligibility:
+Before a later pilot date, the user may confirm read-only state regardless of current notification eligibility:
 
 ```text
 /language

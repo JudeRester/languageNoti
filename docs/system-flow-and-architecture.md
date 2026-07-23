@@ -15,9 +15,10 @@ Last verified: 2026-07-23
 | Database | host PostgreSQL 16; Docker optional |
 | Scheduling | recurring scheduler disabled; operator runs one-shot jobs |
 | Release gate | M42 Yellow; M20 GO for one fixed-`Asia/Seoul` user |
-| User | active after deliberate `/resume` at the last check; pilot Day 1 pending |
-| Notification window | Asia/Seoul; user-configured, current snapshot 09:00-21:00; maximum 2 pings/day |
+| User | active; pilot Day 1 started on 2026-07-23 KST |
+| Notification window | Asia/Seoul; user-configured, current snapshot 16:00-21:00; maximum 2 pings/day |
 | Active profile | `de -> ko`, revision 3, 12 manual/custom senses |
+| Pilot Day 1 | one six-item batch sent at 18:30; exposed 6, reviewed 0, carryover 6, backlog 0 |
 | Pre-gate exposure | 2026-07-22: one six-item send, six opens, three Review answers |
 | Reconciled batch | one undelivered prior-date batch marked `skipped(expired_learning_date)` |
 | German corpus | immutable `shadow` release; no automatic vocabulary registration |
@@ -153,7 +154,7 @@ flowchart LR
 
 The system does not use a country-wide or server-wide “start of day.” The planner derives a local date independently for each user and captures one planning instant. It builds the user's canonical configured slots, excludes slots at or before that instant, and plans only the remaining future slots without moving or renumbering them. Capacity and carryover are recalculated from those remaining slots. The sender then rechecks the local date and current local window at claim time.
 
-There is no fixed 09:00 planning cutoff. `09:00-21:00` is the current user's configurable window snapshot, not a global operating rule. A same-day run is valid whenever at least one canonical slot remains strictly in the future; if none remains, the date is recorded as time-exhausted and no catch-up batch is created. Multi-timezone recurring automation, DST/timezone-change handling, and late sender execution remain pending under M33. See [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
+There is no fixed 09:00 planning cutoff. The user's current window snapshot is `16:00-21:00`; any configured window is a user setting, not a global operating rule. A same-day run is valid whenever at least one canonical slot remains strictly in the future; if none remains, the date is recorded as time-exhausted and no catch-up batch is created. Multi-timezone recurring automation, DST/timezone-change handling, and late sender execution remain pending under M33. See [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
 
 ## Learning and Corpus Data Boundaries
 
@@ -187,7 +188,7 @@ The current German-Korean release is available for internal audit and synthetic 
 
 No. The German-to-Korean profile is active at revision 3 and owns 12 manually confirmed custom senses. The earlier same-day activation procedure is complete and must not be repeated.
 
-The user was active at the last verified check. `/pause` and `/resume` are persistent opt-out/opt-in controls, not daily scheduling commands; neither command plans or sends. Pilot Day 1 begins with the first post-GO send on a deliberately monitored `Asia/Seoul` local date. Planning may run at any time while a configured canonical slot remains strictly after the captured planning instant.
+The user was active at the last verified check. `/pause` and `/resume` are persistent opt-out/opt-in controls, not daily scheduling commands; neither command plans or sends. Pilot Day 1 began with the 2026-07-23 post-GO send. Planning may run at any time while a configured canonical slot remains strictly after the captured planning instant.
 
 ```mermaid
 flowchart TD

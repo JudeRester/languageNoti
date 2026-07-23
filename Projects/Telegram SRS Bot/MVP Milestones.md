@@ -4,9 +4,9 @@ Status: active
 
 ## Current Milestone
 
-**M6 is in progress: the scoped pilot is authorized, and seven-day execution/metrics have not started.**
+**M6 is in progress: the scoped pilot is authorized, and seven-day execution started on 2026-07-23 KST.**
 
-M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. Gates A-H, M18/M21, consent, and stop control pass for one manually monitored `Asia/Seoul` user. M42 is Yellow and the project owner accepted M20 GO on 2026-07-23. The user was active at the last check; Day 1 awaits the first post-GO send, and same-day planning may run whenever a configured canonical slot remains strictly in the future.
+M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. Gates A-H, M18/M21, consent, and stop control pass for one manually monitored `Asia/Seoul` user. M42 is Yellow and the project owner accepted M20 GO on 2026-07-23. Day 1 sent one six-item batch at 18:30 KST with no sender risk; same-day planning may run whenever a configured canonical slot remains strictly in the future.
 
 ## How To Read The Numbers
 

@@ -183,7 +183,7 @@ Expected evidence:
 
 ## Remaining Release Scope
 
-- Collect seven user-local dates of M46 evidence and final metrics after deliberate Day 1.
+- Continue collecting all seven user-local dates of M46 evidence and final metrics; Day 1 started on 2026-07-23 KST.
 - Keep the fixed-timezone manual scope; M20 GO does not approve M33 or multi-timezone operation.
 - There is no separate carryover/backlog history table.
 - Recurring cron scheduling is not part of this runbook.

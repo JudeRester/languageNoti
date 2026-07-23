@@ -6,7 +6,7 @@
 
 This decision supersedes only the earlier requirement to finish planning before the first user-local slot and to treat a later run as an inactive date.
 
-- Each user owns a configurable IANA timezone and same-day allowed window. `09:00-21:00` is a default/current example, not a global planning hour.
+- Each user owns a configurable IANA timezone and same-day allowed window. `09:00-21:00` is the product default and a former pilot snapshot, not a global planning hour; the current pilot snapshot is `16:00-21:00`.
 - One planning run captures one UTC planning instant.
 - The planner builds the canonical configured slots and excludes every slot at or before that instant.
 - Remaining future slots keep their original local/UTC time, sequence, and idempotency identity. The planner does not move, renumber, compress, or catch up elapsed slots.
@@ -22,8 +22,8 @@ This decision supersedes only the earlier requirement to finish planning before 
 After a clean same-commit real Telegram plan/send/exposure/callback run, DB reconciliation, pause-guard check, and review-only audit, M42 is Yellow with no immediate no-go item. The owner accepted the documented cautions and authorized M20 GO for one Telegram user over seven `Asia/Seoul` local dates.
 
 - The 2026-07-22 send is gate evidence, not pilot Day 1.
-- The user remains paused until a deliberate future start.
-- Planning must finish before the first allowed user-local slot. A missed cutoff becomes an inactive date, not an overdue catch-up send.
+- At this decision point the user remained paused pending a deliberate start; Day 1 later started on 2026-07-23 KST.
+- At this decision point planning was required before the first allowed user-local slot. The future-slot planning decision above superseded that cutoff rule before Day 1 execution.
 - Sending remains explicit at each intended due slot; recurring scheduling remains no-go under M33.
 - The undelivered prior-date batch had attempt count 0, no Telegram id, and no events. After a verified backup it was preserved as `skipped(expired_learning_date)`; sender-state risk returned to zero.
 - Country is not a scheduling key. User IANA timezone, local date/window, and UTC execution instants are separate concerns.

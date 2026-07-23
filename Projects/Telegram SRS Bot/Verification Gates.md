@@ -146,7 +146,7 @@ Required:
 
 Pass when all M20 go criteria are true and every no-go condition is false.
 
-Current evidence: the pilot data notice, M18 reconciliation, M21 DB snapshots, current-manifest plan/send/exposure steps, real Telegram positive callbacks, same-commit live-DB negative callbacks, duplicate/window checks, pause guard, and timed stop evidence pass. Pre-M42 and pre-M20 audits have zero required failures. M42 classified the remaining current-run command and dry-stop limitations as Yellow; the owner accepted them and recorded M20 GO on 2026-07-23. The user was active at the last check; recurring scheduling remains disabled, and Day 1 begins with the first post-GO send.
+Current evidence: the pilot data notice, M18 reconciliation, M21 DB snapshots, current-manifest plan/send/exposure steps, real Telegram positive callbacks, same-commit live-DB negative callbacks, duplicate/window checks, pause guard, and timed stop evidence pass. Pre-M42 and pre-M20 audits have zero required failures. M42 classified the remaining current-run command and dry-stop limitations as Yellow; the owner accepted them and recorded M20 GO on 2026-07-23. Day 1 began that local date with a six-item send at 18:30 KST; the user remained active and recurring scheduling remained disabled.
 
 This pass does not cover public, multi-user, multi-timezone, or recurring-scheduler readiness. See [User-Local Planning and Timezone Policy](../../docs/timezone-planning-policy.md).
 
