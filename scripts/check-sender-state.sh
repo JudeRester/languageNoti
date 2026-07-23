@@ -83,6 +83,15 @@ from exposure_batches b join users u on u.id = b.user_id
 where b.status = 'scheduled' and b.scheduled_for <= now()
 order by b.scheduled_for asc, b.id asc limit 50;
 
+\\echo === prior_local_date_open_batches ===
+select b.id, b.user_id, u.status as user_status, u.timezone, b.learning_date,
+       (now() at time zone u.timezone)::date as current_local_date,
+       b.scheduled_for, b.status, b.attempt_count, b.locked_at, b.lock_owner, b.last_error
+from exposure_batches b join users u on u.id = b.user_id
+where b.status in ('scheduled', 'sending')
+  and b.learning_date < ((now() at time zone u.timezone)::date)
+order by b.learning_date asc, b.scheduled_for asc, b.id asc limit 50;
+
 \\echo === duplicate_telegram_message_ids ===
 select telegram_message_id, count(*) as batch_count, string_agg(id, ', ' order by id) as batch_ids
 from exposure_batches where telegram_message_id is not null
@@ -165,6 +174,7 @@ SQL
 cat >"$risk_sql" <<SQL
 select
   (select count(*) from exposure_batches where status = 'sending' and locked_at < now() - interval '$stale_minutes minutes')
+  + (select count(*) from exposure_batches b join users u on u.id = b.user_id where b.status in ('scheduled', 'sending') and b.learning_date < ((now() at time zone u.timezone)::date))
   + (select count(*) from (select telegram_message_id from exposure_batches where telegram_message_id is not null group by telegram_message_id having count(*) > 1) x)
   + (select count(*) from (select idempotency_key from exposure_batches group by idempotency_key having count(*) > 1) x)
   + (select count(*) from (select b.id from exposure_batches b left join exposure_batch_items i on i.batch_id = b.id group by b.id, b.item_count having b.item_count <> count(i.id)) x)

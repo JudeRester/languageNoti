@@ -4,9 +4,9 @@ Status: active — Linux/Bash
 
 ## Current Decision
 
-M6 Pilot Readiness is no-go. M42 is Red and M20 explicitly records no-go.
+Gate H readiness passes for the fixed-`Asia/Seoul`, one-user, manually monitored pilot. M42 is Yellow and M20 records owner-approved GO. M6 remains in progress until seven user-local dates and final M46 metrics are reviewed.
 
-Last verified locally on 2026-07-17 at commit `22f7db9`:
+Last verified locally on 2026-07-23 using clean runtime commit `237a75c`:
 
 - Gate A Runtime Foundation: **pass**
 - Gate B User Command Loop: **pass**
@@ -15,7 +15,7 @@ Last verified locally on 2026-07-17 at commit `22f7db9`:
 - Gate E Exposure Callbacks: **pass**
 - Gate F Review: **pass**
 - Gate G Carryover/Weak Priority: **pass**
-- Gate H Pilot Readiness: **blocked**
+- Gate H Pilot Readiness: **pass for scoped pilot**
 - Docker is optional and is not part of the pass/fail decision
 
 ## Completion Rule
@@ -41,7 +41,7 @@ The MVP can enter a 1-user pilot only when:
 | E | Exposure callbacks | **pass** | read-only and Review CTA paths, repeat/stale/wrong-user guards |
 | F | Review | **pass** | hint, three-answer completion, exit, stale/wrong-user guards |
 | G | Carryover/weak priority | **pass** | weak-signal priority, repeat-plan idempotency, daily-state reconciliation |
-| H | Pilot readiness | **no-go** | three current-manifest plan/send/exposure provenance failures |
+| H | Pilot readiness | **pass** | same-commit send/callback pack, M42 Yellow, M20 GO, consent and stop control |
 
 ## Gate A — Runtime Foundation
 
@@ -146,7 +146,9 @@ Required:
 
 Pass when all M20 go criteria are true and every no-go condition is false.
 
-Current evidence: the pilot data notice, M18 reconciliation, M21 `db-evidence`, and timed stop drill pass. The user is paused and polling is stopped. M42 reviewed the split provenance as Red, and M20 records no-go because the current manifest lacks required plan/send/exposure steps plus `includeSend` and `includeExposureOnce`.
+Current evidence: the pilot data notice, M18 reconciliation, M21 DB snapshots, current-manifest plan/send/exposure steps, real Telegram positive callbacks, same-commit live-DB negative callbacks, duplicate/window checks, pause guard, and timed stop evidence pass. Pre-M42 and pre-M20 audits have zero required failures. M42 classified the remaining current-run command and dry-stop limitations as Yellow; the owner accepted them and recorded M20 GO on 2026-07-23. The user remains paused and recurring scheduling remains disabled until deliberate Day 1.
+
+This pass does not cover public, multi-user, multi-timezone, or recurring-scheduler readiness. See [User-Local Planning and Timezone Policy](../../docs/timezone-planning-policy.md).
 
 ## Stop Conditions
 

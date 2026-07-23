@@ -1,12 +1,12 @@
 # M46 Pilot Daily Evidence
 
-Status: draft
+Status: active — M20 GO recorded; awaiting the first post-GO local pilot date
 
 ## Purpose
 
 Capture the 7-day pilot operation in a repeatable daily log and final metric summary.
 
-This starts only after M20 is `go`.
+M20 is `go` for one manually monitored `Asia/Seoul` user. The 2026-07-22 qualification send is excluded. Day 1 is the first local date with a post-GO sent exposure after deliberate `/resume`, pre-slot planning, due-count inspection, and sender-state review.
 
 ## Evidence Files
 
@@ -29,6 +29,8 @@ Each day should record:
 - stop-condition audit
 - user qualitative feedback in one or two sentences
 - continue / pause / lower target / stop decision
+- planning time relative to the first allowed local slot
+- due count immediately before every `send:once` invocation and all outcomes returned by its bounded drain
 
 ## Final Metrics
 

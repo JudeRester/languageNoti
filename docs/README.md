@@ -20,6 +20,7 @@ Status: active
 - [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)
 - [Linux Runtime Standard](./linux-runtime-standard.md)
 - [System Flow and Architecture](./system-flow-and-architecture.md)
+- [User-Local Planning and Timezone Policy](./timezone-planning-policy.md)
 - [PostgreSQL Account Setup](./postgresql-account-setup.md)
 - [M18 MVP Smoke Checklist](./m18-mvp-smoke-checklist.md)
 - [M20 Pilot Readiness Gate](./m20-pilot-readiness-gate.md)

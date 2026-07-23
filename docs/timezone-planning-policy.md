@@ -1,0 +1,91 @@
+# User-Local Planning And Timezone Policy
+
+Status: accepted for the one-user pilot; global scheduler design pending M33
+
+Last reviewed: 2026-07-23
+
+## Decision
+
+There is no product-wide or country-wide “start of day.” Learning dates, allowed windows, and planning cutoffs belong to each user.
+
+- Store an IANA timezone such as `Asia/Seoul` or `Europe/Berlin` on the user.
+- Derive `learning_date` from the current instant in that timezone.
+- Interpret allowed-window times in that timezone and persist actual execution instants in UTC.
+- Never infer timezone from country alone. A country may contain several timezones, and Telegram does not provide a reliable timezone.
+
+Target language, explanation language, UI language, country, and timezone are independent fields.
+
+## Current Implemented Guarantees
+
+The current runtime already:
+
+- validates IANA timezone identifiers;
+- derives each active user's learning date independently in the planner;
+- converts local schedule slots to UTC when batches are created;
+- snapshots local time, allowed window, profile revision, and language policy on each batch;
+- rechecks user status, current user-local date, current local allowed window, profile revision, and max pings when claiming a batch;
+- uses idempotency keys and `FOR UPDATE SKIP LOCKED` to prevent duplicate planning and claims.
+
+A scheduled batch from an earlier user-local date cannot be claimed on a later date. It remains evidence until an operator records a deliberate `skipped` disposition.
+
+## Current Limitations
+
+The one-shot planner is not a global scheduler.
+
+- `plan:once` plans the current local date for every active user at the instant it runs.
+- It does not yet decide whether the user's planning cutoff has passed.
+- If it runs after an early slot on the same local date, that slot is created already due and could be sent immediately.
+- There is no user-facing timezone selection or timezone-change workflow yet.
+- DST overlap/gap behavior, downtime catch-up, and late-batch expiry are not yet product policies.
+- There is no recurring planning or sending coordinator.
+
+These limitations block a public multi-timezone rollout, but they do not block the fixed-timezone one-user pilot below.
+
+## One-User Pilot Rule
+
+The approved pilot is fixed to `Asia/Seoul`, with a 09:00-21:00 window and at most two pings per local date.
+
+1. Keep the user paused until a deliberate pilot start.
+2. Run `plan:once` before the first allowed slot for that user-local date.
+3. If that cutoff is missed, do not create overdue catch-up batches. Record the date as inactive and plan the next local date instead.
+4. Inspect planned local/UTC times and run sender-state diagnostics.
+5. Confirm the due-batch count. `send:once` may process up to 10 due batches, so run it only when that count matches the intended sends.
+6. Run `send:once` at each intended due slot, not once at an arbitrary server-day boundary.
+7. Reconcile Telegram and DB state after every send and record M46 evidence.
+8. Stop on any local-date, window, duplicate, pause, ownership, or counter violation.
+
+The seven-day metric window begins on the first local date with a post-M20-GO sent exposure. Pre-gate evidence sends are not pilot days.
+
+## Global Scheduler Target
+
+M33 must define and verify a country-agnostic coordinator before multi-timezone or recurring operation:
+
+1. Run a small global tick, for example every 5-15 minutes.
+2. Select users whose next local learning date is unplanned and whose local planning horizon is open.
+3. Prefer planning the next local date before its first allowed slot rather than planning after slots become due.
+4. Store due instants in UTC while retaining local date/time and policy snapshots.
+5. Define a late-run grace period. Skip or deliberately reschedule missed slots; never burst-send catch-up batches.
+6. Define DST gap/overlap resolution and timezone-change effective-date behavior.
+7. Cap batches per run, prevent overlapping coordinators, and expose lag, skipped, failed, and stale-lock metrics.
+8. Preserve the existing sender's final user-local guards as the last safety boundary.
+
+## Release Boundary
+
+M20 GO authorizes only the fixed `Asia/Seoul` one-user manual pilot. It does not approve:
+
+- timezone self-service;
+- multiple pilot timezones;
+- automatic planning or sending;
+- recurring cron/systemd/worker loops;
+- public or multi-user rollout.
+
+Those require an accepted M33 decision and new runtime evidence.
+
+## Implementation References
+
+- `src/time/local-date.ts`
+- `src/scheduler/daily-planner-runner.ts`
+- `src/scheduler/planner.ts`
+- `src/exposure/prisma-sender-repository.ts`
+- `docs/m33-scheduler-readiness-decision.md`
+- `docs/m46-pilot-daily-evidence.md`

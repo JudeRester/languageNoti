@@ -50,10 +50,10 @@ There is no standalone `/review` command in v0.1.
 ## Current Position
 
 - M0-M5 product capabilities and M7-M13 technical slices implemented
-- Gates A-G runtime foundation through carryover/weak priority passed
-- M6 Pilot Readiness in progress; M42 Red and M20 explicit no-go
-- user paused and polling stopped after a passing timed stop drill
-- same-commit manifest-backed plan/send/exposure/callback evidence required before reconsideration
+- Gates A-H pass for the fixed-timezone one-user pilot scope
+- M6 in progress; M42 Yellow and M20 GO, with seven-day M46 evidence pending
+- user paused and bot polling available, awaiting deliberate pilot Day 1
+- same-commit real plan/send/exposure/callback evidence and sender reconciliation complete
 - recurring scheduling disabled until M33
 
 ## Out Of Scope

@@ -1,6 +1,6 @@
 # Multilingual Learning Rollout Record
 
-Status: implementation and synthetic canary complete; real Telegram pilot remains no-go
+Status: historical rollout record — implementation and synthetic canary complete; its M20 no-go was superseded by the scoped 2026-07-23 GO decision
 
 Date: 2026-07-20
 
@@ -9,6 +9,8 @@ Date: 2026-07-20
 D-01 through D-08 are implemented in the application and live PostgreSQL schema. The German-Korean corpus is loaded only as an internal `shadow` release. A synthetic one-user canary completed the real database path without calling Telegram. The real pilot user remains `paused`, has no learning rows, and has a German-to-Korean profile scheduled for the next local date, 2026-07-21.
 
 This rollout does not change M20 to go. A real Telegram send still requires a clean, same-commit evidence run and explicit resume authorization. The corpus seed also remains blocked from user display until external human review.
+
+Subsequent status: the required real same-commit evidence was completed on 2026-07-22 and the owner accepted M20 GO on 2026-07-23 for one manually monitored `Asia/Seoul` user. The corpus display restriction and recurring-scheduler restriction remain unchanged.
 
 ## Eight Completed Steps
 

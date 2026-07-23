@@ -1,25 +1,54 @@
 # Next Runtime Steps
 
-Status: current — Linux/Bash operator path
+Status: current — M20 GO, pilot Day 1 not started
 
-Current position: Gates A-G, M18, M21, consent, and the timed stop drill passed. Multilingual D-01-D-08, six migrations, shadow corpus import, and the synthetic de-ko canary also pass. M42 is Red and M20 remains explicit no-go because the real Telegram manifest lacks current-commit plan/send/exposure provenance.
+Last verified: 2026-07-23 on Linux/Bash, PostgreSQL 16, and commit `237a75c`
 
-Docker is optional. Use the configured PostgreSQL 16 database through `DATABASE_URL` and host `psql`.
+M42 is Yellow and M20 is GO for one manually monitored Telegram user fixed to `Asia/Seoul`. The user remains paused, recurring scheduling remains disabled, and sender-state risk is zero. The seven-day pilot begins only with the first post-GO sent exposure.
 
-## 0. Stop Rules
+Docker is optional. Use the configured PostgreSQL database through `DATABASE_URL` and host `psql`.
 
-Do not send when:
+## 0. Scope And Stop Rules
 
-- the worktree is dirty for a passing capture
-- preflight, migration, build, or tests fail
-- the database or Telegram sandbox identity is wrong
-- sender-state reports unexplained risk
-- the data notice has not been approved before pilot activity
-- any command reports `sent_unrecorded` or `failed_unrecorded`
+The GO decision authorizes:
 
-Recurring scheduling stays off.
+- one Telegram pilot user;
+- seven user-local pilot dates;
+- `Asia/Seoul`, 09:00-21:00, maximum two pings/day;
+- reviewed manual/custom German-to-Korean senses;
+- explicit `plan:once` and `send:once` operations with daily M46 evidence.
 
-## 1. Load The Runtime
+It does not authorize recurring scheduling, multi-timezone/public operation, unreviewed corpus display, automatic retries, or catch-up bursts.
+
+Do not plan or send when:
+
+- the user is paused, except a read-only preflight;
+- the first allowed local slot has already passed and no plan exists for that date;
+- the worktree/runtime no longer matches the verified executable code without proportional re-verification;
+- preflight, migration, build, tests, database identity, or Telegram identity is wrong;
+- sender-state reports unexplained risk;
+- any previous outcome is `sent_unrecorded` or `failed_unrecorded`;
+- a stop condition in M20 or Verification Gates is present.
+
+## 1. Current Live State
+
+- Pilot user: paused, timezone `Asia/Seoul`.
+- Active learning profile: `de -> ko`, revision 3.
+- Active content: 12 manually confirmed custom senses.
+- 2026-07-22 pre-gate evidence: one six-item batch sent once; six opened events; one completed three-answer Review.
+- The remaining 2026-07-22 attempt-0 batch was backed up and marked `skipped(expired_learning_date)` on 2026-07-23. It was never delivered and has no exposure events.
+- Sender diagnostics after reconciliation: all risk sections empty.
+- Shadow corpus: internal only; user display remains blocked.
+- Bot polling: running for commands and callbacks.
+- Recurring planner/sender: disabled.
+
+The 2026-07-22 activity proves the gate but is excluded from seven-day M46 metrics.
+
+## 2. Prepare Pilot Day 1
+
+Day 1 must be a deliberate future `Asia/Seoul` local date for which planning can finish before 09:00 KST.
+
+Load and inspect the runtime:
 
 ```bash
 cd /home/jude/langTi/languageNoti
@@ -29,108 +58,80 @@ export MULTILINGUAL_PROFILES_ENABLED=true
 
 git status --short
 pg_isready -d "$PSQL_DATABASE_URL"
-```
-
-Expected: clean Git output and PostgreSQL accepting connections.
-
-## 2. Select An Evidence Run
-
-Create a new clean-commit run when needed:
-
-```bash
-./scripts/new-evidence-run.sh --name runtime
-evidence="evidence/mvp-YYYYMMDD-HHMMSS-runtime"
-```
-
-Then run:
-
-```bash
-./scripts/update-runtime-blockers.sh --evidence-path "$evidence" --env .env
-./scripts/capture-runtime-evidence.sh \
-  --evidence-path "$evidence" \
-  --env .env \
-  --redact
-
-./scripts/audit-evidence-pack.sh \
-  --evidence-path "$evidence" \
-  --profile runtime-base
-```
-
-Continue only with zero required failures.
-
-## 3. Completed Evidence Baseline
-
-The earlier Telegram command, plan/send, read-only, Review, and weak-priority paths were exercised and remain in ignored evidence packs. Their disposable learning rows were reset on 2026-07-20 before the multilingual migration; the user and notification settings were preserved exactly. Do not create another real send merely to repeat those interactions.
-
-Review the existing local runs and consolidate the required references into the intended evidence pack:
-
-- `mvp-20260717-122900-gate-b-sender-guard`
-- `mvp-20260717-131624-gate-c-planning`
-- `mvp-20260717-132711-gate-d-send`
-- `mvp-20260717-134129-gate-ef-callbacks`
-- `mvp-20260717-141744-sender-policy-snapshot`
-
-The completed reconciliation covers:
-
-- users, settings, vocabulary, and daily state
-- exposure batches, items, events, and duplicate checks
-- Review sessions, items, answers, and duplicate checks
-- carryover, weak answers, next-plan priority, and `/today`
-- commit/database/bot provenance for each runtime artifact
-
-The final pre-M42 review must explicitly note that Telegram proof originated on earlier clean commits while the `9ad81ba` M21 pack verifies the latest committed runtime and database state.
-
-## 4. Current Live State
-
-The user is active after an explicit `/resume`, polling is active on the migrated code, recurring scheduling is disabled, and there are no user vocabulary, batch, or Review rows. A `de -> ko` profile is scheduled for 2026-07-21; English fallback is off. The shadow corpus has 30 senses and zero reviewed glosses. The last `send:once` check reported attempted 0, sent 0, unrecorded 0, and `no_due_batch: true`.
-
-Recheck without sending:
-
-```bash
 npm run preflight
-npm run corpus:seed:de-ko:audit
-npm run corpus:shadow:de-ko
+./scripts/check-sender-state.sh --env .env --fail-on-risk
 ```
 
-## 5. Audit Result
+Expected before `/resume`: clean tracked worktree after the documentation commit, PostgreSQL accepting connections, preflight `ok: true`, sender risk 0, and user paused.
+
+The pilot user then sends `/resume`. Confirm the reply and persisted active status. `/resume` does not plan or send by itself.
+
+## 3. Plan By User-Local Date
+
+Before 09:00 KST on the intended Day 1:
+
+```bash
+npm run plan:once
+./scripts/check-sender-state.sh --env .env --fail-on-risk
+```
+
+Inspect:
+
+- `learning_date` equals the intended `Asia/Seoul` date;
+- scheduled local times lie inside 09:00-21:00;
+- UTC instants correspond to those local times;
+- two or fewer batches exist;
+- profile/language/policy snapshots are correct;
+- no duplicate idempotency key exists.
+- the number of currently due batches is exactly the number intentionally authorized for this invocation.
+
+If planning did not occur before the first local slot, do not create or send overdue catch-up batches. Keep or restore pause, record the date as inactive, and start on the next local date.
+
+## 4. Send Only At Intended Slots
+
+At each inspected due time:
 
 ```bash
 ./scripts/check-sender-state.sh --env .env --fail-on-risk
-
-./scripts/audit-evidence-pack.sh \
-  --evidence-path "$evidence" \
-  --profile db-evidence
-
-./scripts/audit-evidence-pack.sh \
-  --evidence-path "$evidence" \
-  --profile pre-m42
+npm run send:once
+./scripts/check-sender-state.sh --env .env --fail-on-risk
 ```
 
-The `db-evidence` profile passes. `pre-m42` and `pre-m20` each have exactly three required failures and zero warnings:
+`send:once` is a bounded drain, not a one-message command: the current job can process up to 10 due batches. Invoke it only when the inspected due count matches the intended sends. Confirm every reported outcome, persisted Telegram message id, expected exposure events, zero duplicate/window/max-pings violations, and no unrecorded result. Never use it as a read-only check.
 
-- runtime manifest required plan/send/exposure steps
-- `includeSend`
-- `includeExposureOnce`
+## 5. Record Daily Evidence
 
-## 6. M42 And M20 — No-Go Recorded
+After interaction:
 
-M42 is Red and M20 is no-go. REFERENCE ONLY files preserve earlier clean-run lineage but do not replace current manifest provenance.
+- reconcile opened events, Review sessions/answers, and `/today`;
+- capture planned, sent, opened, reviewed, skipped, failed, carryover, and backlog counts;
+- record one or two sentences of user feedback;
+- fill the matching M46 local-date row;
+- decide continue, pause, lower target, or stop.
 
-The next permitted real-pilot action is a new clean evidence run during an allowed window with separate explicit authorization to perform one controlled, manifest-backed custom-sense send/exposure/callback path. The user has resumed, but `/resume` alone is not authorization to run `send:once`. The unreviewed shadow seed cannot be displayed or auto-added.
+All seven local dates must be represented, including intentionally inactive or stopped dates.
 
-## 7. Pilot Boundary
+## 6. Stop Procedure
 
-- Recurring scheduling stays disabled unless M33 is separately accepted.
-- Keep the user active only for a controlled verification; use `/pause` when the test ends or if it will not proceed.
-- Use manually confirmed German-Korean custom senses; do not expose the shadow seed before external human review and a new approved release.
-- Record M46 daily evidence only after M20 is `go`.
+On any stop trigger:
+
+1. Send `/pause`.
+2. Confirm `users.status = paused`.
+3. Stop polling if user-level pause is not sufficient or a runtime fault exists.
+4. Do not run another `send:once`.
+5. Preserve DB, Telegram, sender-state, and command evidence.
+6. Fill M44 and M45 before any recovery decision.
+
+## 7. Timezone And Scheduler Boundary
+
+There is no universal “start of day.” The pilot procedure is tied to the user's IANA timezone. Public/multi-timezone operation requires a recurring coordinator that plans per user-local horizon, defines DST/timezone-change behavior, and rejects late catch-up bursts.
+
+M20 GO does not accept M33. See [User-Local Planning and Timezone Policy](./docs/timezone-planning-policy.md) and [M33 Scheduler Readiness Decision](./docs/m33-scheduler-readiness-decision.md).
 
 ## Reference
 
-- [Documentation Index](./docs/README.md)
 - [MVP Readiness Snapshot](./docs/m38-mvp-readiness-snapshot.md)
 - [Verification Gates](./Projects/Telegram%20SRS%20Bot/Verification%20Gates.md)
-- [Sender State Diagnostics](./docs/m34-sender-state-diagnostics.md)
-- [Evidence Pack Audit](./docs/m37-evidence-pack-audit.md)
-- [Multilingual Rollout Record](./docs/multilingual-rollout-2026-07-20.md)
-- [German-Korean Corpus Shadow Runbook](./docs/de-ko-corpus-shadow-runbook.md)
+- [M20 Pilot Readiness Gate](./docs/m20-pilot-readiness-gate.md)
+- [M46 Pilot Daily Evidence](./docs/m46-pilot-daily-evidence.md)
+- [System Flow and Architecture](./docs/system-flow-and-architecture.md)

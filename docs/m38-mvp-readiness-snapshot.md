@@ -2,70 +2,73 @@
 
 Status: current
 
-Last verified: 2026-07-20
+Last verified: 2026-07-23
 
 ## Decision
 
-M6 Pilot Readiness is no-go. M42 is Red, M20 explicitly records no-go, the user is active after an explicit `/resume`, polling is active on the migrated code, and recurring scheduling remains disabled.
+M42 is Yellow and the project owner accepted M20 GO for one manually monitored, fixed-`Asia/Seoul`, seven-local-date Telegram pilot. Gate H readiness passes for that scope. M6 remains in progress until M46 daily evidence and final metrics are reviewed.
 
-M0-M5 product capabilities, M7-M13 technical slices, and multilingual D-01 through D-08 are implemented. Gates A-G, M18, M21, consent, and operator stop control pass; three strict real-Telegram current-manifest provenance requirements remain.
+The pilot is authorized but Day 1 has not started. The user remains paused, bot polling remains available for commands/callbacks, recurring planning/sending is disabled, and sender-state risk is zero.
+
+This decision is not approval for public, multi-user, multi-timezone, or recurring-scheduler operation.
 
 ## Proven
 
 - Ubuntu 24.04, Bash 5.2, Node.js 22.23.1, npm 10.9.8
-- PostgreSQL 16.14 through `language_noti_app@language_noti`
-- six applied migrations and zero unresolved migrations
-- Prisma validate/generate/migrate
-- application preflight `ok: true`
-- strict TypeScript build
-- 167/167 automated tests
-- Linux static contract audit with zero failures and warnings
-- clean-worktree runtime capture
-- `runtime-base` evidence audit with zero required failures
-- sender-state diagnostic with no observed risk rows
-- Gate B full Telegram command smoke with a confirmed user-visible `/today` response
-- matching `users`, `user_settings`, and `vocabulary_items` snapshots
-- Gate C future-slot planning, repeated-run idempotency, and matching batch/item/daily-state snapshots
-- Gate D user-visible Telegram delivery, sent-state reconciliation, and repeated-run duplicate prevention
-- Gate E read-only/Review CTA persistence plus repeated, stale, missing-batch, and wrong-user safety
-- Gate F hint, exit, full three-answer completion, response-time persistence, and stale/wrong-user safety
-- Gate G controlled next-day weak-priority ordering, duplicate-signal collapse, planner idempotency, and `/today` reconciliation
-- sender policy snapshots for planned batches, current max-pings claim protection, and historical diagnostics with risk 0
-- pilot data notice sent and approved
-- M18 smoke reconciliation and M21 `db-evidence` audit with zero required failures
-- timed stop drill passed in approximately 29 seconds with paused DB state, polling stopped, and the pending batch unsent
-- M42 Red and M20 no-go decision records completed
-- verified backup restore, exact user/settings preservation hashes, and previous-code rollback preflight
-- multilingual profile/sense/snapshot migration deployed with stale-profile sender protection
-- 24-lexeme/30-sense German-Korean corpus release imported as immutable `shadow`; user display remains blocked
-- live-DB synthetic de-ko plan/send-record/Review canary passed with zero external Telegram calls and complete cleanup
-- real user is active after `/resume`, with `de -> ko` scheduled for 2026-07-21, English fallback off, and zero learning rows
+- PostgreSQL 16.14 through the dedicated `language_noti_app@language_noti` role
+- six applied migrations, zero unresolved migrations, and preflight `ok: true`
+- Prisma validate/generate/migrate, strict TypeScript build, and 167/167 tests
+- clean commit `237a75c` runtime manifest with install, plan, send, and exposure steps
+- runtime-base, DB-evidence, exposure-callback, pre-M42, and pre-M20 audits with zero required failures
+- real Telegram command evidence plus reconciled user/settings/profile rows
+- active German-to-Korean profile revision 3 with 12 manually confirmed custom senses
+- one real six-item Telegram exposure sent once with message id recorded and six exposure events
+- six opened events and one completed three-item Review with `known`, `unsure`, and `unknown`
+- wrong-user, duplicate-answer, stale, and completed-session callback behavior checked against the same commit and live DB without mutation
+- zero duplicate batch/message/answer, allowed-window, max-pings, or unrecorded-outcome violations
+- `/today` reconciled to target 12, exposed 6, reviewed 3, carryover 0, backlog 0 for the evidence date
+- pilot data notice sent and explicitly approved before real exposure activity
+- previous full stop drill passed in approximately 29 seconds
+- current `/pause` persisted and a simulated due-time claim returned no batch
+- M42 Yellow review found no immediate no-go item
+- M20 owner approval recorded on 2026-07-23 after the manual and timezone scope was clarified
+- pre-M20 backup created and verified before prior-date batch reconciliation
+- the undelivered 2026-07-22 attempt-0 batch was preserved and marked `skipped(expired_learning_date)`; post-check sender risk is zero
+- 24-lexeme/30-sense German-Korean corpus release remains immutable `shadow`; user display remains blocked
 
-The local evidence folder is intentionally ignored by Git. Its existence does not replace portable Telegram screenshots, DB snapshots, or a signed-off M20 decision.
+## Accepted Cautions
+
+- `/remove` and `/resume` live proof comes from the earlier full Telegram command run; the implementations were unchanged except for the additive `/language` route and current tests still cover them.
+- Negative callback ownership/idempotency paths used a same-commit live-DB handler smoke rather than a second real Telegram identity.
+- The current stop record is a dated dry review plus pause-guard proof; the complete process-stop timing comes from the earlier 29-second drill.
+- Planning has no recurring coordinator or late-slot policy in code. The pilot therefore plans only before the first user-local slot and never catch-up sends.
 
 ## Pending
 
-- current manifest plan/send/exposure step records
-- current manifest `includeSend` and `includeExposureOnce`
-- new M42/M20 review after those three provenance failures are cleared
-- external human review and a new approved corpus release before German-Korean seed content can be shown
-- M46 seven-day pilot metrics
+- pilot user deliberately sends `/resume` before the intended Day 1 planning cutoff
+- seven local dates of M46 daily evidence and final metrics
+- external human review and a new approved corpus release before corpus-backed German-Korean content is displayed
+- timezone self-service, DST/timezone-change policy, and a user-local recurring coordinator before multi-timezone rollout
+- M33 acceptance before any cron/systemd/worker scheduling
 
 ## Current Sequence
 
 ```text
-User is active with no batches and recurring scheduling disabled
-  -> choose a controlled same-day override or wait for the next local date
-  -> de -> ko profile becomes eligible
-  -> controlled same-commit manifest recapture
-  -> pre-M42/pre-M20 audits pass
-  -> reconsider M42 and M20
-  -> M6 pilot only after go
+M42 Yellow + M20 GO for one Asia/Seoul user
+  -> user remains paused; sender risk 0
+  -> choose a future local date and resume deliberately
+  -> plan before 09:00 KST
+  -> inspect local/UTC slots and sender state
+  -> send only at intended due slots
+  -> record M46 evidence for seven local dates
+  -> review final metrics and decide continue / revise / stop
 ```
 
-## Environment Position
+## Environment And Time Boundary
 
 Docker/Podman and PowerShell are absent and are not blockers. Docker is optional; Linux/Bash with reachable PostgreSQL and host `psql` is canonical.
+
+There is no server-wide or country-wide learning day. Planning and sending use each user's IANA timezone. The current GO fixes the only pilot user to `Asia/Seoul`; see [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
 
 ## References
 
@@ -73,3 +76,4 @@ Docker/Podman and PowerShell are absent and are not blockers. Docker is optional
 - [MVP Milestones](../Projects/Telegram%20SRS%20Bot/MVP%20Milestones.md)
 - [Verification Gates](../Projects/Telegram%20SRS%20Bot/Verification%20Gates.md)
 - [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)
+- [System Flow and Architecture](./system-flow-and-architecture.md)

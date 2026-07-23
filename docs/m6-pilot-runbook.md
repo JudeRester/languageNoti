@@ -1,6 +1,6 @@
 # M6 Pilot Runbook
 
-Status: draft
+Status: active — M20 GO recorded; awaiting deliberate pilot Day 1
 
 ## Goal
 
@@ -35,7 +35,7 @@ npm run build
 npm test
 ```
 
-These commands pass in the current Linux workspace. Run them again from the intended clean pilot commit before M20; the current reference result is 151/151 tests, two applied migrations, and preflight `ok: true`.
+These commands pass in the current Linux workspace. The current reference result is 167/167 tests, six applied migrations, and preflight `ok: true`. Re-run proportional checks after executable-code, environment, bot, or database changes.
 
 Do not start a real pilot until these commands pass in the target runtime.
 
@@ -43,9 +43,11 @@ Do not start a real pilot until these commands pass in the target runtime.
 
 - `TELEGRAM_BOT_TOKEN` is present and points to the pilot bot.
 - `DATABASE_URL` points to the intended pilot database.
-- Default timezone is `Asia/Seoul` unless the pilot user changes it.
+- The approved pilot timezone is fixed to `Asia/Seoul`; timezone self-service is not implemented.
 - Allowed window is valid and does not cross midnight in v0.1.
 - `maxPingsPerDay` and `minPingIntervalMinutes` create at least one available send slot.
+- No prior-local-date batch remains `scheduled` or `sending` before `/resume`.
+- Planning follows the user's IANA timezone and finishes before the first allowed local slot.
 - Missing or malformed required env vars fail startup before any send attempt.
 
 ## Database Rehearsal
@@ -61,38 +63,39 @@ Dirty DB:
 
 - Restart with existing `scheduled`, `sent`, `failed`, and active/expired `review_sessions`.
 - Confirm already sent batches are not sent again.
+- Confirm prior-local-date scheduled batches cannot be claimed and receive an explicit preserved `skipped` disposition before pilot operation.
 - Confirm failed batches keep `attemptCount` and `lastError` evidence.
 - Confirm expired/completed review callbacks do not create duplicate answers.
 
 ## Pilot User Script
 
-Day 0:
+The original English add/remove/re-add and pause/resume script is completed qualification evidence from 2026-07-17. It is reference-only and must not be rerun as the current Day 0. The active profile now contains 12 manually confirmed German-to-Korean custom senses.
+
+Before the deliberately selected Day 1, while still paused, the user may confirm read-only state:
 
 ```text
-/start
-/add inevitable - impossible to avoid
-/add subtle - not obvious
-/add maintain - keep going
-/remove subtle
-/list
-/add subtle - not obvious
+/language
 /settings
-/settings n 12
-/settings window 09:00 21:00
-/settings pings 2
 /today
-/pause
+```
+
+After the operator confirms the correct commit, bot, database, `Asia/Seoul` local date, pre-09:00 cutoff, zero prior-date open batches, and sender risk 0, the user deliberately sends:
+
+```text
 /resume
 ```
 
-Run `/settings` changes before the first `plan:once`. Settings changes affect future planning and do not rewrite already scheduled messages.
+If the start is abandoned or any stop condition appears, send `/pause`. Do not add/remove seed content or change settings between planning and sending; settings changes affect future planning and do not rewrite already scheduled messages.
 
 Daily:
 
+- Plan before the first user-local allowed slot. If that cutoff is missed, record an inactive date rather than creating overdue catch-up batches.
 - Read exposure messages.
 - Optionally start the quick review from an exposure message.
 - Use `/today` once at the end of the day.
 - Use `/pause` and `/resume` if notifications feel too frequent.
+
+Operator timing follows [User-Local Planning and Timezone Policy](./timezone-planning-policy.md), not a server-day boundary.
 
 ## Pilot User Guide
 
@@ -124,7 +127,7 @@ You can pause at any time with /pause. After the pilot, you can ask the operator
 
 ## Evidence Checklist
 
-- `/start`, `/add`, `/remove`, `/list`, `/settings`, `/today`, `/pause`, `/resume` screenshots or logs
+- `/start`, `/add`, `/remove`, `/list`, `/settings`, `/language`, `/today`, `/pause`, `/resume` screenshots or logs
 - `M46-DAILY-PILOT-LOG.md` filled for each local date
 - `M46-FINAL-METRICS.md` filled after the pilot
 - `user_settings` snapshot after `/settings`
@@ -132,6 +135,7 @@ You can pause at any time with /pause. After the pilot, you can ask the operator
 - Exposure message screenshot or log
 - Review session screenshot or log
 - Duplicate send test result
+- due-batch count before every `send:once`; record all outcomes because the job can process up to 10 due batches
 - Duplicate callback test result
 - 7 daily state snapshots
 - Final metric summary

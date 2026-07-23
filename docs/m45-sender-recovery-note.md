@@ -48,6 +48,7 @@ Choose one:
 - mark batch failed manually after DB backup/evidence
 - manually correct DB to sent after delivery is proven
 - reschedule only after confirming no Telegram delivery happened
+- preserve and mark a prior-local-date attempt-0 batch `skipped` after backup when message id, sent timestamp, and exposure events are all absent
 - defer to code change before any further send
 
 Do not choose a resend path if Telegram delivery is uncertain.

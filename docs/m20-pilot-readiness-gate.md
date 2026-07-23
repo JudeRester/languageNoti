@@ -1,6 +1,8 @@
 # M20 Pilot Readiness Gate
 
-Status: draft
+Status: accepted for the fixed `Asia/Seoul` one-user manual pilot on 2026-07-23
+
+Latest decision: M42 Yellow, M20 GO. This does not approve recurring or multi-timezone operation; see [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
 
 ## Goal
 
@@ -35,7 +37,7 @@ Out of scope:
 - Advanced SRS scheduling
 - Multi-user operations
 - Payment, social features, leaderboard, or dashboard
-- Automated recurring cron beyond manually triggered `plan:once` and `send:once`, unless the operator explicitly accepts the extra risk
+- Automated recurring cron/systemd/worker operation. It remains prohibited until M33 is accepted with dated runtime evidence; operator risk acceptance alone is not sufficient.
 
 For the recurring scheduler decision, use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md).
 
@@ -143,9 +145,10 @@ Before first send:
 
 - Confirm the user's local date and allowed window.
 - Confirm active vocabulary count.
-- Run `npm run plan:once`.
+- Run `npm run plan:once` before the first user-local allowed slot. If that cutoff was missed, record an inactive date rather than creating overdue batches.
 - Inspect planned batches and daily state.
 - Run `./scripts/check-sender-state.sh`.
+- Confirm the currently due batch count exactly matches the notifications intended for this invocation. `send:once` can process up to 10 due batches.
 - Run `npm run send:once`.
 - Confirm Telegram message count.
 
@@ -174,16 +177,17 @@ Manual pilot launch:
 2. Load the pilot `.env`.
 3. Run the preflight commands.
 4. Start the bot process with the project dev/start command.
-5. Confirm `/start`, `/settings`, `/remove`, `/today`, `/pause`, and `/resume` work from the sandbox Telegram user.
-6. Run `npm run plan:once`.
-7. Inspect planned batches before sending.
-8. Run `./scripts/check-sender-state.sh`.
-9. Run `npm run send:once`.
-10. Confirm Telegram delivery and DB status.
+5. Confirm `/start`, `/settings`, `/remove`, `/language`, `/today`, `/pause`, and `/resume` work from the sandbox Telegram user or are covered by the accepted M42 Yellow evidence boundary.
+6. Confirm no prior-local-date batch remains `scheduled` or `sending`.
+7. Run `npm run plan:once` before the first allowed user-local slot.
+8. Inspect planned and due batch counts before sending.
+9. Run `./scripts/check-sender-state.sh`.
+10. Run `npm run send:once` only when the due count matches the intended sends.
+11. Confirm every Telegram delivery and DB status returned by the bounded run.
 
 Manual daily operation:
 
-- Prefer one explicit `plan:once` and one explicit `send:once` operation per day.
+- Use one explicit plan before the first user-local slot, then invoke `send:once` separately at each intended due slot after inspecting the due count.
 - Do not enable recurring cron for the pilot unless M33 is accepted with dated evidence.
 - Keep command output and DB evidence for each send day.
 

@@ -12,7 +12,7 @@ Prove that the implemented notification-learning loop is safe and usable for one
 - M7-M13 persistence and callback slices
 - Linux/Bash runtime and evidence tooling
 - PostgreSQL migration and application preflight
-- strict TypeScript build and 151 automated tests
+- strict TypeScript build and 167 automated tests
 - clean-commit `runtime-base` evidence
 
 ## Verification Progress
@@ -44,21 +44,21 @@ Exit: Gates C and D pass with no sender risk.
 
 Exit: Gates E and F pass.
 
-### Phase 4 — Readiness Decision (active)
+### Phase 4 — Readiness Decision (complete)
 
 - Gate G carryover/weak priority reconciled
 - M18 and M21 evidence reconciled
 - stop drill and data notice passed; no sender recovery required
-- M42 reviewed as Red
-- M20 recorded as no-go
-- recapture one clean manifest-backed plan/send/exposure/callback path before reconsideration
+- one clean manifest-backed real plan/send/exposure/callback path reconciled
+- M42 reviewed as Yellow with no immediate no-go item
+- project owner accepted M20 GO for one manually monitored `Asia/Seoul` user
 
 Exit: Gate G passes and Gate H is either explicit go or documented no-go.
 
-### Phase 5 — Seven-Day Pilot
+### Phase 5 — Seven-Day Pilot (authorized; Day 1 pending)
 
 - keep recurring scheduling disabled unless M33 is separately accepted
-- use the approved manual/operator path
+- use the approved user-local manual/operator path; plan before the first local slot and never catch-up burst
 - record M46 daily evidence
 - stop immediately on any Verification Gates stop condition
 

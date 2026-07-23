@@ -133,11 +133,13 @@ Deferred because v0.1 needs to prove the notification learning loop before payin
 ## Delivery Model
 
 1. Planner creates `exposure_batches` and ordered `exposure_batch_items`.
-2. Sender claims one due batch with an atomic status transition.
-3. Sender calls Telegram.
+2. The sender runner repeatedly claims the next due batch up to an explicit per-run cap; each claim uses an atomic status transition.
+3. For every claimed batch, the sender calls Telegram.
 4. On success, the batch is marked `sent`, `telegram_message_id` is stored, and exposure events are recorded.
 5. On failure, the batch records `attempt_count` and `last_error`.
 6. Review starts only from an exposure CTA and writes `review_sessions`, `review_session_items`, and `review_answers`.
+
+The current `send:once` job uses a cap of 10, so operators must inspect the due-batch count before invoking it. The command name does not guarantee one Telegram message.
 
 ## Required Verification
 

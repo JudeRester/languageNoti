@@ -1,6 +1,6 @@
 # M18 MVP Smoke Checklist
 
-Status: verified 2026-07-17 — split provenance requires M42 review
+Status: verified — same-commit qualification completed 2026-07-22; M42 Yellow and M20 GO accepted 2026-07-23
 
 ## Goal
 
@@ -10,7 +10,7 @@ Verify the current MVP loop end to end after Node.js, npm, PostgreSQL, and a Tel
 /start -> /add -> plan once -> send once -> exposure callback -> review answer -> next plan priority -> /today
 ```
 
-Verification record: `evidence/mvp-20260717-142442-m21-reconciliation/M18-RECONCILIATION.md`. The current pack passes the M21 `db-evidence` profile with zero required failures and references the earlier clean Telegram Gate B-G runs.
+Verification records: the original command reconciliation is `evidence/mvp-20260717-142442-m21-reconciliation/M18-RECONCILIATION.md`; the current qualification pack is `evidence/mvp-20260722-011927-de-ko-real-send`. The latter adds clean same-commit plan/send/exposure evidence, real positive Telegram callbacks, live-DB negative callback checks, and zero-required-failure audits. M42 explicitly accepted the remaining cross-run command evidence as Yellow.
 
 ## Required Runtime
 
@@ -63,7 +63,8 @@ Expected evidence:
 6. Re-add the removed word with `/add term - meaning` and confirm it returns to `/list`.
 7. Send `/settings` and confirm defaults are shown.
 8. Send `/settings n 12`, `/settings window 09:00 21:00`, and `/settings pings 2`.
-9. Send `/today` before planning.
+9. Send `/language` and confirm the active target/explanation profile.
+10. Send `/today` before planning.
 
 Expected DB evidence:
 
@@ -139,7 +140,8 @@ Expected DB evidence:
 
 1. Tap `Hint`.
 2. Tap one answer button: `I knew it`, `Not sure`, or `Show again`.
-3. Continue until summary or stop the session.
+3. Confirm the snapshotted meaning is revealed only after the answer.
+4. Tap `Next` and continue until summary or stop the session.
 
 Expected evidence:
 
@@ -181,7 +183,7 @@ Expected evidence:
 
 ## Remaining Release Scope
 
-- Complete the timed operator stop drill, M42 matrix, and M20 decision.
-- M42 must explicitly accept or reject the split commit provenance before M20.
+- Collect seven user-local dates of M46 evidence and final metrics after deliberate Day 1.
+- Keep the fixed-timezone manual scope; M20 GO does not approve M33 or multi-timezone operation.
 - There is no separate carryover/backlog history table.
 - Recurring cron scheduling is not part of this runbook.

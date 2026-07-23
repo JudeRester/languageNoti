@@ -1,6 +1,6 @@
 # Telegram SRS Bot
 
-Status: M0-M5, M7-M13, and the multilingual D-01-D-08 implementation are complete; M6 Pilot Readiness remains no-go.
+Status: M0-M5, M7-M13, and multilingual D-01-D-08 are complete; M20 GO authorizes the fixed-timezone one-user pilot, and M6 remains in progress until seven-day metrics are reviewed.
 
 Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 Review를 진행하는 PostgreSQL 기반 SRS 봇이다.
 
@@ -11,7 +11,7 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-07-20 against the live PostgreSQL schema and synthetic German canary
+Last verified: 2026-07-23 against the live PostgreSQL schema, real German Telegram evidence, and post-pause sender diagnostics
 
 | Track | Status |
 | --- | --- |
@@ -22,12 +22,12 @@ Last verified: 2026-07-20 against the live PostgreSQL schema and synthetic Germa
 | Database | PostgreSQL 16.14, six migrations applied, preflight `ok: true` |
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
-| Runtime evidence | clean-commit `runtime-base` audit passed locally |
-| Release decision | M42 Red; M20 explicit no-go on three manifest provenance failures |
+| Runtime evidence | clean same-commit plan/send/exposure/callback pack; all required audits pass |
+| Release decision | M42 Yellow; M20 GO for one manually monitored `Asia/Seoul` user |
 | Recurring scheduler | disabled; M33 decision pending |
-| Operator control | user active after explicit `/resume`; no batches; recurring scheduling disabled |
+| Operator control | user paused awaiting deliberate Day 1; prior-date batch reconciled; sender risk 0 |
 
-The functional loop, M21 database evidence, consent, and operator stop control are proven, but the project is not ready for a 1-user pilot. A new clean pack must provide manifest-backed plan/send/exposure/callback proof from one intended commit, bot, user, and database before M42/M20 can be reconsidered.
+The scoped pilot is authorized but has not started. The 2026-07-22 send is pre-gate evidence and does not count as a pilot day. Day 1 begins with the first post-GO exposure sent after the user deliberately resumes. This is not global scheduler readiness: planning remains a one-shot operator action tied to the pilot user's local date and must occur before the first local slot.
 
 ## Source of Truth
 
@@ -40,6 +40,7 @@ The functional loop, M21 database evidence, consent, and operator stop control a
 | How are documents organized? | [Documentation Index](./docs/README.md) |
 | What runtime is canonical? | [Linux Runtime Standard](./docs/linux-runtime-standard.md) |
 | How does the current system work? | [System Flow and Architecture](./docs/system-flow-and-architecture.md) |
+| What defines “day” across timezones? | [User-Local Planning and Timezone Policy](./docs/timezone-planning-policy.md) |
 | What changed in the multilingual rollout? | [Multilingual Rollout Record](./docs/multilingual-rollout-2026-07-20.md) |
 
 M14-M86 labels found in implementation logs are historical work-item IDs, not additional product milestones. They must not be used to report product completion.
@@ -124,7 +125,8 @@ export MULTILINGUAL_PROFILES_ENABLED=true
 - Use a clean commit for passing evidence.
 - Stop before sending if preflight, migration, build, tests, or sender-state checks fail.
 - Stop after any `sent_unrecorded` or `failed_unrecorded` result.
-- Do not start the pilot before M20 is explicitly go.
+- Operate only within the accepted M20 scope: one `Asia/Seoul` user, explicit local-time planning/sending, and daily evidence.
+- Keep the user paused outside a deliberately monitored pilot window.
 - Keep recurring scheduling disabled until M33 is accepted.
 
 ## Stack

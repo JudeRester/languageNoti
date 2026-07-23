@@ -4,9 +4,9 @@ Status: active
 
 ## Current Milestone
 
-**M6 Pilot Readiness is in progress and remains no-go.**
+**M6 is in progress: the scoped pilot is authorized, and seven-day execution/metrics have not started.**
 
-M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. Gates A-G, M18/M21, consent, and the stop drill pass. M42 is Red and M20 remains no-go on current-manifest provenance.
+M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. Gates A-H, M18/M21, consent, and stop control pass for one manually monitored `Asia/Seoul` user. M42 is Yellow and the project owner accepted M20 GO on 2026-07-23. Day 1 awaits a deliberate `/resume` and pre-09:00 KST plan.
 
 ## How To Read The Numbers
 
@@ -34,7 +34,7 @@ The original plan inserted persistence and callback slices as M7-M13 after defin
 | M11 | Review Persistence | complete | Gate F DB evidence passed |
 | M12 | Review Callback Wiring | complete | Gate F Telegram proof passed |
 | M13 | Exposure-To-Review Callback | complete | Gate E Telegram/DB proof passed |
-| M6 | Pilot Readiness | **in progress** | M20 explicit no-go; same-commit evidence required |
+| M6 | Pilot Readiness | **in progress** | M20 GO; seven-day M46 execution and final metrics pending |
 
 ## Product Capability Milestones
 
@@ -108,9 +108,11 @@ These slices are implemented and covered by automated tests. Their real Telegram
 Gates A-G passed
   -> M18 and M21 passed
   -> timed operator stop drill passed
-  -> M42 Red
-  -> M20 no-go
-  -> recapture same-commit manifest evidence before reconsideration
+  -> same-commit real send/callback evidence passed
+  -> M42 Yellow
+  -> M20 GO for one Asia/Seoul user
+  -> seven user-local dates of M46 evidence
+  -> M6 final continue / revise / stop decision
 ```
 
 See [Verification Gates](./Verification%20Gates.md) for pass conditions and [Next Runtime Steps](../../NEXT-RUNTIME-STEPS.md) for commands.

@@ -1,6 +1,6 @@
 # M33 Scheduler Readiness Decision
 
-Status: draft
+Status: draft — recurring scheduling remains no-go; M20 manual pilot GO does not accept M33
 
 ## Goal
 
@@ -40,6 +40,7 @@ The sender currently supports:
 - Skipping paused or blocked users during due batch claim.
 - Revalidating the batch learning date against the user's current local date at claim time.
 - Revalidating the user's current local time against current allowed-window settings at claim time.
+- Recomputing the current local-date sent count against the current max-pings/day setting at claim time.
 
 The sender currently does not support:
 
@@ -47,8 +48,9 @@ The sender currently does not support:
 - Scheduling a future retry from Telegram `retry_after`.
 - Recovering stale `sending` locks after process crash.
 - Reconciling the case where Telegram send succeeded but the process died before `markBatchSent`.
-- Recomputing max-pings/day limits at send time independently from the planned batch.
 - Running a recurring loop with operator rate controls.
+- Rejecting or rescheduling same-local-date slots created after their intended time.
+- Expiring prior-date scheduled rows automatically; they remain unclaimable and require an operator disposition.
 
 ## Recurring Scheduler Go Criteria
 
@@ -62,6 +64,8 @@ Recurring scheduling can be considered only after all items are true:
 - The operator can pause all sends within 10 minutes.
 - There is a written max loop frequency and max batches per run.
 - There is evidence that allowed-window is revalidated at send time and max-pings/day is enforced by planning.
+- The trigger selects planning eligibility per user-local date and never assumes one server or country day boundary.
+- Late planning, DST overlap/gap, timezone changes, and downtime catch-up have explicit policies and tests.
 - There is a stop procedure for repeated failures.
 
 ## Required Recurring Trigger Contract
@@ -127,14 +131,18 @@ Automatic retries are deferred because accidental duplicate Telegram messages ar
 
 ## Manual Pilot Procedure
 
-Daily pilot sending should remain:
+Daily pilot sending is user-local, not server-day based:
 
-1. Run `npm run plan:once`.
-2. Inspect planned batches.
-3. Run `npm run send:once`.
-4. Inspect sent, failed, and still-scheduled batches.
-5. Record duplicate-send check.
-6. Stop if any batch is stuck in `sending`, repeatedly `failed`, or inconsistent with Telegram evidence.
+1. Confirm the pilot user's IANA timezone and local date.
+2. Run `npm run plan:once` before that user's first allowed local slot. If the cutoff was missed, record an inactive date instead of creating overdue catch-up batches.
+3. Inspect planned local/UTC times and policy snapshots.
+4. Confirm the due count matches the intended sends. The current `send:once` job can drain up to 10 due batches.
+5. Run `npm run send:once` only at an intended due slot.
+6. Inspect sent, failed, skipped, and still-scheduled batches.
+7. Record duplicate-send and local-window checks.
+8. Stop if any batch is stuck in `sending`, repeatedly `failed`, or inconsistent with Telegram evidence.
+
+See [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
 
 ## Evidence Queries
 

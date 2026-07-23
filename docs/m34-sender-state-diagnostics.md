@@ -37,6 +37,7 @@ The script always uses host `psql` and `DATABASE_URL`. Docker is neither require
 - database identity
 - stale `sending` batches
 - recent failed and due scheduled batches
+- open `scheduled` or `sending` batches whose learning date is older than the user's current local date
 - duplicate Telegram message IDs and idempotency keys
 - item-count mismatches and sequence gaps
 - max-pings and allowed-window violations
@@ -48,6 +49,6 @@ The script always uses host `psql` and `DATABASE_URL`. Docker is neither require
 
 The script is read-only. It does not reset locks, reschedule batches, mutate send state, call Telegram, or prove runtime readiness by itself.
 
-Mutable current settings are authoritative for `scheduled` and `sending` rows. New `sent` rows are audited against the policy snapshot stored when they were planned. Legacy sent rows without a snapshot are listed for operator review but are not compared against current settings, because changing settings later must not rewrite historical policy.
+Mutable current settings are authoritative for `scheduled` and `sending` rows. Prior-user-local-date open rows are counted as risk even though the sender's claim guard cannot deliver them; they require an explicit preserved disposition before pilot operation. New `sent` rows are audited against the policy snapshot stored when they were planned. Legacy sent rows without a snapshot are listed for operator review but are not compared against current settings, because changing settings later must not rewrite historical policy.
 
 If it reports risk, preserve the report and follow M33/M45 before retrying.

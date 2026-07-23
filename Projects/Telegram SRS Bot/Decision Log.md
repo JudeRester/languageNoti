@@ -1,5 +1,21 @@
 # Decision Log
 
+## 2026-07-23 scoped M20 GO and user-local planning decision
+
+### Decision: authorize one fixed-timezone manual pilot; do not claim global scheduler readiness
+
+After a clean same-commit real Telegram plan/send/exposure/callback run, DB reconciliation, pause-guard check, and review-only audit, M42 is Yellow with no immediate no-go item. The owner accepted the documented cautions and authorized M20 GO for one Telegram user over seven `Asia/Seoul` local dates.
+
+- The 2026-07-22 send is gate evidence, not pilot Day 1.
+- The user remains paused until a deliberate future start.
+- Planning must finish before the first allowed user-local slot. A missed cutoff becomes an inactive date, not an overdue catch-up send.
+- Sending remains explicit at each intended due slot; recurring scheduling remains no-go under M33.
+- The undelivered prior-date batch had attempt count 0, no Telegram id, and no events. After a verified backup it was preserved as `skipped(expired_learning_date)`; sender-state risk returned to zero.
+- Country is not a scheduling key. User IANA timezone, local date/window, and UTC execution instants are separate concerns.
+- Public, multi-user, multi-timezone, DST/timezone-change, and recurring-coordinator readiness remain pending.
+
+The operational contract is documented in `docs/timezone-planning-policy.md` and `NEXT-RUNTIME-STEPS.md`.
+
 ## 2026-07-20 multilingual learning rollout
 
 ### Decision: deploy the additive profile schema and keep the real pilot paused

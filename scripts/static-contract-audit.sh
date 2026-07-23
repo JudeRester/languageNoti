@@ -59,6 +59,7 @@ required_files=(
   NEXT-RUNTIME-STEPS.md
   docs/README.md
   docs/linux-runtime-standard.md
+  docs/timezone-planning-policy.md
   docs/postgresql-account-setup.md
   "Projects/Telegram SRS Bot/README.md"
   "Projects/Telegram SRS Bot/MVP Milestones.md"
@@ -91,6 +92,8 @@ check_pattern "sender unrecorded success" src/exposure/sender.ts 'status: "sent_
 check_pattern "sender unrecorded failure" src/exposure/sender.ts 'status: "failed_unrecorded"' "Unrecorded failed sends remain explicit stop outcomes."
 check_pattern "sender settings join" src/exposure/prisma-sender-repository.ts 'INNER JOIN user_settings' "Due-batch claims re-read current user settings."
 check_pattern "sender local date guard" src/exposure/prisma-sender-repository.ts 'exposure_batches\.learning_date.*AT TIME ZONE users\.timezone' "Due-batch claims reject stale local learning dates."
+check_pattern "sender prior local date diagnostic" scripts/check-sender-state.sh 'prior_local_date_open_batches' "Sender diagnostics expose open batches from a prior user-local date."
+check_pattern "sender prior local date risk count" scripts/check-sender-state.sh "b\\.status in \\('scheduled', 'sending'\\).*b\\.learning_date <" "Prior-user-local-date open batches contribute to --fail-on-risk."
 check_pattern "sender window start guard" src/exposure/prisma-sender-repository.ts 'allowed_window_start::time' "Due-batch claims enforce the current local window start."
 check_pattern "sender window end guard" src/exposure/prisma-sender-repository.ts 'allowed_window_end::time' "Due-batch claims enforce the current local window end."
 check_pattern "sender max pings guard" src/exposure/prisma-sender-repository.ts 'sent_batches\.status.*sent' "Due-batch claims recheck current max pings."
@@ -104,7 +107,8 @@ check_pattern "runtime decision" "Projects/Telegram SRS Bot/Decision Log.md" '20
 check_pattern "verification docker optional" "Projects/Telegram SRS Bot/Verification Gates.md" 'Docker is optional' "Verification gates do not require Docker."
 check_pattern "documentation authority index" docs/README.md 'Authority Order' "The documentation index defines source-of-truth precedence."
 check_pattern "milestone numbering model" "Projects/Telegram SRS Bot/MVP Milestones.md" 'M14-M86: historical work-item IDs' "Product milestones are separated from historical work-item IDs."
-check_pattern "current release milestone" docs/m38-mvp-readiness-snapshot.md 'M6 Pilot Readiness is no-go' "The readiness snapshot identifies M6 as the active no-go release milestone."
+check_pattern "current release milestone" docs/m38-mvp-readiness-snapshot.md 'M42 is Yellow.*M20 GO' "The readiness snapshot records scoped M20 GO while M6 remains pending pilot metrics."
+check_pattern "user-local planning policy" docs/timezone-planning-policy.md 'There is no product-wide or country-wide.*start of day' "Planning is defined per user IANA timezone rather than a server or country day."
 check_pattern "review size contract" "Projects/Telegram SRS Bot/MVP Spec.md" '기본/최대 세션은 v0.1에서 3개' "The product spec keeps the exposure-sourced Review size at three items."
 check_pattern "psql url derivation" scripts/lib/common.sh 'PSQL_DATABASE_URL' "Bash env loading derives a psql-compatible connection URL."
 check_pattern "database role template" .env.example 'language_noti_app:replace-me' "The env template uses a dedicated application role placeholder."
