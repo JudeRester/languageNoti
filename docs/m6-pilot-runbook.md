@@ -1,6 +1,6 @@
 # M6 Pilot Runbook
 
-Status: active — M20 GO recorded; Day 1 started 2026-07-23 KST
+Status: active — July run closed incomplete; separately bounded restart authorized 2026-08-19
 
 ## Goal
 
@@ -35,7 +35,7 @@ npm run build
 npm test
 ```
 
-These commands pass in the current Linux workspace. The current reference result is 176/176 tests, six applied migrations, and preflight `ok: true`. Re-run proportional checks after executable-code, environment, bot, or database changes.
+These commands pass in the current Linux workspace. The 2026-08-19 restart reference is 176/176 tests, six applied migrations, preflight `ok: true`, and a static contract audit with zero failures and warnings. Re-run proportional checks after executable-code, environment, bot, or database changes.
 
 Do not start a real pilot until these commands pass in the target runtime.
 
@@ -70,6 +70,8 @@ Dirty DB:
 ## Pilot User Script
 
 The original English add/remove/re-add and pause/resume script is completed qualification evidence from 2026-07-17. It is reference-only and must not be rerun as the current Day 0. The active profile now contains 12 manually confirmed German-to-Korean custom senses.
+
+The 2026-07-23 pilot stopped after one represented date and is historical incomplete evidence. The owner authorized a new run in the operator session on 2026-08-19 after that boundary was explained. Keep a separate evidence folder and metric range. A planned-only date is not Day 1; Day 1 is the first local date with an actual post-restart exposure send.
 
 Before a later pilot date, the user may confirm read-only state regardless of current notification eligibility:
 

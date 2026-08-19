@@ -2,13 +2,13 @@
 
 Status: current
 
-Last verified: 2026-07-23
+Last verified: 2026-08-19
 
 ## Decision
 
 M42 is Yellow and the project owner accepted M20 GO for one manually monitored, fixed-`Asia/Seoul`, seven-local-date Telegram pilot. Gate H readiness passes for that scope. M6 remains in progress until M46 daily evidence and final metrics are reviewed.
 
-The pilot started on 2026-07-23 KST. Day 1 sent one six-item batch at 18:30; the post-send state was exposed 6, reviewed 0, carryover 6, backlog 0, with zero open/due batches and sender-state risk zero. The user remained active, bot polling was available, and recurring planning/sending remained disabled.
+The 2026-07-23 run stopped after one represented date and is now classified as incomplete historical evidence. The owner authorized a separately bounded restart on 2026-08-19. Fresh preflight, build, 176/176 tests, static audit, database/bot identity checks, and sender diagnostics passed. At 16:37 KST one 18:30 sequence-2 batch was planned with six items and six carryover; the date becomes restart Day 1 only after an actual send. The user is active and recurring planning/sending remains disabled.
 
 This decision is not approval for public, multi-user, multi-timezone, or recurring-scheduler operation.
 
@@ -45,8 +45,8 @@ This decision is not approval for public, multi-user, multi-timezone, or recurri
 
 ## Pending
 
-- pilot user remains active or sends `/resume` once if paused, then an operator plans while at least one configured future slot remains
-- seven local dates of M46 daily evidence and final metrics
+- due-time validation and guarded send of the planned 2026-08-19 18:30 candidate batch; do not send early
+- seven separately bounded restart local dates of M46 daily evidence and final metrics, starting from the first actual send
 - external human review and a new approved corpus release before corpus-backed German-Korean content is displayed
 - timezone self-service, DST/timezone-change policy, and a user-local recurring coordinator before multi-timezone rollout
 - M33 acceptance before any cron/systemd/worker scheduling

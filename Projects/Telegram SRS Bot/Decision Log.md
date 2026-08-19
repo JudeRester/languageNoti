@@ -1,5 +1,20 @@
 # Decision Log
 
+## 2026-08-19 interrupted-pilot closure and restart authorization
+
+### Decision: close the July run as incomplete and start a separately bounded seven-local-date run
+
+The 2026-07-23 run stopped after one represented local date. It is preserved as an incomplete pilot and is not combined with the restarted run's seven-day metrics. After the interruption and restart recommendation were explained, the owner replied `다음 단계 진행` in the operator session; this is the explicit authorization to restart under the same one-user data notice and fixed-`Asia/Seoul` M20 scope.
+
+- A restarted run gets a separate evidence folder and metric boundary.
+- Its Day 1 is the first local date with an actual post-restart Telegram exposure send, not merely a planning date.
+- On 2026-08-19 at 16:37 KST, the elapsed 16:00 slot was discarded and only canonical sequence 2 at 18:30 was planned: six `de -> ko` custom senses and six carryover, with no catch-up.
+- Before planning, PostgreSQL, six migrations, preflight, the running bot token, Telegram bot identity, active user/profile settings, and sender state were rechecked. Build, 176/176 tests, and the static contract audit also passed on commit `b43983a`.
+- Sending remains a separate due-time decision. The planning row does not make 2026-08-19 Day 1 and does not authorize an early send.
+- Recurring scheduling, automatic retry, multi-timezone rollout, and unreviewed corpus display remain out of scope.
+
+The July evidence remains historical. Restart metrics must use the new run boundary and must not count the 2026-07-22 qualification activity or 2026-07-23 incomplete-run activity.
+
 ## 2026-07-23 future-slot planning supersession
 
 ### Decision: the allowed-window start is not a planning cutoff

@@ -1,14 +1,20 @@
 # M46 Pilot Daily Evidence
 
-Status: active — M20 GO recorded; Day 1 started 2026-07-23 KST
+Status: active — July run incomplete; separately bounded restart authorized 2026-08-19
 
 ## Purpose
 
 Capture the 7-day pilot operation in a repeatable daily log and final metric summary.
 
-M20 is `go` for one manually monitored `Asia/Seoul` user. The 2026-07-22 qualification send is excluded. Day 1 is the first local date with a post-GO sent exposure after active-status confirmation, future-slot planning, due-count inspection, and sender-state review.
+M20 is `go` for one manually monitored `Asia/Seoul` user. Day 1 is the first local date with a sent exposure inside the specific run boundary after active-status confirmation, future-slot planning, due-count inspection, and sender-state review. Planning without a send does not establish Day 1.
 
-Current Day 1 aggregate: one six-item batch sent at 18:30 KST, exposed 6, reviewed 0, carryover 6, backlog 0, failed 0, and sender risk 0. Review remains optional and no Review session had started at the last check.
+## Run Boundaries
+
+- Qualification: 2026-07-22; excluded from all M46 pilot metrics.
+- Incomplete July run: 2026-07-23 only; six sent and six later opened, zero reviewed, carryover six, backlog zero. Preserve as historical evidence but do not combine it with restart metrics.
+- Restart: authorized in the operator session on 2026-08-19. Evidence folder: `evidence/mvp-20260819-073815-m6-restart-20260819` (local and ignored by Git). On the candidate date, planning at 16:37 KST excluded one elapsed slot and scheduled six items at 18:30 with carryover six. Set restart Day 1 only after an actual send.
+
+Restart final metrics must filter to the new run's represented local dates and must not include qualification or incomplete-run rows.
 
 ## Evidence Files
 

@@ -11,24 +11,24 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-07-23 against the live PostgreSQL schema, real German Telegram evidence, and post-pause sender diagnostics
+Last verified: 2026-08-19 against the live PostgreSQL schema, Telegram bot identity, fresh build/tests, and sender diagnostics
 
 | Track | Status |
 | --- | --- |
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
 | Release milestone | M6 Pilot Readiness in progress |
 | MVP functional gates | Gates A-G passed |
-| Automated verification | build passed; 176/176 tests passed |
+| Automated verification | 2026-08-19 build passed; 176/176 tests passed; static audit 0 failures/0 warnings |
 | Database | PostgreSQL 16.14, six migrations applied, preflight `ok: true` |
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
 | Runtime evidence | clean same-commit plan/send/exposure/callback pack; all required audits pass |
 | Release decision | M42 Yellow; M20 GO for one manually monitored `Asia/Seoul` user |
 | Recurring scheduler | disabled; M33 decision pending |
-| Pilot execution | Day 1 started on 2026-07-23 KST: one six-item batch sent at 18:30, no Review session yet |
-| Operator control | user active; zero open/due batches and sender risk 0 after the Day 1 send |
+| Pilot execution | July run closed incomplete after one date; restart authorized on 2026-08-19, with one 18:30 candidate batch planned |
+| Operator control | user active; restart preflight passed; sender risk 0; planned batch is not Day 1 until actually sent |
 
-The scoped pilot started on 2026-07-23 KST. The 2026-07-22 send remains pre-gate evidence and does not count as a pilot day. Planning is a one-shot operator action tied to the user's local date and configurable allowed window: slots at or before the planning instant are excluded, while later canonical slots keep their original time and sequence.
+The first scoped run started on 2026-07-23 KST and stopped after one represented date; it is retained as incomplete historical evidence and is excluded from restart metrics. A separately bounded restart was authorized in the operator session on 2026-08-19. That date becomes restart Day 1 only if its planned 18:30 exposure is actually sent. Planning remains a one-shot operator action tied to the user's local date and configurable allowed window: slots at or before the planning instant are excluded, while later canonical slots keep their original time and sequence.
 
 ## Source of Truth
 
