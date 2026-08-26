@@ -11,10 +11,10 @@ Last verified: 2026-08-26
 | Item | Current state |
 | --- | --- |
 | Runtime | Ubuntu/Linux, Bash, Node.js 22 |
-| Application | long-polling Grammy bot implemented; process absent at the 2026-08-26 check |
+| Application | long-polling Grammy bot active under `language-noti-bot.service`; enabled, zero restarts |
 | Database | host PostgreSQL 16; Docker optional |
-| Scheduling | recurring scheduler disabled; operator runs one-shot jobs |
-| Release gate | M42 Yellow; M20 GO for one fixed-`Asia/Seoul` user |
+| Scheduling | recurring scheduler disabled; no planner/sender timer exists |
+| Release gate | restart result `incomplete/revise`; former manual M20 GO suspended |
 | User | active; restart run closed incomplete/revise |
 | Notification window | Asia/Seoul; user-configured, current snapshot 16:00-21:00; maximum 2 pings/day |
 | Active profile | `de -> ko`, revision 3, 12 manual/custom senses |
@@ -74,6 +74,7 @@ flowchart LR
         USER[Telegram user]
         API[Telegram Bot API]
     end
+        UNIT[systemd user service<br/>polling only]
 
     subgraph Runtime["languageNoti Node.js runtime"]
         BOT[Grammy bot<br/>long polling]
@@ -109,6 +110,7 @@ flowchart LR
     USER <--> API
     API <--> BOT
     BOT --> CMD
+    UNIT --> BOT
     BOT --> EXCB
     BOT --> REV
     CMD --> REPOS
@@ -188,7 +190,7 @@ The current German-Korean release is available for internal audit and synthetic 
 
 No. The German-to-Korean profile is active at revision 3 and owns 12 manually confirmed custom senses. The earlier same-day activation procedure is complete and must not be repeated.
 
-The user remained active at the 2026-08-26 check, but no polling process was running and no operation evidence exists after the successful 2026-08-19 send. `/pause` and `/resume` remain persistent opt-out/opt-in controls, not daily scheduling commands. Do not plan another pilot date until polling persistence and the seven-date operating model are resolved.
+The user remained active at the 2026-08-26 check. Command/callback polling was then restored with a systemd user service, without any planner/sender timer; no operation evidence exists after the successful 2026-08-19 send. `/pause` and `/resume` remain persistent opt-out/opt-in controls, not daily scheduling commands. Do not plan another pilot date until the seven-date operating model is resolved.
 
 ```mermaid
 flowchart TD

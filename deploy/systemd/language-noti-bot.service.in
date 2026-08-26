@@ -1,0 +1,25 @@
+[Unit]
+Description=Language Noti Telegram polling bot
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO_ROOT@
+Environment=LANGUAGE_NOTI_ENV_FILE=@REPO_ROOT@/.env
+Environment=MULTILINGUAL_PROFILES_ENABLED=true
+ExecStart=/usr/bin/bash @REPO_ROOT@/scripts/run-bot-service.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+# This unit starts Telegram long polling only. It contains no planner or sender command.
+
+[Install]
+WantedBy=default.target

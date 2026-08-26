@@ -55,6 +55,10 @@ required_files=(
   src/scheduler/daily-planner-runner.ts
   src/exposure/sender.ts
   src/exposure/prisma-sender-repository.ts
+  deploy/systemd/language-noti-bot.service.in
+  docs/bot-polling-service.md
+  scripts/run-bot-service.sh
+  scripts/install-bot-service.sh
   src/review/prisma-review-repository.ts
   README.md
   NEXT-RUNTIME-STEPS.md
@@ -143,6 +147,11 @@ while IFS= read -r -d '' path; do
 done < <(find scripts -type f -name '*.sh' -print0)
 if [[ "$shell_ok" == true ]]; then
   add_check "bash syntax" true syntax "All Bash scripts pass bash -n."
+check_pattern "polling service entrypoint" deploy/systemd/language-noti-bot.service.in 'ExecStart=/usr/bin/bash @REPO_ROOT@/scripts/run-bot-service\.sh' "The user service starts the polling-only runner."
+check_pattern "polling service restart" deploy/systemd/language-noti-bot.service.in 'Restart=on-failure' "Unexpected polling exits are restarted."
+check_pattern "polling service no planner" scripts/install-bot-service.sh 'plan:once\|send:once\|exposure:once' "The installer rejects recurring or one-shot exposure commands in the rendered unit."
+check_pattern "polling runner main only" scripts/run-bot-service.sh 'exec npm run bot:poll' "The service runner executes only the Telegram polling entrypoint."
+check_pattern "polling boundary documented" docs/bot-polling-service.md 'does not approve M33' "Polling persistence is separated from recurring planning and sending approval."
 else
   add_check "bash syntax" false syntax-error "At least one Bash script failed bash -n." true "Fix Bash syntax errors."
 fi

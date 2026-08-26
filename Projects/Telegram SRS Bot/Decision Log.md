@@ -1,5 +1,21 @@
 # Decision Log
 
+## 2026-08-26 polling-only service recovery
+
+### Decision: persist command/callback polling independently from exposure scheduling
+
+Install `language-noti-bot.service` as a systemd user service that runs only the explicit `bot:poll` entrypoint. The unit may restart failed Telegram long polling, but it must not contain a planner, sender, exposure job, or timer.
+
+- The service is enabled and active with zero unexpected restarts.
+- The running process uses the current protected `.env` token; credentials are not copied into the unit.
+- Build, 176/176 tests, preflight, static audit, and systemd unit verification pass.
+- Sender diagnostics report zero risk.
+- No exposure batch, daily state, or exposure event was created after the service was first started.
+- No Language Noti planner/sender timer exists.
+- `Linger=no`: the service survives terminal closure while the user manager lives, but post-logout or pre-login reboot operation is not guaranteed.
+- The installer does not enable linger. That remains a separate host-administration decision.
+- Polling recovery does not reopen the closed pilot, authorize another send, or accept M33.
+
 ## 2026-08-26 restarted-pilot closure
 
 ### Decision: close the 2026-08-19 through 2026-08-25 run as incomplete and revise

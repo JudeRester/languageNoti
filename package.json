@@ -9,7 +9,10 @@
   },
   "scripts": {
     "dev": "tsx src/main.ts",
+    "bot:poll": "tsx src/main.ts",
     "diagnostics": "bash ./scripts/preflight-diagnostics.sh",
+    "bot:service:install": "bash ./scripts/install-bot-service.sh",
+    "bot:service:status": "systemctl --user status --no-pager language-noti-bot.service",
     "static:audit": "bash ./scripts/static-contract-audit.sh",
     "evidence:precheck": "bash ./scripts/runtime-evidence-precheck.sh",
     "preflight": "tsx src/jobs/preflight.ts",

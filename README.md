@@ -11,14 +11,14 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-08-26 against the live PostgreSQL schema, Telegram bot identity, and restart-run reconciliation
+Last verified: 2026-08-26 against the live PostgreSQL schema, Telegram bot identity, restart-run reconciliation, and active polling service
 
 | Track | Status |
 | --- | --- |
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
 | Release milestone | M6 Pilot Readiness in progress |
 | MVP functional gates | Gates A-G passed |
-| Automated verification | 2026-08-19 build passed; 176/176 tests passed; static audit 0 failures/0 warnings |
+| Automated verification | 2026-08-26 build passed; 176/176 tests passed; static audit 0 failures/0 warnings; systemd unit verified |
 | Database | PostgreSQL 16.14, six migrations applied, preflight `ok: true` |
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
@@ -26,7 +26,7 @@ Last verified: 2026-08-26 against the live PostgreSQL schema, Telegram bot ident
 | Release decision | restart run result: revise; former manual M20 GO suspended for another run |
 | Recurring scheduler | disabled; M33 decision pending |
 | Pilot execution | 2026-08-19–25 boundary closed incomplete: one successful represented date; six dates have no evidence |
-| Operator control | user active; zero open/due/failed sender rows; polling process absent at the 2026-08-26 check |
+| Operator control | user active; polling user service enabled/active with zero restarts; no planner/sender timer |
 
 The first scoped run started on 2026-07-23 KST and stopped after one date. A separately bounded 2026-08-19 through 2026-08-25 run delivered one six-item batch on Day 1, but 2026-08-20 through 2026-08-25 have no evidence and cannot be represented retroactively. That run is closed as `incomplete/revise`. No new exposure run is authorized until polling lifetime and daily-operation coverage are durable; recurring planning and sending still require M33.
 
@@ -83,6 +83,15 @@ Run repository and environment diagnostics:
 ./scripts/static-contract-audit.sh
 ./scripts/runtime-evidence-precheck.sh
 ```
+
+Keep Telegram command and callback polling active with the systemd user service:
+
+```bash
+npm run bot:service:install
+systemctl --user is-active language-noti-bot.service
+```
+
+This installs no planner, sender, or timer. See [Telegram Bot Polling Service](./docs/bot-polling-service.md) for operation and the optional linger boundary.
 
 ## Implemented Surface
 

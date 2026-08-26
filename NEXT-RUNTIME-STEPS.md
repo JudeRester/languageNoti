@@ -10,7 +10,7 @@ Docker is optional. Use the configured PostgreSQL database through `DATABASE_URL
 
 ## 0. Scope And Stop Rules
 
-The GO decision authorizes:
+The former GO decision authorized the now-closed run's:
 
 - one Telegram pilot user;
 - seven user-local pilot dates;
@@ -18,7 +18,7 @@ The GO decision authorizes:
 - reviewed manual/custom German-to-Korean senses;
 - explicit `plan:once` and `send:once` operations with daily M46 evidence.
 
-It does not authorize recurring scheduling, multi-timezone/public operation, unreviewed corpus display, automatic retries, or catch-up bursts.
+No new exposure run is currently authorized. The former decision did not and still does not authorize recurring scheduling, multi-timezone/public operation, unreviewed corpus display, automatic send retries, or catch-up bursts.
 
 Do not plan or send when:
 
@@ -43,14 +43,15 @@ Do not plan or send when:
 - The remaining 2026-07-22 attempt-0 batch was backed up and marked `skipped(expired_learning_date)` on 2026-07-23. It was never delivered and has no exposure events.
 - Sender diagnostics after reconciliation: all risk sections empty.
 - Shadow corpus: internal only; user display remains blocked.
-- Bot polling: running for commands and callbacks.
+- Bot polling: `language-noti-bot.service` enabled and active for commands/callbacks; zero restarts at verification.
 - Recurring planner/sender: disabled.
+- User-manager boundary: `Linger=no`; terminal closure is covered while the user manager remains active, but post-logout/reboot startup is not guaranteed.
 
 The 2026-07-22 qualification activity and 2026-07-23 incomplete-run activity are excluded from the closed restart-run metrics.
 
 ## 2. Before Any New Pilot Run
 
-Do not run `plan:once`, `send:once`, or `exposure:once` for a new pilot date yet. First restore durable command/callback polling, preserve recurring planner/sender disablement, and choose one of:
+Do not run `plan:once`, `send:once`, or `exposure:once` for a new pilot date yet. Command/callback polling is restored without a timer; preserve recurring planner/sender disablement and choose one of:
 
 - documented daily operator coverage for every intended local date; or
 - implementation and acceptance of M33 before recurring planning/sending.
@@ -133,7 +134,7 @@ On any stop trigger:
 
 There is no universal “start of day.” The pilot procedure is tied to the user's IANA timezone. Public/multi-timezone operation requires a recurring coordinator that plans per user-local horizon, defines DST/timezone-change behavior, and rejects late catch-up bursts.
 
-M20 GO does not accept M33. See [User-Local Planning and Timezone Policy](./docs/timezone-planning-policy.md) and [M33 Scheduler Readiness Decision](./docs/m33-scheduler-readiness-decision.md).
+The former M20 GO did not accept M33, and its run is now closed. See [User-Local Planning and Timezone Policy](./docs/timezone-planning-policy.md) and [M33 Scheduler Readiness Decision](./docs/m33-scheduler-readiness-decision.md).
 
 ## Reference
 
