@@ -32,6 +32,7 @@ Status: active
 - [M42 Operator Decision Matrix](./m42-pre-m20-operator-decision-matrix.md)
 - [M44 Operator Stop Drill](./m44-operator-stop-drill.md)
 - [M45 Sender Recovery Note](./m45-sender-recovery-note.md)
+- [Pilot Run Closure — 2026-08-19](./pilot-run-closure-2026-08-19.md)
 - [M46 Pilot Daily Evidence](./m46-pilot-daily-evidence.md)
 - [M6 Pilot Runbook](./m6-pilot-runbook.md)
 - [Multilingual Rollout Record](./multilingual-rollout-2026-07-20.md)

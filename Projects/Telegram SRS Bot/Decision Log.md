@@ -1,5 +1,19 @@
 # Decision Log
 
+## 2026-08-26 restarted-pilot closure
+
+### Decision: close the 2026-08-19 through 2026-08-25 run as incomplete and revise
+
+The guarded 2026-08-19 sequence-2 send passed every due-time check and delivered six German-to-Korean custom senses once. No batch, daily-state, Review, or operator evidence exists for 2026-08-20 through 2026-08-25. Those six dates remain unrepresented; their activity and the polling-process stop time must not be invented retroactively.
+
+- Delivery correctness on the one represented date passed: one batch, six exposure events, zero failed/unrecorded/duplicate/window/max-pings violations.
+- Product engagement was not demonstrated: zero opened events, Review sessions, or answers were recorded for the run.
+- Only one of seven intended dates is represented, and the M6 minimum of four exposure dates failed.
+- Final user feedback is missing, so the M46 completion evidence is incomplete.
+- The result is `revise`: do not start another manually monitored run under the same operating arrangement.
+- M20's former manual GO is suspended for a new run until polling persistence and either daily operator coverage or an accepted M33 coordinator path are documented and verified.
+- Persistent Telegram command/callback polling is infrastructure, not authorization for recurring planning or sending. It may be restored independently while recurring planner/sender jobs remain disabled.
+
 ## 2026-08-19 interrupted-pilot closure and restart authorization
 
 ### Decision: close the July run as incomplete and start a separately bounded seven-local-date run

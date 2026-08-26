@@ -1,6 +1,6 @@
 # Telegram SRS Bot
 
-Status: M0-M5, M7-M13, and multilingual D-01-D-08 are complete; M20 GO authorizes the fixed-timezone one-user pilot, and M6 remains in progress until seven-day metrics are reviewed.
+Status: M0-M5, M7-M13, and multilingual D-01-D-08 are complete; the second one-user run closed incomplete after one represented date, and M6 remains incomplete.
 
 Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 Review를 진행하는 PostgreSQL 기반 SRS 봇이다.
 
@@ -11,7 +11,7 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-08-19 against the live PostgreSQL schema, Telegram bot identity, fresh build/tests, and sender diagnostics
+Last verified: 2026-08-26 against the live PostgreSQL schema, Telegram bot identity, and restart-run reconciliation
 
 | Track | Status |
 | --- | --- |
@@ -23,12 +23,12 @@ Last verified: 2026-08-19 against the live PostgreSQL schema, Telegram bot ident
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
 | Runtime evidence | clean same-commit plan/send/exposure/callback pack; all required audits pass |
-| Release decision | M42 Yellow; M20 GO for one manually monitored `Asia/Seoul` user |
+| Release decision | restart run result: revise; former manual M20 GO suspended for another run |
 | Recurring scheduler | disabled; M33 decision pending |
-| Pilot execution | July run closed incomplete after one date; restart authorized on 2026-08-19, with one 18:30 candidate batch planned |
-| Operator control | user active; restart preflight passed; sender risk 0; planned batch is not Day 1 until actually sent |
+| Pilot execution | 2026-08-19–25 boundary closed incomplete: one successful represented date; six dates have no evidence |
+| Operator control | user active; zero open/due/failed sender rows; polling process absent at the 2026-08-26 check |
 
-The first scoped run started on 2026-07-23 KST and stopped after one represented date; it is retained as incomplete historical evidence and is excluded from restart metrics. A separately bounded restart was authorized in the operator session on 2026-08-19. That date becomes restart Day 1 only if its planned 18:30 exposure is actually sent. Planning remains a one-shot operator action tied to the user's local date and configurable allowed window: slots at or before the planning instant are excluded, while later canonical slots keep their original time and sequence.
+The first scoped run started on 2026-07-23 KST and stopped after one date. A separately bounded 2026-08-19 through 2026-08-25 run delivered one six-item batch on Day 1, but 2026-08-20 through 2026-08-25 have no evidence and cannot be represented retroactively. That run is closed as `incomplete/revise`. No new exposure run is authorized until polling lifetime and daily-operation coverage are durable; recurring planning and sending still require M33.
 
 ## Source of Truth
 

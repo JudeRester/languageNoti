@@ -1,6 +1,6 @@
 # M6 Pilot Runbook
 
-Status: active — July run closed incomplete; separately bounded restart authorized 2026-08-19
+Status: revise — the 2026-08-19 through 2026-08-25 run has one represented date; M6 remains incomplete
 
 ## Goal
 
@@ -71,7 +71,9 @@ Dirty DB:
 
 The original English add/remove/re-add and pause/resume script is completed qualification evidence from 2026-07-17. It is reference-only and must not be rerun as the current Day 0. The active profile now contains 12 manually confirmed German-to-Korean custom senses.
 
-The 2026-07-23 pilot stopped after one represented date and is historical incomplete evidence. The owner authorized a new run in the operator session on 2026-08-19 after that boundary was explained. Keep a separate evidence folder and metric range. A planned-only date is not Day 1; Day 1 is the first local date with an actual post-restart exposure send.
+The 2026-07-23 pilot stopped after one represented date and is historical incomplete evidence. The separately bounded 2026-08-19 through 2026-08-25 run sent six items on Day 1, but Days 2-7 have no evidence and cannot be represented retroactively. It is closed as `incomplete/revise`; do not begin another run until command/callback polling is durable and all intended dates have an explicit operating owner or M33 is accepted.
+
+The 2026-08-19 send itself passed due-count, sender-risk, idempotency, message-recording, exposure-row, allowed-window, and max-pings checks. The run failed continuity and engagement evidence, not single-send correctness.
 
 Before a later pilot date, the user may confirm read-only state regardless of current notification eligibility:
 

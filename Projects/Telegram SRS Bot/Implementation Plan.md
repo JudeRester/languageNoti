@@ -55,7 +55,7 @@ Exit: Gates E and F pass.
 
 Exit: Gate G passes and Gate H is either explicit go or documented no-go.
 
-### Phase 5 — Seven-Day Pilot (in progress; July run incomplete, restart authorized 2026-08-19)
+### Phase 5 — Seven-Day Pilot (revise; 2026-08-19–25 boundary has one represented date)
 
 - keep recurring scheduling disabled unless M33 is separately accepted
 - use the approved user-local manual/operator path; plan only canonical slots strictly after the captured planning instant and never create a catch-up burst

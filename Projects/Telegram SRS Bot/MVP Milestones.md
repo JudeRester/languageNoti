@@ -4,9 +4,9 @@ Status: active
 
 ## Current Milestone
 
-**M6 is in progress: the July run stopped after one date, and a separately bounded restart was authorized on 2026-08-19.**
+**M6 is incomplete: the 2026-08-19 through 2026-08-25 run closed incomplete/revise with one represented exposure date.**
 
-M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. Gates A-H, M18/M21, consent, and stop control pass for one manually monitored `Asia/Seoul` user. M42 is Yellow and M20 GO remains scoped to manual operation. Fresh restart checks passed on 2026-08-19, and one canonical 18:30 batch was planned; the restart's Day 1 is established only by an actual send.
+M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. The guarded Day 1 send passed, but the next six intended dates are unrepresented, minimum exposure days failed, and final feedback is absent. Another run requires durable polling plus explicit daily coverage or accepted M33 scheduling.
 
 ## How To Read The Numbers
 

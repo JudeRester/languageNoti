@@ -18,6 +18,7 @@ Catch repository and Linux handoff drift before runtime evidence collection with
 - required Bash operator scripts and active runtime documents
 - Bash syntax for `scripts/*.sh`
 - Node.js/npm minimum engines
+- current M6 release decision, including incomplete/revise pilot closure
 - planner defaults
 - explicit planning-instant capture, strict future-slot filtering, and stable canonical slot sequence
 - time-exhausted carryover persistence and stored-plan daily-state recovery

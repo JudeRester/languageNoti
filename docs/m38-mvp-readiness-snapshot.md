@@ -2,13 +2,13 @@
 
 Status: current
 
-Last verified: 2026-08-19
+Last verified: 2026-08-26
 
 ## Decision
 
-M42 is Yellow and the project owner accepted M20 GO for one manually monitored, fixed-`Asia/Seoul`, seven-local-date Telegram pilot. Gate H readiness passes for that scope. M6 remains in progress until M46 daily evidence and final metrics are reviewed.
+M42's earlier Yellow and M20 manual GO produced a technically correct single send but did not produce a sustainable seven-date run. The 2026-08-19 through 2026-08-25 result is `incomplete/revise`; M6 remains incomplete and another run under the same manual arrangement is not authorized.
 
-The 2026-07-23 run stopped after one represented date and is now classified as incomplete historical evidence. The owner authorized a separately bounded restart on 2026-08-19. Fresh preflight, build, 176/176 tests, static audit, database/bot identity checks, and sender diagnostics passed. At 16:37 KST one 18:30 sequence-2 batch was planned with six items and six carryover; the date becomes restart Day 1 only after an actual send. The user is active and recurring planning/sending remains disabled.
+The 2026-08-19 guarded send delivered six items once with all sender safety checks passing. The next six intended dates have no evidence, opened and Review counts stayed zero, and final user feedback is absent. PostgreSQL and Telegram identity still pass on 2026-08-26, sender risk is zero, and the user is active, but the polling process was not running at the check.
 
 This decision is not approval for public, multi-user, multi-timezone, or recurring-scheduler operation.
 
@@ -45,8 +45,9 @@ This decision is not approval for public, multi-user, multi-timezone, or recurri
 
 ## Pending
 
-- due-time validation and guarded send of the planned 2026-08-19 18:30 candidate batch; do not send early
-- seven separately bounded restart local dates of M46 daily evidence and final metrics, starting from the first actual send
+- restore durable Telegram command/callback polling without enabling recurring planner/sender jobs
+- decide and verify daily operator coverage or complete M33 before another seven-date run
+- collect final user feedback before any M6 completion decision
 - external human review and a new approved corpus release before corpus-backed German-Korean content is displayed
 - timezone self-service, DST/timezone-change policy, and a user-local recurring coordinator before multi-timezone rollout
 - M33 acceptance before any cron/systemd/worker scheduling

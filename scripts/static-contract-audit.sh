@@ -114,7 +114,7 @@ check_pattern "runtime decision" "Projects/Telegram SRS Bot/Decision Log.md" '20
 check_pattern "verification docker optional" "Projects/Telegram SRS Bot/Verification Gates.md" 'Docker is optional' "Verification gates do not require Docker."
 check_pattern "documentation authority index" docs/README.md 'Authority Order' "The documentation index defines source-of-truth precedence."
 check_pattern "milestone numbering model" "Projects/Telegram SRS Bot/MVP Milestones.md" 'M14-M86: historical work-item IDs' "Product milestones are separated from historical work-item IDs."
-check_pattern "current release milestone" docs/m38-mvp-readiness-snapshot.md 'M42 is Yellow.*M20 GO' "The readiness snapshot records scoped M20 GO while M6 remains pending pilot metrics."
+check_pattern "current release milestone" docs/m38-mvp-readiness-snapshot.md 'result is `incomplete/revise`; M6 remains incomplete' "The readiness snapshot records the closed incomplete/revise run while M6 remains incomplete."
 check_pattern "user-local planning policy" docs/timezone-planning-policy.md 'There is no product-wide or country-wide.*start of day' "Planning is defined per user IANA timezone rather than a server or country day."
 check_pattern "review size contract" "Projects/Telegram SRS Bot/MVP Spec.md" '기본/최대 세션은 v0.1에서 3개' "The product spec keeps the exposure-sourced Review size at three items."
 check_pattern "psql url derivation" scripts/lib/common.sh 'PSQL_DATABASE_URL' "Bash env loading derives a psql-compatible connection URL."

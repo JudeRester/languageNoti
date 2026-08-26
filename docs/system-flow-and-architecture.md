@@ -2,7 +2,7 @@
 
 Status: current
 
-Last verified: 2026-08-19
+Last verified: 2026-08-26
 
 이 문서는 현재 구현된 Telegram 학습 흐름, 런타임 구성, PostgreSQL 데이터 경계를 한눈에 설명한다. 제품 준비 상태는 [MVP Readiness Snapshot](./m38-mvp-readiness-snapshot.md), 실제 운영 명령은 [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)이 우선한다.
 
@@ -11,14 +11,14 @@ Last verified: 2026-08-19
 | Item | Current state |
 | --- | --- |
 | Runtime | Ubuntu/Linux, Bash, Node.js 22 |
-| Application | one long-polling Grammy bot process |
+| Application | long-polling Grammy bot implemented; process absent at the 2026-08-26 check |
 | Database | host PostgreSQL 16; Docker optional |
 | Scheduling | recurring scheduler disabled; operator runs one-shot jobs |
 | Release gate | M42 Yellow; M20 GO for one fixed-`Asia/Seoul` user |
-| User | active; July run incomplete; restart authorized 2026-08-19 |
+| User | active; restart run closed incomplete/revise |
 | Notification window | Asia/Seoul; user-configured, current snapshot 16:00-21:00; maximum 2 pings/day |
 | Active profile | `de -> ko`, revision 3, 12 manual/custom senses |
-| Restart candidate | sequence 2 at 18:30 planned with 6 items and 6 carryover; Day 1 only after actual send |
+| Closed restart boundary | 2026-08-19–25: one represented six-item send date; six dates lack evidence |
 | Pre-gate exposure | 2026-07-22: one six-item send, six opens, three Review answers |
 | Reconciled batch | one undelivered prior-date batch marked `skipped(expired_learning_date)` |
 | German corpus | immutable `shadow` release; no automatic vocabulary registration |
@@ -188,7 +188,7 @@ The current German-Korean release is available for internal audit and synthetic 
 
 No. The German-to-Korean profile is active at revision 3 and owns 12 manually confirmed custom senses. The earlier same-day activation procedure is complete and must not be repeated.
 
-The user was active at the 2026-08-19 restart check. `/pause` and `/resume` are persistent opt-out/opt-in controls, not daily scheduling commands; neither command plans or sends. The July run is incomplete historical evidence. The restarted run begins Day 1 only on its first actual exposure-send date. Planning may run at any time while a configured canonical slot remains strictly after the captured planning instant.
+The user remained active at the 2026-08-26 check, but no polling process was running and no operation evidence exists after the successful 2026-08-19 send. `/pause` and `/resume` remain persistent opt-out/opt-in controls, not daily scheduling commands. Do not plan another pilot date until polling persistence and the seven-date operating model are resolved.
 
 ```mermaid
 flowchart TD

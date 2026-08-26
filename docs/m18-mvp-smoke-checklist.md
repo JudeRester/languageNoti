@@ -183,7 +183,7 @@ Expected evidence:
 
 ## Remaining Release Scope
 
-- Preserve the 2026-07-23 one-date run as incomplete, and collect seven separately bounded restart dates from the first actual post-restart send.
+- Preserve both one-date runs as incomplete/revise evidence; restore polling persistence and define seven-date operating coverage before another run.
 - Keep the fixed-timezone manual scope; M20 GO does not approve M33 or multi-timezone operation.
 - There is no separate carryover/backlog history table.
 - Recurring cron scheduling is not part of this runbook.

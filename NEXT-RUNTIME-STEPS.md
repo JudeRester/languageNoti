@@ -1,10 +1,10 @@
 # Next Runtime Steps
 
-Status: current — M20 GO, July run closed incomplete, restart authorized and first candidate batch planned
+Status: current — 2026-08-19 through 2026-08-25 run closed incomplete/revise; no new exposure run authorized
 
-Last verified: 2026-08-19 on Linux/Bash and PostgreSQL 16; build, 176/176 tests, preflight, Telegram identity, and sender checks pass on commit `b43983a`
+Last verified: 2026-08-26 on Linux/Bash and PostgreSQL 16; database preflight and Telegram identity pass, sender risk is zero
 
-M42 is Yellow and M20 is GO for one manually monitored Telegram user fixed to `Asia/Seoul`. The July run is incomplete and excluded from restart metrics. The owner explicitly authorized a separately bounded restart on 2026-08-19. At 16:37 KST the planner discarded the elapsed 16:00 slot and created only the canonical 18:30 sequence-2 batch with six items and six carryover. The date is not restart Day 1 unless that exposure is actually sent. Recurring scheduling remains disabled.
+The separately bounded restart delivered one six-item batch on 2026-08-19. The next six intended dates have no runtime or operator evidence and cannot be counted as represented dates. The run has one of seven represented dates, fails the minimum four exposure dates, and lacks final user feedback. M6 remains incomplete, the result is `revise`, and another manual run is not authorized under the same arrangement. Recurring scheduling remains disabled.
 
 Docker is optional. Use the configured PostgreSQL database through `DATABASE_URL` and host `psql`.
 
@@ -36,8 +36,9 @@ Do not plan or send when:
 - Active learning profile: `de -> ko`, revision 3.
 - Active content: 12 manually confirmed custom senses.
 - Historical incomplete run: 2026-07-23 KST; six items sent and later opened, zero reviewed, six carryover, zero backlog. Do not include it in restart metrics.
-- Restart authorization: recorded from the 2026-08-19 operator-session instruction after the interruption and restart recommendation were explained.
-- Restart candidate date: 2026-08-19 KST; one sequence-2 batch is scheduled for 18:30 with six items, six carryover, and zero backlog. It is not Day 1 until sent.
+- Closed restart boundary: 2026-08-19 through 2026-08-25; only 2026-08-19 is represented and sent six items once.
+- Unrepresented dates: 2026-08-20 through 2026-08-25 have no batch, daily-state, Review, or operator evidence.
+- Restart metrics: represented dates 1/7, opened 0/6, Review sessions/answers 0, duplicate/window/max-pings/failed counts 0.
 - 2026-07-22 pre-gate evidence: one six-item batch sent once; six opened events; one completed three-answer Review.
 - The remaining 2026-07-22 attempt-0 batch was backed up and marked `skipped(expired_learning_date)` on 2026-07-23. It was never delivered and has no exposure events.
 - Sender diagnostics after reconciliation: all risk sections empty.
@@ -45,11 +46,14 @@ Do not plan or send when:
 - Bot polling: running for commands and callbacks.
 - Recurring planner/sender: disabled.
 
-The 2026-07-22 qualification activity and 2026-07-23 incomplete-run activity are excluded from restarted seven-day M46 metrics.
+The 2026-07-22 qualification activity and 2026-07-23 incomplete-run activity are excluded from the closed restart-run metrics.
 
-## 2. Prepare Each Restart Pilot Date
+## 2. Before Any New Pilot Run
 
-For each restart date, planning may run on an `Asia/Seoul` local date whenever at least one configured slot remains strictly later than the planning instant. Number Day 1 from the first actual post-restart send, not from planning alone.
+Do not run `plan:once`, `send:once`, or `exposure:once` for a new pilot date yet. First restore durable command/callback polling, preserve recurring planner/sender disablement, and choose one of:
+
+- documented daily operator coverage for every intended local date; or
+- implementation and acceptance of M33 before recurring planning/sending.
 
 Load and inspect the runtime:
 
