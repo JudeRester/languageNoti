@@ -23,7 +23,7 @@ The source evidence remains under the ignored local directory `evidence/mvp-2026
 | Local evidence file | SHA-256 |
 | --- | --- |
 | `13-sender-state-immediately-before-send.txt` | `3e0c5710af2fc7299fed052729bbafece2804090e4e7523f7c1dae12f03c8b5e` |
-| `13-send-once.txt` | `14d9bad39cc1cca82d58bf7b06510d651efea345e8aef63a822bffc4495d1df` |
+| `13-send-once.txt` | `14d9bad39cc1cca82d58bbf7b06510d651efea345e8aef63a822bffc4495d1df` |
 | `13-guarded-send-watch.log` | `905ab8b66754f6aa826e61c29539fd2b11b66c1bd80626ac0ea27df5acfd8c4c` |
 | `14-sender-state-after-send.txt` | `fc2a0fc3e866a8f97b742c54b805aa1a05913c00f8acbb8cc18d6ff923f87794` |
 | `14-post-send-redacted.txt` | `db866a08807584147fa6b83fadfca87327848f555b14c87e142e595b7f76373e` |
