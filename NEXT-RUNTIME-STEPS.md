@@ -1,10 +1,10 @@
 # Next Runtime Steps
 
-Status: current — 2026-08-19 through 2026-08-25 run closed incomplete/revise; no new exposure run authorized
+Status: current — new one-user run authorized for 2026-08-27 through 2026-09-02; activation pending clean-commit verification
 
-Last verified: 2026-08-26 on Linux/Bash and PostgreSQL 16; database preflight and Telegram identity pass, sender risk is zero
+Last verified: 2026-08-27 on Linux/Bash and PostgreSQL 16; active user scope, polling, database preflight, and sender risk pass
 
-The separately bounded restart delivered one six-item batch on 2026-08-19. The next six intended dates have no runtime or operator evidence and cannot be counted as represented dates. The run has one of seven represented dates, fails the minimum four exposure dates, and lacks final user feedback. M6 remains incomplete, the result is `revise`, and another manual run is not authorized under the same arrangement. Recurring scheduling remains disabled.
+The previous run remains closed `incomplete/revise`. The owner explicitly requested a new pilot, so the new boundary is separate and uses the narrowly accepted M33 coordinator instead of repeating the failed manual continuity model. M6 remains incomplete until final metrics and feedback are reviewed.
 
 Docker is optional. Use the configured PostgreSQL database through `DATABASE_URL` and host `psql`.
 
@@ -18,7 +18,7 @@ The former GO decision authorized the now-closed run's:
 - reviewed manual/custom German-to-Korean senses;
 - explicit `plan:once` and `send:once` operations with daily M46 evidence.
 
-No new exposure run is currently authorized. The former decision did not and still does not authorize recurring scheduling, multi-timezone/public operation, unreviewed corpus display, automatic send retries, or catch-up bursts.
+The new run is authorized only for the current one active `Asia/Seoul` user and 12 reviewed manual German-to-Korean senses. It does not authorize multi-timezone/public operation, unreviewed corpus display, automatic retries, or catch-up bursts.
 
 Do not plan or send when:
 
@@ -44,17 +44,14 @@ Do not plan or send when:
 - Sender diagnostics after reconciliation: all risk sections empty.
 - Shadow corpus: internal only; user display remains blocked.
 - Bot polling: `language-noti-bot.service` enabled and active for commands/callbacks; zero restarts at verification.
-- Recurring planner/sender: disabled.
-- User-manager boundary: `Linger=no`; terminal closure is covered while the user manager remains active, but post-logout/reboot startup is not guaranteed.
+- Pilot coordinator: accepted for this run but not enabled until the implementation commit and gates pass.
+- User-manager boundary: linger must be enabled deliberately before relying on seven-day unattended coverage.
 
 The 2026-07-22 qualification activity and 2026-07-23 incomplete-run activity are excluded from the closed restart-run metrics.
 
-## 2. Before Any New Pilot Run
+## 2. Activate The Authorized Pilot
 
-Do not run `plan:once`, `send:once`, or `exposure:once` for a new pilot date yet. Command/callback polling is restored without a timer; preserve recurring planner/sender disablement and choose one of:
-
-- documented daily operator coverage for every intended local date; or
-- implementation and acceptance of M33 before recurring planning/sending.
+Do not use the manual `send:once` path for this run. Verify the clean coordinator implementation, create a fresh evidence pack, enable host linger, and install only `language-noti-pilot.timer`. Its first run plans today while future user-local slots remain; Day 1 begins only after an actual send.
 
 Load and inspect the runtime:
 
@@ -74,40 +71,29 @@ Expected before planning: a clean tracked worktree after this commit, PostgreSQL
 
 If the user is paused, the user sends `/resume` once and the operator confirms persisted active status. An already-active user does not repeat it daily; `/resume` itself never plans or sends.
 
-## 3. Plan By User-Local Date
+## 3. Coordinator Operation
 
-At any operator-selected time while a configured user-local slot remains strictly in the future:
-
-```bash
-npm run plan:once
-./scripts/check-sender-state.sh --env .env --fail-on-risk
-```
-
-Inspect:
-
-- `learning_date` equals the intended `Asia/Seoul` date;
-- scheduled local times lie inside the snapshotted user-configured allowed window;
-- UTC instants correspond to those local times;
-- two or fewer batches exist;
-- profile/language/policy snapshots are correct;
-- no duplicate idempotency key exists.
-- the number of currently due batches is exactly the number intentionally authorized for this invocation.
-
-The planner excludes every slot at or before its captured planning instant, preserves each later slot's original sequence, and recomputes capacity/carryover without compression. If no future slot remains, it reports time exhaustion and creates no batch; this does not require `/pause`.
-
-## 4. Send Only At Intended Slots
-
-At each inspected due time:
+Install and observe the accepted one-user coordinator:
 
 ```bash
-./scripts/check-sender-state.sh --env .env --fail-on-risk
-npm run send:once
-./scripts/check-sender-state.sh --env .env --fail-on-risk
+npm run pilot:service:install
+systemctl --user is-enabled language-noti-pilot.timer
+systemctl --user is-active language-noti-pilot.timer
+systemctl --user list-timers language-noti-pilot.timer
+journalctl --user -u language-noti-pilot.service -n 100 --no-pager
 ```
 
-`send:once` is a bounded drain, not a one-message command: the current job can process up to 10 due batches. Invoke it only when the inspected due count matches the intended sends. Confirm every reported outcome, persisted Telegram message id, expected exposure events, zero duplicate/window/max-pings violations, and no unrecorded result. Never use it as a read-only check.
+Each tick rejects overlap, confirms exactly one eligible active user, fails on sender risk, plans the user's current local date idempotently, and attempts at most one due batch. Do not run `plan:once`, `send:once`, or `exposure:once` alongside the timer.
 
-## 5. Record Daily Evidence
+Expected today:
+
+- planning date is `2026-08-27` in `Asia/Seoul`;
+- canonical 16:00 and 18:30 slots are created while both are future;
+- each batch contains six reviewed manual/custom senses;
+- no batch sends before its due time;
+- sender guards continue to enforce current date, 16:00–21:00, and maximum two pings.
+
+## 4. Record Daily Evidence
 
 After interaction:
 
@@ -119,22 +105,22 @@ After interaction:
 
 All seven local dates must be represented, including time-exhausted, intentionally inactive, or stopped dates.
 
-## 6. Stop Procedure
+## 5. Stop Procedure
 
 On any stop trigger:
 
-1. Send `/pause`.
-2. Confirm `users.status = paused`.
-3. Stop polling if user-level pause is not sufficient or a runtime fault exists.
-4. Do not run another `send:once`.
+1. Disable and stop `language-noti-pilot.timer`.
+2. Send `/pause` when user opt-out or a product stop condition applies.
+3. Confirm the timer is inactive and, when paused, `users.status = paused`.
+4. Do not manually invoke a send path.
 5. Preserve DB, Telegram, sender-state, and command evidence.
 6. Fill M44 and M45 before any recovery decision.
 
-## 7. Timezone And Scheduler Boundary
+## 6. Timezone And Scheduler Boundary
 
-There is no universal “start of day.” The pilot procedure is tied to the user's IANA timezone. Public/multi-timezone operation requires a recurring coordinator that plans per user-local horizon, defines DST/timezone-change behavior, and rejects late catch-up bursts.
+There is no universal “start of day.” This coordinator is accepted only for one fixed `Asia/Seoul` user. Public/multi-timezone operation still requires general per-user horizon, DST/timezone-change, and downtime policies.
 
-The former M20 GO did not accept M33, and its run is now closed. See [User-Local Planning and Timezone Policy](./docs/timezone-planning-policy.md) and [M33 Scheduler Readiness Decision](./docs/m33-scheduler-readiness-decision.md).
+The new decision accepts only the contract in [One-User Pilot Coordinator](./docs/pilot-coordinator.md). See [User-Local Planning and Timezone Policy](./docs/timezone-planning-policy.md) and [M33 Scheduler Readiness Decision](./docs/m33-scheduler-readiness-decision.md).
 
 ## Reference
 

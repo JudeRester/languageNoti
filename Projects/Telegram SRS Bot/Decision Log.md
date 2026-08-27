@@ -1,5 +1,21 @@
 # Decision Log
 
+## 2026-08-27 new pilot authorization and narrow M33 acceptance
+
+### Decision: start a separate seven-date run with a fail-closed one-user coordinator
+
+The owner explicitly requested a new pilot. The boundary is 2026-08-27 through 2026-09-02 in the user's `Asia/Seoul` timezone. Historical runs remain excluded.
+
+- Day 1 requires an actual exposure send; planning alone is not representation.
+- Exactly one active user and one active profile are allowed.
+- The coordinator runs every five minutes, prevents overlap, plans idempotently, and sends at most one due batch per run.
+- Sender risk is checked before and after each run.
+- The sender still revalidates current user status, local date, allowed window, active profile revision, and max pings.
+- Missed timer ticks are not replayed and prior-date batches cannot be claimed.
+- Failed or ambiguous outcomes are never automatically retried; any coordinator error stops the timer.
+- Host linger is required before unattended seven-day operation.
+- This accepts M33 only for the fixed one-user pilot. Broader recurring scheduling remains no-go.
+
 ## 2026-08-26 polling-only service recovery
 
 ### Decision: persist command/callback polling independently from exposure scheduling

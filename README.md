@@ -1,6 +1,6 @@
 # Telegram SRS Bot
 
-Status: M0-M5, M7-M13, and multilingual D-01-D-08 are complete; the second one-user run closed incomplete after one represented date, and M6 remains incomplete.
+Status: M0-M5, M7-M13, and multilingual D-01-D-08 are complete; a new one-user pilot is authorized for 2026-08-27 through 2026-09-02, and M6 remains incomplete.
 
 Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 Review를 진행하는 PostgreSQL 기반 SRS 봇이다.
 
@@ -11,24 +11,24 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-08-26 against the live PostgreSQL schema, Telegram bot identity, restart-run reconciliation, and active polling service
+Last verified: 2026-08-27 against the live PostgreSQL schema, active one-user settings, sender risk, and polling service
 
 | Track | Status |
 | --- | --- |
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
 | Release milestone | M6 Pilot Readiness in progress |
 | MVP functional gates | Gates A-G passed |
-| Automated verification | 2026-08-26 build passed; 176/176 tests passed; static audit 0 failures/0 warnings; systemd unit verified |
+| Automated verification | 2026-08-27 build passed; 181/181 tests passed; static audit 0 failures/0 warnings; pilot systemd units verified |
 | Database | PostgreSQL 16.14, six migrations applied, preflight `ok: true` |
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
 | Runtime evidence | clean same-commit plan/send/exposure/callback pack; all required audits pass |
-| Release decision | restart run result: revise; former manual M20 GO suspended for another run |
-| Recurring scheduler | disabled; M33 decision pending |
-| Pilot execution | 2026-08-19–25 boundary closed incomplete: one successful represented date; six dates have no evidence |
-| Operator control | user active; polling user service enabled/active with zero restarts; no planner/sender timer |
+| Release decision | new 2026-08-27–09-02 one-user run explicitly authorized |
+| Recurring scheduler | narrow M33 coordinator accepted for this fixed one-user run only |
+| Pilot execution | coordinator implementation pending clean-commit activation; Day 1 requires an actual send |
+| Operator control | user active; polling service active; sender risk zero; target 12, window 16:00–21:00, max pings 2 |
 
-The first scoped run started on 2026-07-23 KST and stopped after one date. A separately bounded 2026-08-19 through 2026-08-25 run delivered one six-item batch on Day 1, but 2026-08-20 through 2026-08-25 have no evidence and cannot be represented retroactively. That run is closed as `incomplete/revise`. No new exposure run is authorized until polling lifetime and daily-operation coverage are durable; recurring planning and sending still require M33.
+The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence. The new boundary does not combine their metrics. It uses an overlap-safe, fail-closed five-minute coordinator because correct one-day delivery alone did not provide seven-day continuity.
 
 ## Source of Truth
 

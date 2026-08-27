@@ -1,0 +1,15 @@
+[Unit]
+Description=Language Noti one-user pilot coordinator
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO_ROOT@
+Environment=LANGUAGE_NOTI_ENV_FILE=@REPO_ROOT@/.env
+Environment=MULTILINGUAL_PROFILES_ENABLED=true
+ExecStart=/usr/bin/bash @REPO_ROOT@/scripts/run-pilot-coordinator.sh
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+TimeoutStartSec=120

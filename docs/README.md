@@ -19,6 +19,7 @@ Status: active
 
 - [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)
 - [Telegram Bot Polling Service](./bot-polling-service.md)
+- [One-User Pilot Coordinator](./pilot-coordinator.md)
 - [Linux Runtime Standard](./linux-runtime-standard.md)
 - [System Flow and Architecture](./system-flow-and-architecture.md)
 - [User-Local Planning and Timezone Policy](./timezone-planning-policy.md)

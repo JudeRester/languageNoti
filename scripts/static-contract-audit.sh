@@ -57,6 +57,13 @@ required_files=(
   src/exposure/prisma-sender-repository.ts
   deploy/systemd/language-noti-bot.service.in
   docs/bot-polling-service.md
+  deploy/systemd/language-noti-pilot.service.in
+  deploy/systemd/language-noti-pilot.timer.in
+  docs/pilot-coordinator.md
+  scripts/run-pilot-coordinator.sh
+  scripts/install-pilot-coordinator.sh
+  src/jobs/pilot-coordinate-once.ts
+  tests/pilot/coordinator-script.test.ts
   scripts/run-bot-service.sh
   scripts/install-bot-service.sh
   src/review/prisma-review-repository.ts
@@ -118,7 +125,7 @@ check_pattern "runtime decision" "Projects/Telegram SRS Bot/Decision Log.md" '20
 check_pattern "verification docker optional" "Projects/Telegram SRS Bot/Verification Gates.md" 'Docker is optional' "Verification gates do not require Docker."
 check_pattern "documentation authority index" docs/README.md 'Authority Order' "The documentation index defines source-of-truth precedence."
 check_pattern "milestone numbering model" "Projects/Telegram SRS Bot/MVP Milestones.md" 'M14-M86: historical work-item IDs' "Product milestones are separated from historical work-item IDs."
-check_pattern "current release milestone" docs/m38-mvp-readiness-snapshot.md 'result is `incomplete/revise`; M6 remains incomplete' "The readiness snapshot records the closed incomplete/revise run while M6 remains incomplete."
+check_pattern "current release milestone" docs/m38-mvp-readiness-snapshot.md 'M6 remains incomplete until this run' "The readiness snapshot records the authorized new pilot while M6 remains incomplete."
 check_pattern "user-local planning policy" docs/timezone-planning-policy.md 'There is no product-wide or country-wide.*start of day' "Planning is defined per user IANA timezone rather than a server or country day."
 check_pattern "review size contract" "Projects/Telegram SRS Bot/MVP Spec.md" '기본/최대 세션은 v0.1에서 3개' "The product spec keeps the exposure-sourced Review size at three items."
 check_pattern "psql url derivation" scripts/lib/common.sh 'PSQL_DATABASE_URL' "Bash env loading derives a psql-compatible connection URL."
@@ -152,6 +159,17 @@ check_pattern "polling service restart" deploy/systemd/language-noti-bot.service
 check_pattern "polling service no planner" scripts/install-bot-service.sh 'plan:once\|send:once\|exposure:once' "The installer rejects recurring or one-shot exposure commands in the rendered unit."
 check_pattern "polling runner main only" scripts/run-bot-service.sh 'exec npm run bot:poll' "The service runner executes only the Telegram polling entrypoint."
 check_pattern "polling boundary documented" docs/bot-polling-service.md 'does not approve M33' "Polling persistence is separated from recurring planning and sending approval."
+check_pattern "pilot coordinator entrypoint" deploy/systemd/language-noti-pilot.service.in 'ExecStart=/usr/bin/bash @REPO_ROOT@/scripts/run-pilot-coordinator\.sh' "The pilot service starts the guarded coordinator runner."
+check_pattern "pilot timer frequency" deploy/systemd/language-noti-pilot.timer.in 'OnUnitActiveSec=5min' "The accepted pilot trigger runs every five minutes."
+check_pattern "pilot timer no catch-up" deploy/systemd/language-noti-pilot.timer.in 'Persistent=false' "Missed timer ticks are not replayed."
+check_pattern "pilot coordinator overlap" scripts/run-pilot-coordinator.sh 'flock_bin.*-n' "The coordinator rejects overlapping runs."
+check_pattern "pilot coordinator scope" scripts/run-pilot-coordinator.sh 'scope_state.*1\|1' "The coordinator enforces exactly one eligible active user."
+check_pattern "pilot coordinator risk gate" scripts/run-pilot-coordinator.sh 'sender_check_bin.*--fail-on-risk' "Every coordinator run audits sender risk."
+check_pattern "pilot coordinator fail closed" scripts/run-pilot-coordinator.sh 'disable --now.*timer_name' "A coordinator error persistently disables future timer runs."
+check_pattern "pilot coordinator one batch" src/jobs/pilot-coordinate-once.ts 'maxBatchesPerRun = 1' "Each coordinator run attempts at most one due batch."
+check_pattern "narrow M33 acceptance" docs/m33-scheduler-readiness-decision.md 'accepted only for the 2026-08-27 one-user' "M33 acceptance remains limited to the fixed one-user pilot."
+check_pattern "pilot coordinator date boundary" scripts/run-pilot-coordinator.sh 'pilot_end_date="2026-09-02"' "The coordinator has an explicit final local date."
+check_pattern "pilot coordinator behavior tests" tests/pilot/coordinator-script.test.ts 'post-risk audit and disables the timer' "Coordinator boundary and fail-closed behavior have dedicated tests."
 else
   add_check "bash syntax" false syntax-error "At least one Bash script failed bash -n." true "Fix Bash syntax errors."
 fi

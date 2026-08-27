@@ -2,16 +2,16 @@
 
 Status: current
 
-Last verified: 2026-08-26
+Last verified: 2026-08-27
 
 ## Decision
 
-M42's earlier Yellow and M20 manual GO produced a technically correct single send but did not produce a sustainable seven-date run. The 2026-08-19 through 2026-08-25 result is `incomplete/revise`; M6 remains incomplete and another run under the same manual arrangement is not authorized.
+M42's earlier Yellow and M20 manual GO produced technically correct single sends but not sustainable seven-date continuity. The owner has now authorized a separate 2026-08-27 through 2026-09-02 run using the narrow one-user M33 coordinator. M6 remains incomplete until this run's metrics and feedback are reviewed.
 
 The 2026-08-19 guarded send delivered six items once with all sender safety checks passing. The next six intended dates have no evidence, opened and Review counts stayed zero, and final user feedback is absent. PostgreSQL and Telegram identity still pass on 2026-08-26, sender risk is zero, and the user is active, but the polling process was not running at the check.
 
 This decision is not approval for public, multi-user, multi-timezone, or recurring-scheduler operation.
-Command/callback polling was restored later on 2026-08-26 as an enabled, active systemd user service with zero restarts and no Language Noti timer. Because `Linger=no`, post-logout or pre-login reboot persistence is not yet guaranteed. This changes runtime availability only; it does not authorize planning or sending.
+Command/callback polling is active. Coordinator activation remains gated on a clean implementation commit, full verification, fresh evidence boundary, and deliberate host linger enablement.
 
 
 ## Proven
@@ -19,7 +19,7 @@ Command/callback polling was restored later on 2026-08-26 as an enabled, active 
 - Ubuntu 24.04, Bash 5.2, Node.js 22.23.1, npm 10.9.8
 - PostgreSQL 16.14 through the dedicated `language_noti_app@language_noti` role
 - six applied migrations, zero unresolved migrations, and preflight `ok: true`
-- Prisma validate/generate/migrate, strict TypeScript build, and 176/176 tests
+- Prisma validate/generate/migrate, strict TypeScript build, and 181/181 tests
 - clean commit `237a75c` runtime manifest with install, plan, send, and exposure steps
 - runtime-base, DB-evidence, exposure-callback, pre-M42, and pre-M20 audits with zero required failures
 - real Telegram command evidence plus reconciled user/settings/profile rows
@@ -43,26 +43,26 @@ Command/callback polling was restored later on 2026-08-26 as an enabled, active 
 - `/remove` and `/resume` live proof comes from the earlier full Telegram command run; the implementations were unchanged except for the additive `/language` route and current tests still cover them.
 - Negative callback ownership/idempotency paths used a same-commit live-DB handler smoke rather than a second real Telegram identity.
 - The current stop record is a dated dry review plus pause-guard proof; the complete process-stop timing comes from the earlier 29-second drill.
-- Planning has no recurring coordinator, but one-shot planning now excludes slots at or before one captured instant, preserves later canonical sequences, and recomputes capacity/carryover without catch-up compression.
+- The accepted coordinator remains limited to one fixed-timezone user; general multi-user, DST, timezone-change, and automatic recovery policies are not implemented.
 
 ## Pending
 
-- decide whether terminal-persistent user-manager polling is sufficient or explicitly approve host linger for post-logout/reboot operation
-- decide and verify daily operator coverage or complete M33 before another seven-date run
+- enable host linger and install the accepted one-user pilot timer after clean-commit verification
+- collect all seven local-date logs without combining historical runs
 - collect final user feedback before any M6 completion decision
 - external human review and a new approved corpus release before corpus-backed German-Korean content is displayed
 - timezone self-service, DST/timezone-change policy, and a user-local recurring coordinator before multi-timezone rollout
-- M33 acceptance before any cron/systemd/worker scheduling
+- broader M33 acceptance before any other cron/systemd/worker scheduling
 
 ## Current Sequence
 
 ```text
-2026-08-19–25 run closed incomplete/revise
-  -> command/callback polling restored without planner/sender timers
-  -> decide whether user-manager lifetime is sufficient or enable linger deliberately
-  -> define daily operator coverage or accept and implement M33
-  -> obtain a new explicit run decision
-  -> only then plan or send a new pilot date
+new 2026-08-27–09-02 run authorized
+  -> verify and commit the narrow M33 coordinator
+  -> create a fresh evidence boundary and enable linger
+  -> install timer and run the first idempotent planning cycle
+  -> first actual send establishes Day 1
+  -> collect seven dates, final feedback, and M46 metrics
 ```
 
 ## Environment And Time Boundary

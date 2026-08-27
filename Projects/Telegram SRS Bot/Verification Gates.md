@@ -4,7 +4,7 @@ Status: active — Linux/Bash
 
 ## Current Decision
 
-Gate H readiness passes for the fixed-`Asia/Seoul`, one-user, manually monitored pilot. M42 is Yellow and M20 records owner-approved GO. M6 remains in progress until seven user-local dates and final M46 metrics are reviewed.
+Gate H readiness passes for the fixed-`Asia/Seoul`, one-user pilot. The 2026-08-27 owner instruction authorizes a new seven-date run with the narrow M33 coordinator. M6 remains in progress until final metrics are reviewed.
 
 Last verified locally on 2026-07-23 using clean runtime commit `237a75c`:
 
@@ -146,7 +146,7 @@ Required:
 
 Pass when all M20 go criteria are true and every no-go condition is false.
 
-Current evidence: the 2026-08-19 guarded send passed due-count, sender-state, Telegram recording, exposure-row, duplicate, window, and max-pings checks. The next six intended dates have no evidence and final feedback is absent. The result is `incomplete/revise`, M6 remains incomplete, and another run under the same manual arrangement is no-go. Recurring scheduling remains disabled pending M33.
+Current evidence: prior single-send correctness passed, but both historical runs failed continuity. The new 2026-08-27 through 2026-09-02 run is authorized only after clean-commit verification of the fail-closed five-minute coordinator. Broader recurring scheduling remains no-go.
 
 This pass does not cover public, multi-user, multi-timezone, or recurring-scheduler readiness. See [User-Local Planning and Timezone Policy](../../docs/timezone-planning-policy.md).
 

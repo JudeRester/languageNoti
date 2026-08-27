@@ -1,6 +1,6 @@
 # M33 Scheduler Readiness Decision
 
-Status: draft — recurring scheduling remains no-go; M20 manual pilot GO does not accept M33
+Status: accepted only for the 2026-08-27 one-user `Asia/Seoul` pilot coordinator; broader recurring scheduling remains no-go
 
 ## Goal
 
@@ -14,16 +14,16 @@ claim due batch -> send Telegram message -> record sent/failed state -> produce 
 
 ## Current Decision
 
-Do not enable recurring scheduling for the 1-user pilot yet.
+Enable only the repository's systemd user timer for the explicitly authorized 2026-08-27 one-user pilot. It runs every five minutes, rejects overlap, audits sender risk before and after work, plans idempotently, and sends at most one due batch per run.
 
-Use manual operation:
+Do not install a different cron, timer, worker, or automatic retry path. Outside this exact pilot scope, use manual diagnostics only:
 
 ```bash
 npm run plan:once
 npm run send:once
 ```
 
-Manual run-once operation remains the MVP pilot default until this document is promoted from `draft` to `accepted`.
+The exact accepted contract and stop procedure are in [One-User Pilot Coordinator](./pilot-coordinator.md). Public, multi-user, arbitrary-timezone, and self-service timezone scheduling remain no-go.
 
 ## Current Implementation Boundary
 
@@ -83,7 +83,7 @@ Before any recurring trigger is enabled, write the exact contract for:
 - Stop switch and operator command sequence.
 - Evidence location for every automatic run.
 
-Until this contract exists, recurring scheduling is no-go even if manual `send:once` works.
+The one-user implementation of this contract is [One-User Pilot Coordinator](./pilot-coordinator.md). Any materially different trigger remains no-go.
 
 ## No-Go Criteria
 

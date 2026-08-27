@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the Language Noti one-user pilot coordinator every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=15s
+Persistent=false
+Unit=language-noti-pilot.service
+
+[Install]
+WantedBy=timers.target
