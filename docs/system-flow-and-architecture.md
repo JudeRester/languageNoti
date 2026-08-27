@@ -2,7 +2,7 @@
 
 Status: current
 
-Last verified: 2026-08-26
+Last verified: 2026-08-27
 
 이 문서는 현재 구현된 Telegram 학습 흐름, 런타임 구성, PostgreSQL 데이터 경계를 한눈에 설명한다. 제품 준비 상태는 [MVP Readiness Snapshot](./m38-mvp-readiness-snapshot.md), 실제 운영 명령은 [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)이 우선한다.
 
@@ -13,11 +13,12 @@ Last verified: 2026-08-26
 | Runtime | Ubuntu/Linux, Bash, Node.js 22 |
 | Application | long-polling Grammy bot active under `language-noti-bot.service`; enabled, zero restarts |
 | Database | host PostgreSQL 16; Docker optional |
-| Scheduling | recurring scheduler disabled; no planner/sender timer exists |
-| Release gate | restart result `incomplete/revise`; former manual M20 GO suspended |
-| User | active; restart run closed incomplete/revise |
+| Scheduling | narrow one-user five-minute coordinator active; broader recurring scheduling no-go |
+| Release gate | new 2026-08-27–09-02 run active; M6 incomplete until final metrics |
+| User | active; Day 1 pending first actual send |
 | Notification window | Asia/Seoul; user-configured, current snapshot 16:00-21:00; maximum 2 pings/day |
 | Active profile | `de -> ko`, revision 3, 12 manual/custom senses |
+| New pilot plan | 2026-08-27: two six-item batches at 16:00 and 18:30 KST; zero early sends |
 | Closed restart boundary | 2026-08-19–25: one represented six-item send date; six dates lack evidence |
 | Pre-gate exposure | 2026-07-22: one six-item send, six opens, three Review answers |
 | Reconciled batch | one undelivered prior-date batch marked `skipped(expired_learning_date)` |
@@ -75,6 +76,8 @@ flowchart LR
         API[Telegram Bot API]
     end
         UNIT[systemd user service<br/>polling only]
+        TIMER[systemd user timer<br/>five minutes]
+        COORD[Pilot coordinator<br/>scope/risk/overlap guards]
 
     subgraph Runtime["languageNoti Node.js runtime"]
         BOT[Grammy bot<br/>long polling]
@@ -111,6 +114,9 @@ flowchart LR
     API <--> BOT
     BOT --> CMD
     UNIT --> BOT
+    TIMER --> COORD
+    COORD --> PLANNER
+    COORD --> SENDER
     BOT --> EXCB
     BOT --> REV
     CMD --> REPOS
@@ -190,7 +196,7 @@ The current German-Korean release is available for internal audit and synthetic 
 
 No. The German-to-Korean profile is active at revision 3 and owns 12 manually confirmed custom senses. The earlier same-day activation procedure is complete and must not be repeated.
 
-The user remained active at the 2026-08-26 check. Command/callback polling was then restored with a systemd user service, without any planner/sender timer; no operation evidence exists after the successful 2026-08-19 send. `/pause` and `/resume` remain persistent opt-out/opt-in controls, not daily scheduling commands. Do not plan another pilot date until the seven-date operating model is resolved.
+The user remains active. Command/callback polling runs independently, and the separate fail-closed pilot timer owns the 2026-08-27 through 2026-09-02 plan/send cadence. `/pause` and `/resume` remain persistent opt-out/opt-in controls, not daily scheduling commands. Do not invoke manual plan/send commands alongside the timer.
 
 ```mermaid
 flowchart TD

@@ -70,4 +70,6 @@ The seven-day run requires the user manager to survive logout and reboot. Verify
 loginctl show-user "$USER" -p Linger
 ```
 
-The expected pilot value is `Linger=yes`. Enabling linger is a deliberate host-level operation and is separate from installing the repository units.
+The expected unattended-pilot value is `Linger=yes`. Enabling linger is a deliberate host-level operation and is separate from installing the repository units.
+
+With `Linger=no`, the timer may run only as an attended interim activation while the current user manager remains alive. Do not claim logout/reboot continuity, and check the timer before every represented date. If the user manager stops, preserve the missing date honestly and do not create a catch-up send.

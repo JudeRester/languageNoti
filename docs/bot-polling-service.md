@@ -62,7 +62,7 @@ Expected:
 - the polling unit is enabled and active;
 - `MainPID` is nonzero and stable;
 - recent logs contain the application boot line and no restart loop;
-- no Language Noti planner or sender timer exists.
+- the polling installer itself creates no planner or sender timer; the separately accepted one-user pilot timer, when active, must match [One-User Pilot Coordinator](./pilot-coordinator.md).
 
 Telegram `/help` or `/today` can verify interaction without planning or sending exposure. Do not use `send:once` as a health check.
 

@@ -14,7 +14,13 @@ The owner explicitly requested a new pilot. The boundary is 2026-08-27 through 2
 - Missed timer ticks are not replayed and prior-date batches cannot be claimed.
 - Failed or ambiguous outcomes are never automatically retried; any coordinator error stops the timer.
 - Host linger is required before unattended seven-day operation.
+- Because the sudo password was unavailable at activation, `Linger=no` is explicitly accepted only as attended interim operation while the current user manager remains alive. Unattended continuity is not claimed; any interruption is recorded without catch-up.
 - This accepts M33 only for the fixed one-user pilot. Broader recurring scheduling remains no-go.
+- Activation commit `55a40c3` passed build, 181/181 tests, static audit, unit verification, runtime-base evidence audit, and independent review.
+- The timer is enabled and active; the first run succeeded.
+- Two six-item batches are scheduled for 16:00 and 18:30 KST on 2026-08-27; zero exposure events existed at activation.
+- Sender risk remains zero.
+- Host `Linger=no` remains until the owner completes the sudo command; this is the only known seven-day continuity gap.
 
 ## 2026-08-26 polling-only service recovery
 

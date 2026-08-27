@@ -1,6 +1,6 @@
 # Next Runtime Steps
 
-Status: current — new one-user run authorized for 2026-08-27 through 2026-09-02; activation pending clean-commit verification
+Status: current — 2026-08-27 through 2026-09-02 timer active; Day 1 pending first actual send
 
 Last verified: 2026-08-27 on Linux/Bash and PostgreSQL 16; active user scope, polling, database preflight, and sender risk pass
 
@@ -44,14 +44,14 @@ Do not plan or send when:
 - Sender diagnostics after reconciliation: all risk sections empty.
 - Shadow corpus: internal only; user display remains blocked.
 - Bot polling: `language-noti-bot.service` enabled and active for commands/callbacks; zero restarts at verification.
-- Pilot coordinator: accepted for this run but not enabled until the implementation commit and gates pass.
-- User-manager boundary: linger must be enabled deliberately before relying on seven-day unattended coverage.
+- Pilot coordinator: enabled and active; first run created 16:00 and 18:30 KST six-item batches, sent zero early messages, and left sender risk at zero.
+- User-manager boundary: `Linger=no`; activation is temporarily attended and valid only while the current user manager stays alive. The owner must run `sudo loginctl enable-linger "$USER"` before unattended logout/reboot continuity is claimed.
 
 The 2026-07-22 qualification activity and 2026-07-23 incomplete-run activity are excluded from the closed restart-run metrics.
 
 ## 2. Activate The Authorized Pilot
 
-Do not use the manual `send:once` path for this run. Verify the clean coordinator implementation, create a fresh evidence pack, enable host linger, and install only `language-noti-pilot.timer`. Its first run plans today while future user-local slots remain; Day 1 begins only after an actual send.
+The clean coordinator, evidence pack, and `language-noti-pilot.timer` are installed and active. Do not use the manual `send:once` path alongside it. The current `Linger=no` activation is attended interim operation; enable linger before relying on logout/reboot continuity. Day 1 begins only after an actual send.
 
 Load and inspect the runtime:
 
@@ -73,10 +73,9 @@ If the user is paused, the user sends `/resume` once and the operator confirms p
 
 ## 3. Coordinator Operation
 
-Install and observe the accepted one-user coordinator:
+Observe the already active one-user coordinator:
 
 ```bash
-npm run pilot:service:install
 systemctl --user is-enabled language-noti-pilot.timer
 systemctl --user is-active language-noti-pilot.timer
 systemctl --user list-timers language-noti-pilot.timer

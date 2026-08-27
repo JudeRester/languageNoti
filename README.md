@@ -25,8 +25,8 @@ Last verified: 2026-08-27 against the live PostgreSQL schema, active one-user se
 | Runtime evidence | clean same-commit plan/send/exposure/callback pack; all required audits pass |
 | Release decision | new 2026-08-27–09-02 one-user run explicitly authorized |
 | Recurring scheduler | narrow M33 coordinator accepted for this fixed one-user run only |
-| Pilot execution | coordinator implementation pending clean-commit activation; Day 1 requires an actual send |
-| Operator control | user active; polling service active; sender risk zero; target 12, window 16:00–21:00, max pings 2 |
+| Pilot execution | timer active; two six-item batches scheduled at 16:00 and 18:30 KST; Day 1 pending first actual send |
+| Operator control | user active; polling/timer active; sender risk zero; `Linger=no` requires owner sudo action |
 
 The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence. The new boundary does not combine their metrics. It uses an overlap-safe, fail-closed five-minute coordinator because correct one-day delivery alone did not provide seven-day continuity.
 

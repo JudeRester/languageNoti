@@ -11,7 +11,7 @@ M42's earlier Yellow and M20 manual GO produced technically correct single sends
 The 2026-08-19 guarded send delivered six items once with all sender safety checks passing. The next six intended dates have no evidence, opened and Review counts stayed zero, and final user feedback is absent. PostgreSQL and Telegram identity still pass on 2026-08-26, sender risk is zero, and the user is active, but the polling process was not running at the check.
 
 This decision is not approval for public, multi-user, multi-timezone, or recurring-scheduler operation.
-Command/callback polling is active. Coordinator activation remains gated on a clean implementation commit, full verification, fresh evidence boundary, and deliberate host linger enablement.
+Command/callback polling and the pilot timer are active. The first coordinator run created two future six-item batches for 16:00 and 18:30 KST, sent nothing early, and left sender risk at zero. `Linger=no` remains the only host-lifetime gap.
 
 
 ## Proven
@@ -47,7 +47,7 @@ Command/callback polling is active. Coordinator activation remains gated on a cl
 
 ## Pending
 
-- enable host linger and install the accepted one-user pilot timer after clean-commit verification
+- owner enables host linger for logout/reboot continuity
 - collect all seven local-date logs without combining historical runs
 - collect final user feedback before any M6 completion decision
 - external human review and a new approved corpus release before corpus-backed German-Korean content is displayed
@@ -58,9 +58,9 @@ Command/callback polling is active. Coordinator activation remains gated on a cl
 
 ```text
 new 2026-08-27–09-02 run authorized
-  -> verify and commit the narrow M33 coordinator
-  -> create a fresh evidence boundary and enable linger
-  -> install timer and run the first idempotent planning cycle
+  -> coordinator committed, evidence boundary created, timer active
+  -> attended interim operation while Linger=no
+  -> owner enables linger before unattended logout/reboot continuity
   -> first actual send establishes Day 1
   -> collect seven dates, final feedback, and M46 metrics
 ```
