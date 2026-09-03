@@ -1,6 +1,6 @@
 # M6 Pilot Runbook
 
-Status: new run authorized for 2026-08-27 through 2026-09-02; Day 1 requires an actual send and M6 remains incomplete
+Status: 2026-08-27 through 2026-09-02 run closed `revise`; M6 product acceptance remains incomplete
 
 ## Goal
 
@@ -20,6 +20,20 @@ This runbook is an early pilot guide. Before a real pilot starts, the M18 smoke 
 - No duplicate send is observed.
 - No allowed-window, max-pings/day, or duplicate-send violation is reported.
 - User-facing copy avoids pressure words.
+
+## Closed 2026-08-27 Run
+
+| Criterion | Result |
+| --- | --- |
+| Represented exposure dates | 7/7; pass |
+| Delivery | 26/26 due batches; pass |
+| Safety violations | 0; pass |
+| Final backlog | 0/12; pass |
+| Review start | 4/26 batches (15.4%); below historical 50% target |
+| Final qualitative feedback | absent |
+| Decision | revise; no new run authorized |
+
+Technical continuity passed. M6 remains incomplete because product usefulness and pressure were not confirmed and the historical Review-start target was not formally retired or met. See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
 
 ## Local Verification
 
@@ -71,7 +85,7 @@ Dirty DB:
 
 The original English add/remove/re-add and pause/resume script is completed qualification evidence from 2026-07-17. It is reference-only and must not be rerun as the current Day 0. The active profile now contains 12 manually confirmed German-to-Korean custom senses.
 
-The 2026-07-23 and 2026-08-19 through 2026-08-25 runs are historical incomplete evidence. Command/callback polling is now durable, and the narrowly scoped M33 coordinator is accepted for a new 2026-08-27 through 2026-09-02 boundary. This run has an explicit automated operating owner; it becomes Day 1 only after the first actual exposure send.
+The 2026-07-23 and 2026-08-19 through 2026-08-25 runs are historical incomplete evidence. The separate 2026-08-27 through 2026-09-02 boundary completed all seven dates with the narrowly scoped M33 coordinator. That exception is now inactive and does not authorize another run.
 
 The 2026-08-19 send itself passed due-count, sender-risk, idempotency, message-recording, exposure-row, allowed-window, and max-pings checks. The run failed continuity and engagement evidence, not single-send correctness.
 

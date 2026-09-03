@@ -1,6 +1,6 @@
 # Pilot Run Start — 2026-08-27
 
-Status: active infrastructure and planning; Day 1 pending first actual exposure send
+Status: historical activation record; run closed `revise`
 
 ## Boundary
 
@@ -48,6 +48,12 @@ loginctl show-user "$USER" -p Linger
 Expected result: `Linger=yes`.
 Until then, this is attended interim operation while the current user manager remains alive. Logout/reboot continuity is not claimed, and an interruption must be recorded without catch-up.
 
+
+## Closure Result
+
+The run completed all seven local dates: 26/26 due batches, 84 exposure items, 66 opens, 12 Review answers, and zero recorded safety violations. The timer disabled itself after the end boundary. Product acceptance remains incomplete because explicit final feedback was not collected and Review started for only 4/26 batches. See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
+
+The `Linger=no` risk did not interrupt this boundary; it remains relevant only before a future unattended run. No new run is authorized.
 
 ## Why A Pilot Is Required
 

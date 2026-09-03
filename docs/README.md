@@ -20,7 +20,7 @@ Status: active
 - [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)
 - [Telegram Bot Polling Service](./bot-polling-service.md)
 - [One-User Pilot Coordinator](./pilot-coordinator.md)
-- [Pilot Run Start — 2026-08-27](./pilot-run-start-2026-08-27.md)
+- [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md)
 - [Linux Runtime Standard](./linux-runtime-standard.md)
 - [System Flow and Architecture](./system-flow-and-architecture.md)
 - [User-Local Planning and Timezone Policy](./timezone-planning-policy.md)
@@ -36,6 +36,7 @@ Status: active
 - [M44 Operator Stop Drill](./m44-operator-stop-drill.md)
 - [M45 Sender Recovery Note](./m45-sender-recovery-note.md)
 - [Pilot Run Closure — 2026-08-19](./pilot-run-closure-2026-08-19.md)
+- [Pilot Run Start — 2026-08-27](./pilot-run-start-2026-08-27.md) — historical activation record
 - [M46 Pilot Daily Evidence](./m46-pilot-daily-evidence.md)
 - [M6 Pilot Runbook](./m6-pilot-runbook.md)
 - [Multilingual Rollout Record](./multilingual-rollout-2026-07-20.md)
@@ -47,7 +48,7 @@ Status: active
 
 - Product capabilities: M0-M5. 사용자 학습 루프의 기능 단계를 정의한다.
 - Technical slices: M7-M13. persistence와 callback 구현 단계를 정의한다.
-- Release milestone: M6. 파일럿 준비 완료를 판정하는 현재 단계다.
+- Release milestone: M6. 파일럿 실행 후 제품 수락 여부를 판정하는 현재 단계다.
 - Historical work-item IDs: M14-M86. 구현·안전성·증거 도구를 추가한 작업 기록이며 제품 진행률이 아니다.
 
 `docs/m*.md`와 `Projects/Telegram SRS Bot/M* Implementation Log.md`의 M 번호는 대부분 역사적 작업 ID다. 최신 상태는 파일 번호가 가장 큰 문서가 아니라 readiness snapshot으로 판단한다.

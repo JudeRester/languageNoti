@@ -1,8 +1,8 @@
 # User-Local Planning And Timezone Policy
 
-Status: accepted for the one-user pilot; global scheduler design pending M33
+Status: one-user policy validated in the completed pilot; global scheduler design remains pending
 
-Last reviewed: 2026-07-23
+Last reviewed: 2026-09-03 UTC
 
 ## Decision
 
@@ -42,13 +42,13 @@ The one-shot planner is not a global scheduler.
 - It reports time exhaustion and creates no batch when no configured future slot remains.
 - There is no user-facing timezone selection or timezone-change workflow yet.
 - DST overlap/gap behavior, downtime catch-up, and late-batch expiry are not yet product policies.
-- There is no recurring planning or sending coordinator.
+- There is no approved general recurring planning or sending coordinator; the fixed-date M33 exception has ended.
 
-These limitations block a public multi-timezone rollout, but they do not block the fixed-timezone one-user pilot below.
+These limitations block a public multi-timezone rollout. They were accepted only for the completed fixed-timezone one-user pilot below.
 
-## One-User Pilot Rule
+## Historical One-User Pilot Rule
 
-The approved pilot is fixed to `Asia/Seoul`, with a user-configurable same-day window (currently 16:00-21:00) and at most two pings per local date.
+The completed pilot was fixed to `Asia/Seoul`. Day 1 used `16:00-21:00` and two pings; Days 2-7 used `09:00-21:00` and four pings. These are historical per-user snapshots, not defaults or current authorization.
 
 1. Confirm the user is active; use `/resume` only if the user previously opted out with `/pause`.
 2. Run `plan:once` at any time while at least one configured slot is strictly later than the captured planning instant.
@@ -76,7 +76,7 @@ M33 must define and verify a country-agnostic coordinator before multi-timezone 
 
 ## Release Boundary
 
-M20 GO authorizes only the fixed `Asia/Seoul` one-user manual pilot. It does not approve:
+The prior M20/M33 decisions authorized only their fixed `Asia/Seoul` boundaries, which are now closed. They do not approve:
 
 - timezone self-service;
 - multiple pilot timezones;

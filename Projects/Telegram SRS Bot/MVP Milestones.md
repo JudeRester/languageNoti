@@ -4,9 +4,9 @@ Status: active
 
 ## Current Milestone
 
-**M6 is incomplete: the 2026-08-19 through 2026-08-25 run closed incomplete/revise with one represented exposure date.**
+**M6 is incomplete: the 2026-08-27 through 2026-09-02 run passed technical continuity but closed `revise` on product evidence.**
 
-M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. The guarded Day 1 send passed, but the next six intended dates are unrepresented, minimum exposure days failed, and final feedback is absent. Another run requires durable polling plus explicit daily coverage or accepted M33 scheduling.
+M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. The final run represented all seven dates and sent 26/26 due batches without a safety violation. Final feedback is absent and Review started for 4/26 batches (15.4%), below the historical 50% target. No new run is authorized.
 
 ## How To Read The Numbers
 
@@ -26,7 +26,7 @@ The original plan inserted persistence and callback slices as M7-M13 after defin
 | M2 | Schedule Planner | complete | Gate C passed |
 | M3 | Exposure Sender | complete | Gate D passed |
 | M4 | Review Session | complete | Gates E-F passed |
-| M5 | Carryover and Backlog | complete | Gate G passed; 7-day metrics pending |
+| M5 | Carryover and Backlog | complete | Gate G passed; carryover/backlog stayed zero for seven dates |
 | M7 | Persistence Slice | complete | local DB/runtime passed |
 | M8 | Planner Persistence | complete | Gate C passed |
 | M9 | Sender Persistence | complete | Gate D passed |
@@ -34,7 +34,7 @@ The original plan inserted persistence and callback slices as M7-M13 after defin
 | M11 | Review Persistence | complete | Gate F DB evidence passed |
 | M12 | Review Callback Wiring | complete | Gate F Telegram proof passed |
 | M13 | Exposure-To-Review Callback | complete | Gate E Telegram/DB proof passed |
-| M6 | Pilot Readiness | **in progress** | M20 GO; seven-day M46 execution and final metrics pending |
+| M6 | Pilot Readiness | **revise/incomplete** | technical run complete; product feedback and success criterion unresolved |
 
 ## Product Capability Milestones
 
@@ -84,9 +84,10 @@ Completion requires all of the following:
 
 - Gate A-H requirements are satisfied.
 - M20 explicitly records go.
-- recurring scheduling remains off until M33 is accepted.
+- recurring scheduling is off unless a new dated M33/M20 decision accepts a bounded trigger.
 - one pilot user completes the 7-day run without an unresolved stop condition.
-- final M46 metrics are reviewed.
+- final M46 metrics and qualitative feedback are reviewed.
+- product thresholds are met or explicitly revised before the run starts.
 
 ## Technical Slices
 
@@ -105,14 +106,12 @@ These slices are implemented and covered by automated tests. Their real Telegram
 ## Current Execution Sequence
 
 ```text
-Gates A-G passed
-  -> M18 and M21 passed
-  -> timed operator stop drill passed
-  -> same-commit real send/callback evidence passed
-  -> M42 Yellow
-  -> M20 GO for one Asia/Seoul user
-  -> seven user-local dates of M46 evidence
-  -> M6 final continue / revise / stop decision
+Gates A-G and scoped Gate H passed
+  -> fixed one-user M33 coordinator completed seven dates
+  -> technical continuity and safety passed
+  -> product evidence closed revise
+  -> collect feedback and resolve success threshold
+  -> require a new dated decision before another run
 ```
 
 See [Verification Gates](./Verification%20Gates.md) for pass conditions and [Next Runtime Steps](../../NEXT-RUNTIME-STEPS.md) for commands.

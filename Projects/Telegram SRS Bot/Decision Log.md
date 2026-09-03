@@ -1,5 +1,13 @@
 # Decision Log
 
+## 2026-09-03 post-pilot closure
+
+### Decision: close the 2026-08-27 through 2026-09-02 run as technical pass and product revise
+
+The fixed one-user coordinator represented all seven Asia/Seoul dates, sent 26/26 due batches, and recorded zero safety violations before disabling its timer at the boundary. Opened items were 66/84; Review started for 4/26 batches and completed 12/12 answers.
+
+M6 remains incomplete because explicit final feedback is absent and the historical 50% Review-start target was not met or formally superseded. No new pilot, public rollout, or general recurring scheduler is authorized. The default raw-data retention decision is due around 2026-10-02. See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md).
+
 ## 2026-08-27 new pilot authorization and narrow M33 acceptance
 
 ### Decision: start a separate seven-date run with a fail-closed one-user coordinator
@@ -73,7 +81,7 @@ The July evidence remains historical. Restart metrics must use the new run bound
 
 This decision supersedes only the earlier requirement to finish planning before the first user-local slot and to treat a later run as an inactive date.
 
-- Each user owns a configurable IANA timezone and same-day allowed window. `09:00-21:00` is the product default and a former pilot snapshot, not a global planning hour; the current pilot snapshot is `16:00-21:00`.
+- Each user owns a configurable IANA timezone and same-day allowed window. `09:00-21:00` is the product default and a former pilot snapshot, not a global planning hour; the completed pilot used `16:00-21:00` on Day 1 and `09:00-21:00` on Days 2-7.
 - One planning run captures one UTC planning instant.
 - The planner builds the canonical configured slots and excludes every slot at or before that instant.
 - Remaining future slots keep their original local/UTC time, sequence, and idempotency identity. The planner does not move, renumber, compress, or catch up elapsed slots.

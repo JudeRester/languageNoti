@@ -1,6 +1,16 @@
 # M6 Implementation Log
 
-Status: in-progress
+Status: post-pilot `revise`; M6 incomplete
+
+## 2026-09-03 Closure
+
+- 2026-08-27 through 2026-09-02: active dates 7/7, delivery 26/26 batches, safety violations 0.
+- Opened items: 66/84; Review starts: 4/26 batches (15.4%); Review answers: 12/12.
+- Carryover and backlog stayed zero.
+- The historical Review-start gate of 50% was not met and has not been formally superseded.
+- Explicit final user feedback was not collected.
+- Decision: `revise`; technical continuity passed, M6 product acceptance remains incomplete.
+- See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md).
 
 ## 2026-06-12
 
@@ -56,7 +66,7 @@ M6 Pilot Readiness 작업을 시작했다.
 - Simulation reviewer 피드백: events, violations, backlog 안정성 수치 기준, safety metric을 반영했다.
 - Runbook reviewer 피드백: 환경 변수 검증, clean/dirty DB 리허설, 운영 로그 필드, 장애 복구 체크, 파일럿 사용자 안내를 반영했다.
 
-## 아직 검증하지 못한 것
+## 2026-06-12 당시 아직 검증하지 못한 것
 
 현재 로컬 환경에서 `node`와 `npm`이 PATH에 없다.
 따라서 아래 명령은 아직 실행하지 못했다.
@@ -67,7 +77,7 @@ M6 Pilot Readiness 작업을 시작했다.
 
 대신 `git diff --check`로 whitespace 수준의 정적 검사는 수행했다.
 
-## MVP 완료에 아직 부족한 증거
+## 2026-06-12 당시 MVP 완료에 부족했던 증거
 
 - 실제 TypeScript build 결과
 - 실제 test 결과
@@ -78,7 +88,7 @@ M6 Pilot Readiness 작업을 시작했다.
 
 ## 다음 작업
 
-1. Node.js/npm 런타임을 사용할 수 있게 한다.
-2. M0~M6 테스트를 실행한다.
-3. Prisma adapter를 구현한다.
-4. Telegram sandbox에서 end-to-end smoke를 진행한다.
+1. 최종 사용자 정성 피드백을 기록한다.
+2. Review 시작률 50% 기준을 유지·변경·대체할지 근거와 함께 결정한다.
+3. 사용자 active/pause 상태와 2026-10-02 전 데이터 보존·삭제 방침을 결정한다.
+4. 새 파일럿이 필요하면 별도 날짜 경계와 M20/M33 승인을 작성한다.

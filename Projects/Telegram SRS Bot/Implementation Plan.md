@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: active — pilot verification phase
+Status: post-pilot revision phase
 
 ## Objective
 
@@ -12,7 +12,7 @@ Prove that the implemented notification-learning loop is safe and usable for one
 - M7-M13 persistence and callback slices
 - Linux/Bash runtime and evidence tooling
 - PostgreSQL migration and application preflight
-- strict TypeScript build and 176 automated tests
+- strict TypeScript build and 181 automated tests
 - clean-commit `runtime-base` evidence
 
 ## Verification Progress
@@ -55,14 +55,23 @@ Exit: Gates E and F pass.
 
 Exit: Gate G passes and Gate H is either explicit go or documented no-go.
 
-### Phase 5 — Seven-Day Pilot (revise; 2026-08-19–25 boundary has one represented date)
+### Phase 5 — Seven-Day Pilot (runtime complete; product revise)
 
-- keep recurring scheduling disabled unless M33 is separately accepted
-- use the approved user-local manual/operator path; plan only canonical slots strictly after the captured planning instant and never create a catch-up burst
-- record M46 daily evidence
-- stop immediately on any Verification Gates stop condition
+- represented all seven Asia/Seoul dates with the accepted fixed one-user coordinator
+- sent 26/26 due batches and 84 exposure items
+- recorded 66 opens, four completed Review sessions, and 12 answers
+- observed zero delivery, duplicate, window, max-pings, carryover, or backlog violations
+- disabled the timer automatically after the fixed boundary
+- retained missing final feedback, incomplete run-local M42/stop-drill records, and the 15.4% Review-start rate as decision gaps
 
-Exit: M6 completion decision and final metrics.
+Exit: technical continuity passed; M6 remains incomplete and the final decision is `revise`.
+
+### Phase 6 — Product Revision (current)
+
+- collect qualitative feedback
+- resolve the historical 50% Review-start criterion
+- decide active-user and data-retention handling
+- require a new dated gate before another pilot
 
 ## Out Of Scope For v0.1
 
@@ -70,4 +79,4 @@ Exit: M6 completion decision and final metrics.
 - AI-generated learning content
 - web dashboard
 - multi-user public launch
-- recurring scheduler activation before M33
+- general recurring scheduler activation without a new M33/M20 decision

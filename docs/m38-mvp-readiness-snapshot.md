@@ -2,17 +2,13 @@
 
 Status: current
 
-Last verified: 2026-08-27
+Last verified: 2026-09-03 UTC
 
 ## Decision
 
-M42's earlier Yellow and M20 manual GO produced technically correct single sends but not sustainable seven-date continuity. The owner has now authorized a separate 2026-08-27 through 2026-09-02 run using the narrow one-user M33 coordinator. M6 remains incomplete until this run's metrics and feedback are reviewed.
+The 2026-08-27 through 2026-09-02 run is closed `revise`. Its narrow M33 coordinator achieved seven-day technical continuity: 7/7 active dates, 26/26 due batches, 84 exposure items, 66 opens, 12 Review answers, and zero recorded safety violations. The timer then disabled itself; Telegram polling remains active.
 
-The 2026-08-19 guarded send delivered six items once with all sender safety checks passing. The next six intended dates have no evidence, opened and Review counts stayed zero, and final user feedback is absent. PostgreSQL and Telegram identity still pass on 2026-08-26, sender risk is zero, and the user is active, but the polling process was not running at the check.
-
-This decision is not approval for public, multi-user, multi-timezone, or recurring-scheduler operation.
-Command/callback polling and the pilot timer are active. The first coordinator run created two future six-item batches for 16:00 and 18:30 KST, sent nothing early, and left sender risk at zero. `Linger=no` remains the only host-lifetime gap.
-
+M6 product acceptance remains incomplete. Explicit final qualitative feedback is absent, and Review started for 4/26 batches (15.4%), below the historical 50% target. No new pilot, public rollout, multi-user scheduler, or multi-timezone scheduler is authorized. See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
 
 ## Proven
 
@@ -47,22 +43,22 @@ Command/callback polling and the pilot timer are active. The first coordinator r
 
 ## Pending
 
-- owner enables host linger for logout/reboot continuity
-- collect all seven local-date logs without combining historical runs
-- collect final user feedback before any M6 completion decision
-- external human review and a new approved corpus release before corpus-backed German-Korean content is displayed
-- timezone self-service, DST/timezone-change policy, and a user-local recurring coordinator before multi-timezone rollout
-- broader M33 acceptance before any other cron/systemd/worker scheduling
+- collect and record explicit final user feedback
+- resolve or redesign the historical Review-start success threshold
+- decide whether the user remains active while no pilot is authorized
+- record export, deletion/anonymization, or renewed retention consent before approximately 2026-10-02
+- complete a dated stop drill and enable host linger before a future unattended run
+- obtain external human review and a new approved corpus release before corpus-backed German-Korean display
+- define timezone self-service, DST/timezone-change, downtime, and general multi-user scheduling policies
 
 ## Current Sequence
 
 ```text
-new 2026-08-27–09-02 run authorized
-  -> coordinator committed, evidence boundary created, timer active
-  -> attended interim operation while Linger=no
-  -> owner enables linger before unattended logout/reboot continuity
-  -> first actual send establishes Day 1
-  -> collect seven dates, final feedback, and M46 metrics
+2026-08-27–09-02 run closed revise
+  -> technical continuity and safety passed
+  -> qualitative feedback and product threshold unresolved
+  -> retention and active-user decision required
+  -> new dated gate required before any further pilot
 ```
 
 ## Environment And Time Boundary

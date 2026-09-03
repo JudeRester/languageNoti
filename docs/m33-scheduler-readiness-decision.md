@@ -1,6 +1,6 @@
 # M33 Scheduler Readiness Decision
 
-Status: accepted only for the 2026-08-27 one-user `Asia/Seoul` pilot coordinator; broader recurring scheduling remains no-go
+Status: historical acceptance completed for the 2026-08-27 one-user `Asia/Seoul` coordinator; broader recurring scheduling remains no-go
 
 ## Goal
 
@@ -12,18 +12,19 @@ This decision exists because the scheduler is only a trigger. The correctness bo
 claim due batch -> send Telegram message -> record sent/failed state -> produce evidence
 ```
 
-## Current Decision
+## Closed Decision
 
-Enable only the repository's systemd user timer for the explicitly authorized 2026-08-27 one-user pilot. It runs every five minutes, rejects overlap, audits sender risk before and after work, plans idempotently, and sends at most one due batch per run.
+The repository systemd user timer was enabled only for the explicitly authorized 2026-08-27 through 2026-09-02 one-user pilot. It completed that boundary and is now disabled/inactive. Its five-minute contract rejected overlap, audited sender risk before and after work, planned idempotently, and sent at most one due batch per run.
 
-Do not install a different cron, timer, worker, or automatic retry path. Outside this exact pilot scope, use manual diagnostics only:
+Do not reactivate this timer or run `plan:once`, `send:once`, or `exposure:once` without a new dated decision. The safe current checks are read-only:
 
 ```bash
-npm run plan:once
-npm run send:once
+systemctl --user is-enabled language-noti-pilot.timer
+systemctl --user is-active language-noti-pilot.timer
+./scripts/check-sender-state.sh --env .env --fail-on-risk
 ```
 
-The exact accepted contract and stop procedure are in [One-User Pilot Coordinator](./pilot-coordinator.md). Public, multi-user, arbitrary-timezone, and self-service timezone scheduling remain no-go.
+The exact historical contract and stop procedure are in [One-User Pilot Coordinator](./pilot-coordinator.md). Public, multi-user, arbitrary-timezone, and self-service timezone scheduling remain no-go.
 
 ## Current Implementation Boundary
 

@@ -2,7 +2,7 @@
 
 Status: current
 
-Last verified: 2026-08-27
+Last verified: 2026-09-03 UTC
 
 이 문서는 현재 구현된 Telegram 학습 흐름, 런타임 구성, PostgreSQL 데이터 경계를 한눈에 설명한다. 제품 준비 상태는 [MVP Readiness Snapshot](./m38-mvp-readiness-snapshot.md), 실제 운영 명령은 [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)이 우선한다.
 
@@ -11,14 +11,14 @@ Last verified: 2026-08-27
 | Item | Current state |
 | --- | --- |
 | Runtime | Ubuntu/Linux, Bash, Node.js 22 |
-| Application | long-polling Grammy bot active under `language-noti-bot.service`; enabled, zero restarts |
+| Application | long-polling Grammy bot active under `language-noti-bot.service` at final verification |
 | Database | host PostgreSQL 16; Docker optional |
-| Scheduling | narrow one-user five-minute coordinator active; broader recurring scheduling no-go |
-| Release gate | new 2026-08-27–09-02 run active; M6 incomplete until final metrics |
-| User | active; Day 1 pending first actual send |
-| Notification window | Asia/Seoul; user-configured, current snapshot 16:00-21:00; maximum 2 pings/day |
+| Scheduling | completed-run coordinator timer disabled/inactive; broader recurring scheduling no-go |
+| Release gate | run closed `revise`; technical continuity passed, M6 product acceptance incomplete |
+| User | active; no new pilot authorized |
+| Pilot policy | Day 1 used 16:00-21:00 and 2 pings; Days 2-7 used 09:00-21:00 and 4 pings |
 | Active profile | `de -> ko`, revision 3, 12 manual/custom senses |
-| New pilot plan | 2026-08-27: two six-item batches at 16:00 and 18:30 KST; zero early sends |
+| Closed pilot result | 7/7 dates, 26/26 batches, 84 exposures, 66 opens, 12 Review answers, zero safety violations |
 | Closed restart boundary | 2026-08-19–25: one represented six-item send date; six dates lack evidence |
 | Pre-gate exposure | 2026-07-22: one six-item send, six opens, three Review answers |
 | Reconciled batch | one undelivered prior-date batch marked `skipped(expired_learning_date)` |
@@ -76,8 +76,8 @@ flowchart LR
         API[Telegram Bot API]
     end
         UNIT[systemd user service<br/>polling only]
-        TIMER[systemd user timer<br/>five minutes]
-        COORD[Pilot coordinator<br/>scope/risk/overlap guards]
+        TIMER[systemd user timer<br/>completed run: inactive]
+        COORD[Completed pilot coordinator<br/>scope/risk/overlap guards]
 
     subgraph Runtime["languageNoti Node.js runtime"]
         BOT[Grammy bot<br/>long polling]
@@ -142,7 +142,7 @@ flowchart LR
     IMPORT --> CORPUS
 ```
 
-There is no in-process cron loop. The bot handles Telegram updates continuously, while planning and sending remain explicit one-shot operator jobs until the recurring-scheduler decision is approved.
+There is no in-process cron loop. The bot handles Telegram updates continuously. Manual one-shot jobs remain available for diagnostics or a separately authorized run; the fixed pilot used the external systemd timer and coordinator, which are now inactive.
 
 ## User-Local Time Model
 
@@ -190,41 +190,25 @@ flowchart TD
 
 The current German-Korean release is available for internal audit and synthetic canaries only. It cannot automatically populate a user's vocabulary, because Korean glosses and examples are still marked `unreviewed`.
 
-## Pilot Start And Daily Operation
+## Completed Pilot Operation
 
-### Is a database schedule change required?
-
-No. The German-to-Korean profile is active at revision 3 and owns 12 manually confirmed custom senses. The earlier same-day activation procedure is complete and must not be repeated.
-
-The user remains active. Command/callback polling runs independently, and the separate fail-closed pilot timer owns the 2026-08-27 through 2026-09-02 plan/send cadence. `/pause` and `/resume` remain persistent opt-out/opt-in controls, not daily scheduling commands. Do not invoke manual plan/send commands alongside the timer.
+The 2026-08-27 through 2026-09-02 one-user Asia/Seoul run used the fail-closed coordinator rather than daily manual planning and sending. The timer invoked one bounded tick every five minutes; each tick rejected overlap, checked one eligible active user and sender risk, planned idempotently, and attempted at most one due batch.
 
 ```mermaid
-flowchart TD
-    CHECK[Confirm correct commit, bot, DB,<br/>user timezone, status, and sender risk 0] --> ACTIVE{User active?}
-    ACTIVE -->|no| RESUME[User sends /resume once]
-    ACTIVE -->|yes| PLAN[npm run plan:once]
-    RESUME --> PLAN
-    PLAN --> FUTURE{Any canonical slot strictly<br/>after the planning instant?}
-    FUTURE -->|no| EXHAUSTED[Record time exhaustion;<br/>create no catch-up batch]
-    FUTURE -->|yes| VERIFY[Inspect planning instant, excluded slots,<br/>remaining local/UTC slots, and snapshots]
-    VERIFY --> DUE{At intended due slot?}
-    DUE -->|no| WAIT[Wait without calling sender]
-    WAIT --> DUE
-    DUE -->|yes| SEND[npm run send:once]
-    SEND --> INTERACT[Read or Quick review in Telegram]
-    INTERACT --> TODAY["/today, DB reconciliation,<br/>and M46 daily evidence"]
+flowchart LR
+    TIMER[Five-minute systemd timer] --> GUARDS[Scope, overlap, preflight, sender-risk guards]
+    GUARDS --> PLAN[Idempotent user-local plan]
+    PLAN --> DUE{One batch due?}
+    DUE -->|no| END[Exit successfully]
+    DUE -->|yes| SEND[Claim and send at most one batch]
+    SEND --> CHECK[Post-send risk check and DB reconciliation]
+    CHECK --> END
+    BOUNDARY[After 2026-09-02] --> OFF[Disable timer]
 ```
 
-Daily order:
+Result: all seven dates were represented, all 26 due batches were sent once, and no sender safety condition triggered. The timer disabled itself after the fixed boundary; command/callback polling remained active. Manual `plan:once`, `send:once`, and `exposure:once` must not be run unless a new decision authorizes another boundary.
 
-1. Confirm the intended commit, user, bot, database, timezone, configured window, profile, vocabulary, notification status, and sender risk.
-2. Use `/resume` only if the user is paused and has chosen to opt back in; an already-active user does not repeat it daily.
-3. Run `plan:once` while at least one configured canonical slot remains in the future. Inspect the captured planning instant, elapsed slots, selected slot sequence, and local/UTC schedule values.
-4. At each intended due slot, verify the due count matches the intended sends, then run sender-state diagnostics, `send:once`, and diagnostics again. The current job can process up to 10 due batches.
-5. Reconcile Telegram delivery, exposure/Review rows, and `/today`.
-6. Fill M46 and apply the continue/pause/stop decision.
-
-If no configured canonical slot remains strictly after the planning instant, create no batch and record the date as time-exhausted. Do not move elapsed slots forward, compress the schedule, or create a catch-up burst. Never use `send:once` as a read-only check.
+This is a technical continuity result, not a product-success claim. Opened items were 66/84, Review started for 4/26 batches, and explicit final user feedback was not collected. The post-pilot decision is `revise`; see [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
 
 ## Safety Invariants
 

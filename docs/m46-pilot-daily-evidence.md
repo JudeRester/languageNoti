@@ -1,6 +1,6 @@
 # M46 Pilot Daily Evidence
 
-Status: closed incomplete/revise — restart boundary 2026-08-19 through 2026-08-25
+Status: latest boundary 2026-08-27 through 2026-09-02 closed `revise`; technical evidence complete, product evidence incomplete
 
 ## Purpose
 
@@ -15,6 +15,19 @@ The former M20 manual-operation `go` applied to the now-closed run only and is s
 - Closed restart boundary: 2026-08-19 through 2026-08-25. Day 1 sent one six-item batch at 18:30 KST. 2026-08-20 through 2026-08-25 have no batch, daily-state, Review, or operator evidence and remain unrepresented. The exact polling-process stop time is unknown.
 
 Restart metrics exclude qualification and July-run rows: represented dates 1/7; delivery 1/1 attempted batch; opened 0/6; Review sessions and answers 0; failed, duplicate-send, duplicate-answer, allowed-window, and max-pings violations 0; final backlog 0. The minimum four exposure dates failed and final user feedback is absent, so the result is `revise` and M6 remains incomplete.
+
+### Completed 2026-08-27 through 2026-09-02 boundary
+
+- Represented and active dates: 7/7.
+- Delivery: 26/26 due batches and 84 exposure items.
+- Opened: 66/84 items and 20/26 batches with at least one opened event.
+- Review: four started/completed sessions and 12/12 answers; start rate 4/26 batches (15.4%).
+- Failed, skipped, duplicate-send, duplicate-answer, allowed-window, and max-pings violations: zero.
+- Carryover and backlog: zero on every date.
+- Final qualitative feedback: absent.
+- Decision: `revise`; M6 remains incomplete and no new pilot is authorized.
+
+The redacted result and local evidence hashes are in [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md). Historical July and 2026-08-19 boundaries remain separate.
 
 ## Evidence Files
 
@@ -42,7 +55,8 @@ Each day should record:
 - captured planning instant and configured allowed window
 - configured, elapsed, selected future, and time-exhausted slot counts
 - resulting planned capacity and carryover after elapsed slots are excluded
-- due count immediately before every `send:once` invocation and all outcomes returned by its bounded drain
+- due count immediately before every manual `send:once` invocation and all outcomes returned by its bounded drain
+- for an explicitly approved coordinator run, systemd journal plus pre/post sender-risk and DB reconciliation replace a manual invocation transcript for each tick
 
 ## Final Metrics
 

@@ -1,6 +1,6 @@
 # One-User Pilot Coordinator
 
-Status: accepted for the 2026-08-27 one-user `Asia/Seoul` pilot
+Status: historical completed-run contract; timer disabled/inactive
 
 ## Why It Exists
 
@@ -21,15 +21,15 @@ Two earlier runs proved that a manually supervised single send can be correct bu
 - Failure stop: any scope, preflight, sender-risk, planning, or sending failure disables and stops the timer before another automatic run or reboot.
 - Evidence: systemd journal plus PostgreSQL batch/event/daily-state rows and the M46 daily evidence pack.
 
-This acceptance is limited to the current one-user pilot. It is not approval for public, multi-user, arbitrary-timezone, or self-service timezone operation.
+This acceptance was limited to the completed one-user pilot. It is not approval to reactivate the timer or operate publicly across users, arbitrary timezones, or self-service timezone changes.
 
-## Install And Start
+## Install And Start — Requires New Authorization
 
 ```bash
 npm run pilot:service:install
 ```
 
-The installer enables the timer and immediately invokes one coordinator run. Before activation, the repository must be on the intended clean commit and all runtime gates must pass.
+The installer enables the timer and immediately invokes one coordinator run. Do not execute it for the closed boundary. A future activation requires a new dated decision, an intended clean commit, and all runtime gates.
 
 ## Observe
 
@@ -64,7 +64,7 @@ Resolve the cause and write an M45 recovery note when a send outcome is ambiguou
 
 ## User-Manager Lifetime
 
-The seven-day run requires the user manager to survive logout and reboot. Verify:
+A future unattended run requires the user manager to survive logout and reboot. Verify:
 
 ```bash
 loginctl show-user "$USER" -p Linger

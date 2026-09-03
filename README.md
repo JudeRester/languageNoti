@@ -1,6 +1,6 @@
 # Telegram SRS Bot
 
-Status: M0-M5, M7-M13, and multilingual D-01-D-08 are complete; a new one-user pilot is authorized for 2026-08-27 through 2026-09-02, and M6 remains incomplete.
+Status: M0-M5, M7-M13, and multilingual D-01-D-08 are complete; the 2026-08-27 through 2026-09-02 one-user pilot is closed revise, and M6 product acceptance remains incomplete.
 
 Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 Review를 진행하는 PostgreSQL 기반 SRS 봇이다.
 
@@ -11,24 +11,24 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-08-27 against the live PostgreSQL schema, active one-user settings, sender risk, and polling service
+Last verified: 2026-09-03 UTC against the live PostgreSQL data, systemd units, sender risk, and Git state
 
 | Track | Status |
 | --- | --- |
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
-| Release milestone | M6 Pilot Readiness in progress |
+| Release milestone | M6 runtime continuity passed; product acceptance remains incomplete |
 | MVP functional gates | Gates A-G passed |
 | Automated verification | 2026-08-27 build passed; 181/181 tests passed; static audit 0 failures/0 warnings; pilot systemd units verified |
 | Database | PostgreSQL 16.14, six migrations applied, preflight `ok: true` |
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
 | Runtime evidence | clean same-commit plan/send/exposure/callback pack; all required audits pass |
-| Release decision | new 2026-08-27–09-02 one-user run explicitly authorized |
-| Recurring scheduler | narrow M33 coordinator accepted for this fixed one-user run only |
-| Pilot execution | timer active; two six-item batches scheduled at 16:00 and 18:30 KST; Day 1 pending first actual send |
-| Operator control | user active; polling/timer active; sender risk zero; `Linger=no` requires owner sudo action |
+| Release decision | 2026-08-27–09-02 run closed revise; no new pilot or public rollout authorized |
+| Recurring scheduler | narrow M33 coordinator validated for the completed fixed run only; general scheduling remains unapproved |
+| Pilot execution | 7/7 dates, 26/26 batches, 84 exposures, 66 opens, 12 Review answers, zero safety violations |
+| Operator control | polling active; pilot timer disabled/inactive; sender risk zero; `Linger=no` remains a future unattended-runtime risk |
 
-The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence. The new boundary does not combine their metrics. It uses an overlap-safe, fail-closed five-minute coordinator because correct one-day delivery alone did not provide seven-day continuity.
+The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence and are not combined with the completed boundary. The final run proved seven-day technical continuity with an overlap-safe, fail-closed coordinator. It did not establish product acceptance: Review started for 4/26 batches (15.4%), explicit final user feedback is absent, and the post-pilot decision is revise. See [Pilot Run Closure — 2026-08-27](./docs/pilot-run-closure-2026-08-27.md).
 
 ## Source of Truth
 
@@ -137,7 +137,7 @@ export MULTILINGUAL_PROFILES_ENABLED=true
 - Stop after any `sent_unrecorded` or `failed_unrecorded` result.
 - Operate only within the accepted M20 scope: one `Asia/Seoul` user, explicit local-time planning/sending, and daily evidence.
 - Treat `/pause` and `/resume` as persistent user opt-out/opt-in controls, not a daily operator ritual; pause on user request or a stop condition.
-- Keep recurring scheduling disabled until M33 is accepted.
+- Do not reactivate the completed pilot timer or authorize broader recurring scheduling without a new dated decision.
 
 ## Stack
 

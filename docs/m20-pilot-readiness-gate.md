@@ -1,10 +1,13 @@
 # M20 Pilot Readiness Gate
 
-Status: accepted for the fixed `Asia/Seoul` one-user manual pilot on 2026-07-23
+Status: 2026-08-27 through 2026-09-02 run closed `revise`; no new pilot authorized
 
-Latest decision: M42 Yellow, M20 GO. This does not approve recurring or multi-timezone operation; see [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
+Latest decision: post-pilot `revise` on 2026-09-03 UTC. The fixed one-user M33 coordinator passed technical continuity, but product acceptance remains incomplete. This does not approve another run, public operation, or a general multi-timezone scheduler.
 
 ## Goal
+
+The completed boundary achieved 7/7 active dates and 26/26 batch delivery with zero recorded safety violations. It produced 66/84 opened items, four Review starts across 26 sent batches, and 12/12 Review answers. Explicit final qualitative feedback was not collected, so the run is closed `revise` rather than accepted as product success.
+
 
 Decide whether the current MVP is ready for a 1-user, 7-day Telegram pilot, and define exactly what evidence must be collected before, during, and after the pilot.
 
@@ -37,7 +40,7 @@ Out of scope:
 - Advanced SRS scheduling
 - Multi-user operations
 - Payment, social features, leaderboard, or dashboard
-- Automated recurring cron/systemd/worker operation. It remains prohibited until M33 is accepted with dated runtime evidence; operator risk acceptance alone is not sufficient.
+- General multi-user or open-ended recurring cron/systemd/worker operation. M33 was accepted only for the completed fixed-date, one-user coordinator and does not authorize reuse.
 
 For the recurring scheduler decision, use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md).
 
@@ -169,7 +172,9 @@ End of day:
 - Record user qualitative feedback in one or two sentences.
 - Decide whether to continue, pause, lower target, or stop.
 
-## Launch And Stop Procedure
+## Reusable Launch And Stop Procedure
+
+The following is a reusable template, not authorization for a new run.
 
 Manual pilot launch:
 
@@ -319,8 +324,10 @@ Before pilot:
 
 After pilot:
 
-- Date:
-- Decision: continue / revise / stop
-- Reason:
-- Top product learning:
-- Top technical risk:
+- Date: 2026-09-03 UTC
+- Decision: revise
+- Reason: seven-day delivery and safety passed, but final qualitative feedback is absent and Review start was 4/26 batches (15.4%).
+- Top product learning: opened exposure was materially higher than voluntary Review initiation; interaction proxies cannot establish low pressure or usefulness.
+- Top technical risk: Linger=no remains unresolved for future unattended host operation; run-local stop-drill and M42 records also remain incomplete.
+- M6 impact: runtime completion passed; product acceptance remains incomplete.
+- Closure: [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md)
