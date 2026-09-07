@@ -1,5 +1,11 @@
 # German-Korean corpus shadow runbook
 
+## First German word-set candidate — 2026-09-07 decision
+
+`langti-de-ko-canary-2026-07-20.1` is selected as the first German word-set candidate: 24 lexemes and 30 sense-level learning entries with Korean glosses, German examples, and project-derived CEFR estimates.
+
+Selection authorizes curation planning only. It does not authorize user display, recommendation, automatic vocabulary creation, or release activation. Promotion still requires external human review of every Korean gloss, German example, sense boundary, and CEFR estimate; attribution and PII/user-display gates; then a new immutable approved release.
+
 ## Scope and safety boundary
 
 `langti-de-ko-canary-2026-07-20.1` contains 30 German senses with Korean glosses, German examples, and sense-scoped CEFR estimates. It is internal evaluation data, not production learning content.
