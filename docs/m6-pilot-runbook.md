@@ -30,10 +30,10 @@ This runbook is an early pilot guide. Before a real pilot starts, the M18 smoke 
 | Safety violations | 0; pass |
 | Final backlog | 0/12; pass |
 | Review start | 4/26 batches (15.4%); below historical 50% target |
-| Final qualitative feedback | collected; low pressure, prefers 3 pings/day, read-only UX defect |
+| Final qualitative feedback | collected; low pressure, prefers 3 pings/day, read-only disappearance and Review meaning exposure |
 | Decision | revise; no new run authorized |
 
-Technical continuity and low-pressure feedback passed. M6 remains incomplete because the read-only UX fix is not yet accepted and the historical Review-start target was not formally retired or met. See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
+Technical continuity and low-pressure feedback passed. M6 remains incomplete because both Telegram UX fixes are not yet accepted and the historical Review-start target was not formally retired or met. See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
 
 ## Local Verification
 

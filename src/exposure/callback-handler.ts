@@ -31,7 +31,7 @@ export type ExposureCallbackHandlerResult =
       callbackText: string;
       action:
         | { kind: "clear_markup" }
-        | { kind: "edit"; message: ReviewMessage | TextMessage }
+        | { kind: "edit" | "edit_only"; message: ReviewMessage | TextMessage }
         | { kind: "reply"; message: ReviewMessage };
     };
 
@@ -95,7 +95,7 @@ function formatReviewActionResult(result: Awaited<ReturnType<ReviewService["star
     return {
       handled: true,
       callbackText: "Starting a quick review.",
-      action: { kind: "reply", message: formatReviewQuestion(result.question) },
+      action: { kind: "edit_only", message: formatReviewQuestion(result.question) },
     };
   }
 
@@ -116,7 +116,7 @@ function formatReviewActionResult(result: Awaited<ReturnType<ReviewService["star
     return {
       handled: true,
       callbackText: "Continuing your quick review.",
-      action: { kind: "reply", message: formatReviewReveal(result.reveal) },
+      action: { kind: "edit_only", message: formatReviewReveal(result.reveal) },
     };
   }
 

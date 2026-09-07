@@ -149,7 +149,12 @@ Planned/implemented callback actions:
 
 The read-only action preserves the original word-card text, removes its inline action buttons, and acknowledges the persisted open with a short callback alert. It must not replace the card body.
 
-Quick Review is optional. It asks for recall before revealing the snapshotted meaning and remains separate from the read-only path.
+Quick Review is optional. Starting it replaces the source exposure card with the hidden-meaning recall prompt, so no visible copy of the source meanings remains in that message.
+
+- Review CTA must replace the source exposure card; an edit failure must not fall back to a new reply that leaves source meanings visible.
+- Because Exposure already showed the meanings before the CTA, this is an immediate post-exposure recall signal, not proof of recall before first meaning exposure.
+
+- If replacement fails, the bot sends only a callback retry alert; the persisted source Review session is reused on the next tap and no duplicate session or question reply is created.
 
 Deferral controls such as 30 minutes, 1 hour, and today pass remain a later UX decision unless promoted into the MVP gate.
 

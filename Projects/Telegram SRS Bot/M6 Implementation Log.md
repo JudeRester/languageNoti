@@ -8,7 +8,7 @@ Status: post-pilot `revise`; M6 incomplete
 - Opened items: 66/84; Review starts: 4/26 batches (15.4%); Review answers: 12/12.
 - Carryover and backlog stayed zero.
 - The historical Review-start gate of 50% was not met and has not been formally superseded.
-- Final feedback: acceptable overall, pressure 1/5, three pings/day preferred, and disappearing read-only card disliked.
+- Final feedback: acceptable overall, pressure 1/5, three pings/day preferred, disappearing read-only card disliked, and Review left source meanings visible above the recall prompt.
 - Decision: `revise`; technical continuity passed, M6 product acceptance remains incomplete.
 - See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md).
 

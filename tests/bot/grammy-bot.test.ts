@@ -45,6 +45,26 @@ describe("answerAndApplyCallbackResult", () => {
     expect(editMessageText).toHaveBeenCalledWith("Meaning revealed.");
     expect(answerCallbackQuery.mock.invocationCallOrder[0]).toBeLessThan(editMessageText.mock.invocationCallOrder[0] ?? 0);
   });
+
+  it("contains edit-only failure and offers safe retry without sending a reply", async () => {
+    const answerCallbackQuery = vi.fn(async () => undefined);
+    const editMessageText = vi.fn(async () => { throw new Error("edit failed"); });
+    const reply = vi.fn(async () => undefined);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const ctx = { answerCallbackQuery, editMessageText, reply } as unknown as Context;
+
+    await answerAndApplyCallbackResult(ctx, {
+      callbackText: "Starting a quick review.",
+      action: { kind: "edit_only", message: { text: "Quick check 1 / 3" } },
+    });
+
+    expect(answerCallbackQuery).toHaveBeenCalledTimes(1);
+    expect(answerCallbackQuery).toHaveBeenCalledWith({ text: "Review could not open. Tap again." });
+    expect(editMessageText).toHaveBeenCalledTimes(1);
+    expect(reply).not.toHaveBeenCalled();
+    expect(consoleError).toHaveBeenCalledTimes(1);
+    consoleError.mockRestore();
+  });
 });
 
 describe("answerUnhandledCallback", () => {

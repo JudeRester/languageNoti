@@ -129,12 +129,28 @@ type CallbackResult =
       action:
         | { kind: "clear_markup" }
         | {
-            kind: "edit" | "reply";
+            kind: "edit" | "edit_only" | "reply";
             message: { text: string; replyMarkup?: { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> } };
           };
     };
 
 export async function answerAndApplyCallbackResult(ctx: Context, result: CallbackResult): Promise<void> {
+  if ("action" in result && result.action.kind === "edit_only") {
+    try {
+      await applyCallbackResult(ctx, result);
+    } catch (error) {
+      console.error(`Telegram Review card replacement failed: ${describeError(error)}`);
+      try {
+        await ctx.answerCallbackQuery({ text: "Review could not open. Tap again." });
+      } catch (callbackError) {
+        console.error(`Telegram Review retry alert failed: ${describeError(callbackError)}`);
+      }
+      return;
+    }
+    await ctx.answerCallbackQuery({ text: result.callbackText });
+    return;
+  }
+
   await ctx.answerCallbackQuery({ text: result.callbackText });
   await applyCallbackResult(ctx, result);
 }
@@ -160,6 +176,15 @@ async function applyCallbackResult(ctx: Context, result: CallbackResult): Promis
       return;
     }
     await ctx.reply(action.message.text);
+    return;
+  }
+
+  if (action.kind === "edit_only") {
+    if (action.message.replyMarkup) {
+      await ctx.editMessageText(action.message.text, { reply_markup: action.message.replyMarkup });
+      return;
+    }
+    await ctx.editMessageText(action.message.text);
     return;
   }
 

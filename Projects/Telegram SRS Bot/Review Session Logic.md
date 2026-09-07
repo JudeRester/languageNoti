@@ -2,7 +2,7 @@
 
 Status: active
 
-Implementation note: 현재 코드는 뜻을 보여준 뒤 결과를 받는 legacy 흐름이다. 아래 뜻 공개 전 회상 계약은 승인됐지만 아직 구현되지 않았다.
+Implementation note: 현재 구현은 뜻 공개 전 회상 흐름이다. 3개만 점검을 누르면 원래 단어 카드를 첫 회상 질문으로 교체한다.
 
 ## 원칙
 
@@ -17,6 +17,9 @@ Review는 사용자가 명시적으로 시작했을 때만 진행한다.
 
 ## 세션 기본값
 
+- Review 진입은 원본 Exposure 메시지를 숨김 질문으로 교체해야 하며, 편집 실패 시 별도 reply로 우회하지 않는다.
+- Exposure에서 뜻을 이미 본 뒤이므로 결과는 노출 직후 회상 신호이며 최초 의미 노출 전 회상으로 해석하지 않는다.
+- 원본 메시지 편집이 실패하면 callback 알림으로 재시도를 안내하고, 저장된 같은 세션을 다음 탭에서 재사용한다.
 - 기본 문항 수: 3개
 - 한 세션 최대 문항 수: 3개
 - 기본 후보: 해당 Exposure batch의 ordered item snapshot
@@ -25,45 +28,36 @@ Review는 사용자가 명시적으로 시작했을 때만 진행한다.
 
 ## 측정 데이터
 
-- 뜻 공개 전 회상 결과
-- 뜻 공개 후 친숙도 결과 nullable
-- 반응시간
+- 뜻 공개 전 회상 결과: known, unsure, unknown
+- 질문 표시 시각과 첫 상호작용 시각
 - 힌트 사용 여부
 - 오답 횟수
 
 ## 결과 분류
 
-뜻 공개 전:
+- I know it: known
+- Not sure: unsure
+- Show again: unknown
+- Hint: full meaning을 공개하지 않는 지원 신호
 
-- 뜻이 떠오름
-- 애매함
-- 모름
-- 힌트 요청
-
-뜻 공개 후:
-
-- 알고 있었음
-- 다시 보기
-
-뜻 공개 후 `알고 있었음`은 친숙도 신호이며 회상 성공이나 숙달 근거가 아니다.
+회상 결과를 선택한 뒤에만 full meaning을 공개한다.
 
 ## 문항 흐름
 
-1. 해당 sense의 term을 보여준다.
+1. `3개만 점검`을 누르면 원래 Exposure 메시지를 term만 있는 첫 회상 질문으로 편집한다.
 2. 사용자가 뜻 공개 전 회상 결과를 선택한다.
-3. 힌트 요청 또는 회상 결과 뒤 meaning을 보여준다.
-4. 필요하면 뜻 공개 후 친숙도를 기록한다.
-5. 다음 sense 문항으로 이동한다.
+3. Hint는 일부 cue만 보여주며 full meaning은 숨긴다.
+4. 회상 결과를 기록한 뒤 같은 메시지에 snapshotted meaning을 공개한다.
+5. `Next`로 다음 sense의 숨김 질문으로 이동하거나 `Finish`로 끝낸다.
 
 버튼:
 
-- 뜻이 떠오름
-- 애매함
-- 모름
-- 힌트
-- 알고 있었음
-- 다시 보기
+- I know it
+- Not sure
+- Show again
+- Hint
 - Stop
+- Next 또는 Finish
 
 ## 재출제 우선순위
 

@@ -18,7 +18,7 @@ Last verified: 2026-09-07 UTC against the live PostgreSQL data, systemd units, s
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
 | Release milestone | M6 runtime continuity passed; product acceptance remains incomplete |
 | MVP functional gates | Gates A-G passed |
-| Automated verification | 2026-09-07 build passed; 184/184 tests passed; static audit 0 failures/0 warnings; pilot systemd units verified |
+| Automated verification | 2026-09-07 build passed; 186/186 tests passed; static audit 0 failures/0 warnings; pilot systemd units verified |
 | Database | PostgreSQL 16.14, six migrations applied, preflight `ok: true` |
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
@@ -28,7 +28,7 @@ Last verified: 2026-09-07 UTC against the live PostgreSQL data, systemd units, s
 | Pilot execution | 7/7 dates, 26/26 batches, 84 exposures, 66 opens, 12 Review answers, zero safety violations |
 | Operator control | bot polling and pilot timer disabled/inactive after requested data deletion; `Linger=no` remains a future unattended-runtime risk |
 
-The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence and are not combined with the completed boundary. The final run proved seven-day technical continuity with an overlap-safe, fail-closed coordinator. Final feedback reported an acceptable experience, pressure 1/5, preference for three pings/day, and a read-only card-disappearance defect. Review started for 4/26 batches (15.4%); the UX fix and success threshold remain under revision, so the post-pilot decision stays revise. See [Pilot Run Closure — 2026-08-27](./docs/pilot-run-closure-2026-08-27.md).
+The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence and are not combined with the completed boundary. The final run proved seven-day technical continuity with an overlap-safe, fail-closed coordinator. Final feedback reported an acceptable experience and pressure 1/5, preferred three pings/day, and identified two Telegram UX defects: the read-only card disappeared, and Review left source meanings visible. Review started for 4/26 batches (15.4%); the two UX fixes and success threshold remain under revision, so the post-pilot decision stays revise. See [Pilot Run Closure — 2026-08-27](./docs/pilot-run-closure-2026-08-27.md).
 
 ## Source of Truth
 

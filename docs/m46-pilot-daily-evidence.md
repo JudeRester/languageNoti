@@ -24,7 +24,7 @@ Restart metrics exclude qualification and July-run rows: represented dates 1/7; 
 - Review: four started/completed sessions and 12/12 answers; start rate 4/26 batches (15.4%).
 - Failed, skipped, duplicate-send, duplicate-answer, allowed-window, and max-pings violations: zero.
 - Carryover and backlog: zero on every date.
-- Final qualitative feedback: acceptable overall, pressure 1/5, preference for three pings/day, and negative feedback on the disappearing read-only card.
+- Final qualitative feedback: acceptable overall, pressure 1/5, preference for three pings/day, and negative feedback on the disappearing read-only card and the source meanings remaining visible during Review.
 - Decision: `revise`; M6 remains incomplete and no new pilot is authorized.
 
 The redacted result and local evidence hashes are in [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md). Historical July and 2026-08-19 boundaries remain separate.

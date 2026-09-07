@@ -91,11 +91,35 @@ describe("handleExposureCallback", () => {
       handled: true,
       callbackText: "Starting a quick review.",
       action: {
-        kind: "reply",
+        kind: "edit_only",
         message: {
           text: expect.stringContaining("Quick check 1 / 3"),
         },
       },
+    });
+    if (result.handled && result.action.kind === "edit_only") {
+      expect(result.action.message.text).not.toContain("meaning1");
+    }
+  });
+
+  it("re-enters an answered session by replacing the source card with its reveal", async () => {
+    const result = await handleExposureCallback({
+      data: "ex:r:batch_1",
+      telegramUserId: "123",
+      now: () => sentAt,
+      reviewSource: fakeReviewSource({
+        getReviewItemsForBatch: async () => ({
+          userId: "user_1",
+          items: [{ id: "vocab_1", term: "word1", meaning: "meaning1" }],
+        }),
+        markBatchOpened: async () => true,
+      }),
+      reviewService: fakeReviewService({ startSession: async () => revealResult() }),
+    });
+
+    expect(result).toMatchObject({
+      handled: true,
+      action: { kind: "edit_only", message: { text: expect.stringContaining("meaning1") } },
     });
   });
 
@@ -203,6 +227,29 @@ function questionResult(): ReviewActionResult {
       hintUsed: false,
       promptVersion: "review-recall-v2",
       questionShownAt: sentAt,
+    },
+  };
+}
+
+function revealResult(): ReviewActionResult {
+  return {
+    status: "reveal",
+    reveal: {
+      sessionId: "review_1",
+      sequence: 1,
+      totalCount: 3,
+      item: { id: "vocab_1", term: "word1", meaning: "meaning1" },
+      answer: {
+        sessionId: "review_1",
+        vocabularyItemId: "vocab_1",
+        sequence: 1,
+        result: "known",
+        responseTimeMs: 1000,
+        hintUsed: false,
+        answeredAt: sentAt,
+      },
+      promptVersion: "review-recall-v2",
+      meaningRevealedAt: sentAt,
     },
   };
 }

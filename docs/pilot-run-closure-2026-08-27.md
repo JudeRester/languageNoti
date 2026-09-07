@@ -9,8 +9,8 @@ This redacted record closes the one-user Asia/Seoul pilot boundary from 2026-08-
 - Post-pilot decision: revise.
 - New pilot or public rollout authorized: no.
 - Technical conclusion: the fixed one-user coordinator delivered the complete seven-day schedule and shut itself down at the approved boundary.
-- Product conclusion: the user reported an overall acceptable experience and very low pressure, but disliked the word card disappearing after the read-only action.
-- M6: incomplete. Runtime completion and final feedback collection passed, but the read-only UX defect and historical Review-start target remain unresolved.
+- Product conclusion: the user reported an overall acceptable experience and very low pressure, but identified two Telegram defects: the read-only action removed the card, and Review left the source meanings visible above the recall prompt.
+- M6: incomplete. Runtime completion and final feedback collection passed, but both Telegram UX defects and the historical Review-start target remain unresolved.
 
 The historical M6 implementation target expected Review starts from at least 50% of exposure batches. This run produced 4/26 (15.4%). No document formally retired that target, so this closure retains revise rather than silently changing the gate.
 
@@ -20,8 +20,9 @@ The historical M6 implementation target expected Review starts from at least 50%
 - Perceived pressure: 1/5.
 - Preferred frequency: three notifications per day.
 - Read-only UX: negative; pressing the button made the word card disappear.
-- Product response: preserve the card, remove its action buttons, and show a short recorded confirmation.
-- Review-flow clarity: not yet classified because the follow-up question itself was not understood.
+- Read-only response: preserve the card, remove its action buttons, and show a short recorded confirmation.
+- Review response: replace the source exposure card with the hidden-meaning recall prompt instead of sending a new message below it.
+- Review-flow finding: the source card remained visible above the new Review message, so its meanings invalidated the pre-reveal recall step.
 - Data choice: delete rather than export or extend retention.
 
 ## Aggregate Result
@@ -58,7 +59,7 @@ Day 1 used two six-item batches inside 16:00-21:00. Days 2-7 used four three-ite
 
 ## Evidence Gaps And Follow-up
 
-- Review-flow clarity still needs a more concrete question.
+- The source-card replacement fix still needs user-visible acceptance.
 - The run-local M42 operator matrix and dated stop drill were not completed; automatic end-boundary shutdown does not replace the drill.
 - Some accepted preflight Telegram/callback evidence was referenced from earlier packs rather than copied into this run folder.
 - User-visible duplicate delivery is supported by database message ids, one-attempt batch rows, and zero sender risk, but daily Telegram screenshots were not collected.
@@ -92,4 +93,4 @@ Recompute a local hash with:
 
     sha256sum evidence/mvp-20260827-020502-m6-pilot-20260827/<file>
 
-Matching hashes identify the local aggregate evidence used for closure. They do not fill the remaining Review-clarity or drill gaps.
+Matching hashes identify the local aggregate evidence used for closure. They do not fill the remaining Review UX acceptance or drill gaps.

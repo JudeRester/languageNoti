@@ -4,7 +4,7 @@ Status: post-pilot closure — 2026-08-27 through 2026-09-02 run closed revise
 
 Last verified: 2026-09-07 UTC on Linux/Bash, PostgreSQL 16, live DB aggregates, sender state, and systemd user units
 
-The seven-day one-user run completed at the runtime level. Final feedback was positive on pressure but identified the read-only card-disappearance defect and preferred three notifications per day. M6 remains incomplete because the UX fix and the historical 50% Review-start criterion are not yet accepted. No new pilot or public rollout is authorized.
+The seven-day one-user run completed at the runtime level. Final feedback reported low pressure and a preference for three notifications per day, but identified read-only card disappearance and Review source-card meaning exposure. M6 remains incomplete because both UX fixes and the historical 50% Review-start criterion are not yet accepted. No new pilot or public rollout is authorized.
 
 Docker remains optional. Use the configured PostgreSQL database through DATABASE_URL and host psql.
 
@@ -25,14 +25,15 @@ See [Pilot Run Closure — 2026-08-27](./docs/pilot-run-closure-2026-08-27.md) f
 ## 2. Immediate Product Work
 
 1. Verify the read-only UX fix: preserve card text, remove buttons, and show a recorded callback alert.
-2. Ask the concrete Review question below and record the answer.
-3. Resolve the Review-start criterion explicitly: keep 50%, replace it with a justified optional-review metric, or redesign the CTA before another pilot.
-4. Obtain explicit scope approval before deleting the entire ignored evidence tree; the pilot DB data is already deleted.
-5. Complete a dated operator stop drill before any future unattended pilot.
+2. Verify Review entry replaces the source exposure card with the hidden-meaning recall prompt.
+3. Keep Review source-card replacement fail-closed: edit failure produces only a retry alert and reuses the persisted session.
+4. Resolve the Review-start criterion explicitly: keep 50%, replace it with a justified optional-review metric, or redesign the CTA before another pilot.
+5. Obtain explicit scope approval before deleting the entire ignored evidence tree; the pilot DB data is already deleted.
+6. Complete a dated operator stop drill before any future unattended pilot.
 
 Until those decisions are recorded, the current M20 outcome is revise and M6 remains incomplete.
 
-Concrete Review question: When you pressed `3개만 점검`, was the flow of choosing whether you remembered the word before seeing its meaning easy to understand?
+Review finding: pressing `3개만 점검` left the exposure card and its meanings visible above the recall prompt, so the pre-reveal check was not valid.
 
 ## 3. Safe Runtime Checks
 
@@ -62,7 +63,7 @@ It contains the completed daily log, final metrics, post-pilot decision, and agg
 
 Evidence gaps retained honestly:
 
-- Review-flow clarity still needs an answer to the concrete question;
+- pre-reveal Review validity requires acceptance of the source-card replacement fix;
 - pilot DB data is deleted, but whole-tree deletion of ignored local evidence needs explicit broader approval;
 - run-local M42 matrix incomplete;
 - dated stop drill incomplete;

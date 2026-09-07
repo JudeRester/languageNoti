@@ -208,7 +208,7 @@ flowchart LR
 
 Result: all seven dates were represented, all 26 due batches were sent once, and no sender safety condition triggered. The timer disabled itself after the fixed boundary; command/callback polling was later disabled before the requested data deletion. Manual `plan:once`, `send:once`, and `exposure:once` must not be run unless a new decision authorizes another boundary.
 
-This is a technical continuity result, not a product-success claim. Opened items were 66/84 and Review started for 4/26 batches. Final feedback reported low pressure and a preference for three pings/day, but identified the disappearing read-only card as a UX defect. The post-pilot decision is `revise`; see [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
+This is a technical continuity result, not a product-success claim. Opened items were 66/84 and Review started for 4/26 batches. Final feedback reported low pressure and a preference for three pings/day, but identified both the disappearing read-only card and the visible source meanings during Review as UX defects. The post-pilot decision is `revise`; see [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
 
 ## Safety Invariants
 

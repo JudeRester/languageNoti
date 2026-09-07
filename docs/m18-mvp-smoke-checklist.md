@@ -128,9 +128,10 @@ Expected DB evidence:
 Review CTA path:
 
 1. Tap the quick review CTA.
-2. Confirm the bot sends a new review question message.
-3. Confirm the old exposure message is not used as the review question.
+2. Confirm the bot edits the original exposure message into the first Review question.
+3. Confirm the source meanings are no longer visible in that message and no separate question reply is created.
 
+4. Unit/integration verification must confirm an edit failure yields only a retry callback alert, no generic reply, and reuse of the same source session on the next tap.
 Expected DB evidence:
 
 - `exposure_events.opened_at` is set.
@@ -140,8 +141,8 @@ Expected DB evidence:
 
 ## Review Callback Smoke
 
-1. Tap `Hint`.
-2. Tap one answer button: `I knew it`, `Not sure`, or `Show again`.
+1. Tap `Hint` and confirm the full meaning remains hidden.
+2. Tap one answer button: `I know it`, `Not sure`, or `Show again`.
 3. Confirm the snapshotted meaning is revealed only after the answer.
 4. Tap `Next` and continue until summary or stop the session.
 

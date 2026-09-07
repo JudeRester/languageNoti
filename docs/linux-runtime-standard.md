@@ -78,7 +78,7 @@ Currently absent but optional:
 - Docker/Podman
 - PowerShell
 
-Docker/Podman and PowerShell are not blockers. TypeScript build and all 184 tests pass. Telegram command/callback polling is currently disabled after requested pilot-data deletion; a fail-closed recurring coordinator is accepted only for the fixed 2026-08-27 one-user pilot.
+Docker/Podman and PowerShell are not blockers. TypeScript build and all 186 tests pass. Telegram command/callback polling is currently disabled after requested pilot-data deletion; a fail-closed recurring coordinator is accepted only for the fixed 2026-08-27 one-user pilot.
 
 Node.js 22 automatic network-family selection is disabled in `createApp`. On the validated host, direct IPv4 Telegram TLS succeeds while Node's dual-stack autoselection times out against the unreachable IPv6 route. This setting applies to bot polling and sender jobs without requiring `NODE_OPTIONS`.
 

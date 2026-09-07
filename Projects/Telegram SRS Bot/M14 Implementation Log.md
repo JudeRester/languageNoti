@@ -25,7 +25,7 @@ Prevent exposure review duplicate sessions and ensure Telegram review callbacks 
 
 - PostgreSQL allows many `NULL` values under a unique nullable column, so normal review sessions are not limited.
 - Non-null `sourceExposureBatchId` is unique forever. A source exposure batch maps to one review session lifecycle.
-- The first review question from an exposure CTA remains a new reply so response-time measurement uses the review message date.
+- Historical M14 behavior kept the first question as a new reply. This was superseded on 2026-09-07 by source-card edit-only replacement; persisted `questionShownAt` remains the response-time source.
 - The callback handler keeps stale messaging generic for ownership failures so leaked callback data does not reveal useful state.
 
 ## Not Yet Verified

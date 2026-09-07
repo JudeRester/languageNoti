@@ -17,7 +17,7 @@ Let a user tap the exposure message review CTA and start a short, DB-backed revi
 - Scoped exposure batch review lookup by Telegram user id.
 - Added a pure exposure callback handler.
 - Routed exposure callbacks before review callbacks in the grammY bot.
-- Sent the first review question as a new reply so response-time measurement uses the review question message date, not the older exposure message date.
+- Historical M13 behavior sent the first question as a new reply. This was superseded on 2026-09-07 by source-card edit-only replacement after user feedback exposed the visible-meaning leak.
 - Acknowledged Telegram callback queries before DB-backed callback work starts.
 - Cleaned review question/summary/stale copy to valid ASCII text for the callback path.
 - Added unit tests for parser, handler, and Prisma review source behavior.

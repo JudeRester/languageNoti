@@ -6,7 +6,7 @@
 
 The fixed one-user coordinator represented all seven Asia/Seoul dates, sent 26/26 due batches, and recorded zero safety violations before disabling its timer at the boundary. Opened items were 66/84; Review started for 4/26 batches and completed 12/12 answers.
 
-On 2026-09-07 the user reported an acceptable experience, pressure 1/5, preference for three pings/day, and a read-only card-disappearance defect. Pilot DB data was deleted and bot services were disabled. M6 remains incomplete because the UX fix and historical 50% Review-start target are unresolved. No new pilot, public rollout, or general recurring scheduler is authorized. See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md).
+On 2026-09-07 the user reported an acceptable experience and pressure 1/5, preferred three pings/day, and identified two Telegram UX defects: the read-only card disappeared, and Review left source meanings visible. Pilot DB data was deleted and bot services were disabled. M6 remains incomplete because both UX fixes and the historical 50% Review-start target are unresolved. No new pilot, public rollout, or general recurring scheduler is authorized. See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md).
 
 ## 2026-08-27 new pilot authorization and narrow M33 acceptance
 

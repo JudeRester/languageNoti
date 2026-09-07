@@ -8,14 +8,14 @@ Last verified: 2026-09-07 UTC
 
 The 2026-08-27 through 2026-09-02 run is closed `revise`. Its narrow M33 coordinator achieved seven-day technical continuity: 7/7 active dates, 26/26 due batches, 84 exposure items, 66 opens, 12 Review answers, and zero recorded safety violations. The timer disabled itself at the run boundary; Telegram polling was later disabled before the requested data deletion.
 
-M6 product acceptance remains incomplete. Final feedback reports an acceptable experience, pressure 1/5, preference for three pings/day, and a read-only card-disappearance defect. Review started for 4/26 batches (15.4%), below the historical 50% target. No new pilot, public rollout, multi-user scheduler, or multi-timezone scheduler is authorized. See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
+M6 product acceptance remains incomplete. Final feedback reports an acceptable experience and pressure 1/5, a preference for three pings/day, and two Telegram UX defects: read-only card disappearance and Review source-card meaning exposure. Review started for 4/26 batches (15.4%), below the historical 50% target. No new pilot, public rollout, multi-user scheduler, or multi-timezone scheduler is authorized. See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
 
 ## Proven
 
 - Ubuntu 24.04, Bash 5.2, Node.js 22.23.1, npm 10.9.8
 - PostgreSQL 16.14 through the dedicated `language_noti_app@language_noti` role
 - six applied migrations, zero unresolved migrations, and preflight `ok: true`
-- Prisma validate/generate/migrate, strict TypeScript build and 181/181 tests at the qualification boundary; the 2026-09-07 UX revision passes 184/184 tests
+- Prisma validate/generate/migrate, strict TypeScript build and 181/181 tests at the qualification boundary; the 2026-09-07 UX revision passes 186/186 tests
 - clean commit `237a75c` runtime manifest with install, plan, send, and exposure steps
 - runtime-base, DB-evidence, exposure-callback, pre-M42, and pre-M20 audits with zero required failures
 - real Telegram command evidence plus reconciled user/settings/profile rows
@@ -43,9 +43,9 @@ M6 product acceptance remains incomplete. Final feedback reports an acceptable e
 
 ## Pending
 
-- verify and accept the read-only card-preservation fix
+- verify and accept both the read-only preservation and Review source-card replacement fixes
 - resolve or redesign the historical Review-start success threshold
-- clarify whether the optional pre-reveal Review flow itself was easy to understand
+- confirm that Review no longer leaves source meanings visible above the recall prompt
 - obtain explicit scope approval before deleting the whole ignored evidence tree; pilot DB data is already deleted
 - complete a dated stop drill and enable host linger before a future unattended run
 - obtain external human review and a new approved corpus release before corpus-backed German-Korean display

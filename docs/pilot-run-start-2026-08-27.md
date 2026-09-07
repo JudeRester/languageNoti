@@ -51,7 +51,7 @@ Until then, this is attended interim operation while the current user manager re
 
 ## Closure Result
 
-The run completed all seven local dates: 26/26 due batches, 84 exposure items, 66 opens, 12 Review answers, and zero recorded safety violations. The timer disabled itself after the end boundary. Product acceptance remains incomplete because final feedback identified a read-only card-disappearance defect and Review started for only 4/26 batches. See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
+The run completed all seven local dates: 26/26 due batches, 84 exposure items, 66 opens, 12 Review answers, and zero recorded safety violations. The timer disabled itself after the end boundary. Product acceptance remains incomplete because final feedback identified read-only card disappearance and Review meaning exposure and Review started for only 4/26 batches. See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
 
 The `Linger=no` risk did not interrupt this boundary; it remains relevant only before a future unattended run. No new run is authorized.
 

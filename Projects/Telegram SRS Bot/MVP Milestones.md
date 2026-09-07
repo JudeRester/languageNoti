@@ -6,7 +6,7 @@ Status: active
 
 **M6 is incomplete: the 2026-08-27 through 2026-09-02 run passed technical continuity but closed `revise` on product evidence.**
 
-M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. The final run represented all seven dates and sent 26/26 due batches without a safety violation. Final feedback reports low pressure and a read-only UX defect; Review started for 4/26 batches (15.4%), below the historical 50% target. No new run is authorized.
+M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. The final run represented all seven dates and sent 26/26 due batches without a safety violation. Final feedback reports low pressure and two Telegram UX defects; Review started for 4/26 batches (15.4%), below the historical 50% target. No new run is authorized.
 
 ## How To Read The Numbers
 
@@ -64,7 +64,7 @@ Completion: one batch is delivered at most once and unrecorded outcomes stop exe
 
 ### M4 Review Session
 
-Scope: explicit Exposure CTA entry, 3-item Review, pre-reveal recall, meaning reveal, Next, hints, response time, stale/duplicate/wrong-user safety, and persisted state.
+Scope: explicit Exposure CTA entry, 3-item Review, pre-reveal-on-question recall, source-card replacement, meaning reveal, Next, hints, response time, stale/duplicate/wrong-user safety, and persisted state.
 
 Completion: callback and DB evidence proves one recall answer per sequence, idempotent reveal/advance transitions, and atomic persisted state.
 
@@ -110,7 +110,7 @@ Gates A-G and scoped Gate H passed
   -> fixed one-user M33 coordinator completed seven dates
   -> technical continuity and safety passed
   -> product evidence closed revise
-  -> fix read-only UX and resolve success threshold
+  -> fix read-only and Review card flow, then resolve success threshold
   -> require a new dated decision before another run
 ```
 
