@@ -62,15 +62,15 @@ Exit: Gate G passes and Gate H is either explicit go or documented no-go.
 - recorded 66 opens, four completed Review sessions, and 12 answers
 - observed zero delivery, duplicate, window, max-pings, carryover, or backlog violations
 - disabled the timer automatically after the fixed boundary
-- retained missing final feedback, incomplete run-local M42/stop-drill records, and the 15.4% Review-start rate as decision gaps
+- collected low-pressure feedback and identified the read-only card-disappearance defect; retained incomplete run-local M42/stop-drill records and the 15.4% Review-start rate as gaps
 
 Exit: technical continuity passed; M6 remains incomplete and the final decision is `revise`.
 
 ### Phase 6 — Product Revision (current)
 
-- collect qualitative feedback
+- verify the read-only card-preservation fix
 - resolve the historical 50% Review-start criterion
-- decide active-user and data-retention handling
+- clarify Review-flow comprehension and finish local evidence deletion scope
 - require a new dated gate before another pilot
 
 ## Out Of Scope For v0.1

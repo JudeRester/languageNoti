@@ -9,10 +9,20 @@ This redacted record closes the one-user Asia/Seoul pilot boundary from 2026-08-
 - Post-pilot decision: revise.
 - New pilot or public rollout authorized: no.
 - Technical conclusion: the fixed one-user coordinator delivered the complete seven-day schedule and shut itself down at the approved boundary.
-- Product conclusion: usefulness and perceived pressure remain unproven because explicit final user feedback was not collected.
-- M6: incomplete. Runtime completion passed, but product acceptance and the historical Review-start target did not.
+- Product conclusion: the user reported an overall acceptable experience and very low pressure, but disliked the word card disappearing after the read-only action.
+- M6: incomplete. Runtime completion and final feedback collection passed, but the read-only UX defect and historical Review-start target remain unresolved.
 
-The historical M6 implementation target expected Review starts from at least 50% of exposure batches. This run produced 4/26 (15.4%). The dated run authorization required at least four real exposure dates, no safety violations, bounded backlog, and final feedback. The first three passed; final feedback did not. No document formally retired the 50% target, so this closure treats it as an additional reason to revise rather than silently changing the gate.
+The historical M6 implementation target expected Review starts from at least 50% of exposure batches. This run produced 4/26 (15.4%). No document formally retired that target, so this closure retains revise rather than silently changing the gate.
+
+## User Feedback — 2026-09-07
+
+- Overall: acceptable.
+- Perceived pressure: 1/5.
+- Preferred frequency: three notifications per day.
+- Read-only UX: negative; pressing the button made the word card disappear.
+- Product response: preserve the card, remove its action buttons, and show a short recorded confirmation.
+- Review-flow clarity: not yet classified because the follow-up question itself was not understood.
+- Data choice: delete rather than export or extend retention.
 
 ## Aggregate Result
 
@@ -41,19 +51,28 @@ Day 1 used two six-item batches inside 16:00-21:00. Days 2-7 used four three-ite
 
 - The pilot timer was disabled and inactive after the end boundary.
 - Its last observed service result was successful with exit code zero.
-- Telegram command/callback polling remained active and independent.
+- Telegram command/callback polling was stopped and disabled before data deletion on 2026-09-07.
 - The final sender-state check reported zero risks.
 - Warning-level bot or coordinator journal entries were absent for the run boundary.
 - Linger=no did not interrupt this run, but still blocks a claim of logout/reboot-independent future operation.
 
 ## Evidence Gaps And Follow-up
 
-- No explicit final qualitative feedback was recorded.
+- Review-flow clarity still needs a more concrete question.
 - The run-local M42 operator matrix and dated stop drill were not completed; automatic end-boundary shutdown does not replace the drill.
 - Some accepted preflight Telegram/callback evidence was referenced from earlier packs rather than copied into this run folder.
 - User-visible duplicate delivery is supported by database message ids, one-attempt batch rows, and zero sender risk, but daily Telegram screenshots were not collected.
-- The user remains active while the pilot scheduler is off. A future pilot requires a new dated authorization; normal command/callback interaction can still persist data while polling remains active.
-- Default raw-data retention ends around 2026-10-02. Before then, record export, deletion/anonymization, or renewed retention consent.
+- A future pilot requires a new dated authorization.
+
+## Data Deletion — 2026-09-07
+
+- The sole pilot user row was deleted in one transaction after asserting that exactly one user existed.
+- Cascades deleted all user settings, profiles, vocabulary, exposure batches/items/events, Review sessions/items/answers, and daily learning states.
+- Post-delete counts for all user-owned tables were zero.
+- The shared corpus remained intact and is not pilot-user data.
+- Bot polling and the pilot timer are both disabled/inactive, preventing automatic recreation.
+- No export or raw backup was created.
+- The ignored local evidence tree still exists because it also contains historical and technical records. Deleting that whole tree requires explicit approval of the broader filesystem scope.
 
 ## Evidence Integrity
 
@@ -73,4 +92,4 @@ Recompute a local hash with:
 
     sha256sum evidence/mvp-20260827-020502-m6-pilot-20260827/<file>
 
-Matching hashes prove byte identity with the aggregate evidence used here; they do not fill the qualitative or drill gaps above.
+Matching hashes identify the local aggregate evidence used for closure. They do not fill the remaining Review-clarity or drill gaps.

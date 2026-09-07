@@ -71,8 +71,6 @@ export function createBot(
 
   if (reviewService) {
     bot.on("callback_query:data", async (ctx) => {
-      await ctx.answerCallbackQuery();
-
       if (exposureReviewSource) {
         const exposureResult = await handleExposureCallback({
           data: ctx.callbackQuery.data,
@@ -82,7 +80,7 @@ export function createBot(
           reviewService,
         });
         if (exposureResult.handled) {
-          await applyCallbackResult(ctx, exposureResult);
+          await answerAndApplyCallbackResult(ctx, exposureResult);
           return;
         }
       }
@@ -95,10 +93,11 @@ export function createBot(
         ...(reviewAccessChecker ? { accessChecker: reviewAccessChecker } : {}),
       });
       if (!result.handled) {
+        await answerUnhandledCallback(ctx);
         return;
       }
 
-      await applyCallbackResult(ctx, result);
+      await answerAndApplyCallbackResult(ctx, result);
     });
   }
 
@@ -123,13 +122,38 @@ function callbackMessageDate(ctx: Context): Date | null {
   return typeof date === "number" ? new Date(date * 1000) : null;
 }
 
-async function applyCallbackResult(
-  ctx: Context,
-  result:
-    | { callbackText: string; edit: { text: string; replyMarkup?: { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> } } }
-    | { callbackText: string; action: { kind: "edit" | "reply"; message: { text: string; replyMarkup?: { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> } } } },
-): Promise<void> {
+type CallbackResult =
+  | { callbackText: string; edit: { text: string; replyMarkup?: { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> } } }
+  | {
+      callbackText: string;
+      action:
+        | { kind: "clear_markup" }
+        | {
+            kind: "edit" | "reply";
+            message: { text: string; replyMarkup?: { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> } };
+          };
+    };
+
+export async function answerAndApplyCallbackResult(ctx: Context, result: CallbackResult): Promise<void> {
+  await ctx.answerCallbackQuery({ text: result.callbackText });
+  await applyCallbackResult(ctx, result);
+}
+
+export async function answerUnhandledCallback(ctx: Context): Promise<void> {
+  await ctx.answerCallbackQuery();
+}
+
+async function applyCallbackResult(ctx: Context, result: CallbackResult): Promise<void> {
   const action = "action" in result ? result.action : { kind: "edit" as const, message: result.edit };
+  if (action.kind === "clear_markup") {
+    try {
+      await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } });
+    } catch {
+      // A replay may find that the buttons were already removed.
+    }
+    return;
+  }
+
   if (action.kind === "reply") {
     if (action.message.replyMarkup) {
       await ctx.reply(action.message.text, { reply_markup: action.message.replyMarkup });

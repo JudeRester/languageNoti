@@ -115,7 +115,9 @@ Use the Telegram exposure message buttons.
 Read-only path:
 
 1. Tap the read-only button.
-2. Confirm the message changes to a read-only acknowledgement.
+2. Confirm the original word-card text remains visible.
+3. Confirm only the inline action buttons are removed.
+4. Confirm the callback alert says `읽음으로 기록했어요.`.
 
 Expected DB evidence:
 

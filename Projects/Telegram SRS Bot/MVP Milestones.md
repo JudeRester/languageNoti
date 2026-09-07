@@ -6,7 +6,7 @@ Status: active
 
 **M6 is incomplete: the 2026-08-27 through 2026-09-02 run passed technical continuity but closed `revise` on product evidence.**
 
-M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. The final run represented all seven dates and sent 26/26 due batches without a safety violation. Final feedback is absent and Review started for 4/26 batches (15.4%), below the historical 50% target. No new run is authorized.
+M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. The final run represented all seven dates and sent 26/26 due batches without a safety violation. Final feedback reports low pressure and a read-only UX defect; Review started for 4/26 batches (15.4%), below the historical 50% target. No new run is authorized.
 
 ## How To Read The Numbers
 
@@ -34,7 +34,7 @@ The original plan inserted persistence and callback slices as M7-M13 after defin
 | M11 | Review Persistence | complete | Gate F DB evidence passed |
 | M12 | Review Callback Wiring | complete | Gate F Telegram proof passed |
 | M13 | Exposure-To-Review Callback | complete | Gate E Telegram/DB proof passed |
-| M6 | Pilot Readiness | **revise/incomplete** | technical run complete; product feedback and success criterion unresolved |
+| M6 | Pilot Readiness | **revise/incomplete** | technical run and feedback complete; UX fix and success criterion unresolved |
 
 ## Product Capability Milestones
 
@@ -110,7 +110,7 @@ Gates A-G and scoped Gate H passed
   -> fixed one-user M33 coordinator completed seven dates
   -> technical continuity and safety passed
   -> product evidence closed revise
-  -> collect feedback and resolve success threshold
+  -> fix read-only UX and resolve success threshold
   -> require a new dated decision before another run
 ```
 

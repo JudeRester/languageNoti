@@ -124,13 +124,8 @@ describe("handleExposureCallback", () => {
     expect(readCalls).toEqual([{ batchId: "batch_1", telegramUserId: "123", openedAt: sentAt }]);
     expect(result).toMatchObject({
       handled: true,
-      callbackText: "Marked as read.",
-      action: {
-        kind: "edit",
-        message: {
-          text: expect.stringContaining("Reading-only"),
-        },
-      },
+      callbackText: "읽음으로 기록했어요.",
+      action: { kind: "clear_markup" },
     });
   });
 

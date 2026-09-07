@@ -147,6 +147,10 @@ Planned/implemented callback actions:
 - Start review from an exposure message
 - Mark exposure as opened/read
 
+The read-only action preserves the original word-card text, removes its inline action buttons, and acknowledges the persisted open with a short callback alert. It must not replace the card body.
+
+Quick Review is optional. It asks for recall before revealing the snapshotted meaning and remains separate from the read-only path.
+
 Deferral controls such as 30 minutes, 1 hour, and today pass remain a later UX decision unless promoted into the MVP gate.
 
 ## Review Callback Buttons

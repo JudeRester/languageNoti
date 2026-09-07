@@ -6,7 +6,7 @@
 
 The fixed one-user coordinator represented all seven Asia/Seoul dates, sent 26/26 due batches, and recorded zero safety violations before disabling its timer at the boundary. Opened items were 66/84; Review started for 4/26 batches and completed 12/12 answers.
 
-M6 remains incomplete because explicit final feedback is absent and the historical 50% Review-start target was not met or formally superseded. No new pilot, public rollout, or general recurring scheduler is authorized. The default raw-data retention decision is due around 2026-10-02. See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md).
+On 2026-09-07 the user reported an acceptable experience, pressure 1/5, preference for three pings/day, and a read-only card-disappearance defect. Pilot DB data was deleted and bot services were disabled. M6 remains incomplete because the UX fix and historical 50% Review-start target are unresolved. No new pilot, public rollout, or general recurring scheduler is authorized. See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md).
 
 ## 2026-08-27 new pilot authorization and narrow M33 acceptance
 

@@ -2,7 +2,7 @@
 
 Status: current
 
-Last verified: 2026-09-03 UTC
+Last verified: 2026-09-07 UTC
 
 이 문서는 현재 구현된 Telegram 학습 흐름, 런타임 구성, PostgreSQL 데이터 경계를 한눈에 설명한다. 제품 준비 상태는 [MVP Readiness Snapshot](./m38-mvp-readiness-snapshot.md), 실제 운영 명령은 [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)이 우선한다.
 
@@ -11,13 +11,13 @@ Last verified: 2026-09-03 UTC
 | Item | Current state |
 | --- | --- |
 | Runtime | Ubuntu/Linux, Bash, Node.js 22 |
-| Application | long-polling Grammy bot active under `language-noti-bot.service` at final verification |
+| Application | `language-noti-bot.service` disabled/inactive after pilot-data deletion |
 | Database | host PostgreSQL 16; Docker optional |
 | Scheduling | completed-run coordinator timer disabled/inactive; broader recurring scheduling no-go |
 | Release gate | run closed `revise`; technical continuity passed, M6 product acceptance incomplete |
-| User | active; no new pilot authorized |
+| User | pilot user deleted; no new pilot authorized |
 | Pilot policy | Day 1 used 16:00-21:00 and 2 pings; Days 2-7 used 09:00-21:00 and 4 pings |
-| Active profile | `de -> ko`, revision 3, 12 manual/custom senses |
+| Active profile | none; user-owned profile and vocabulary rows deleted |
 | Closed pilot result | 7/7 dates, 26/26 batches, 84 exposures, 66 opens, 12 Review answers, zero safety violations |
 | Closed restart boundary | 2026-08-19–25: one represented six-item send date; six dates lack evidence |
 | Pre-gate exposure | 2026-07-22: one six-item send, six opens, three Review answers |
@@ -142,7 +142,7 @@ flowchart LR
     IMPORT --> CORPUS
 ```
 
-There is no in-process cron loop. The bot handles Telegram updates continuously. Manual one-shot jobs remain available for diagnostics or a separately authorized run; the fixed pilot used the external systemd timer and coordinator, which are now inactive.
+There is no in-process cron loop. When enabled, the bot handles Telegram updates continuously. Manual one-shot jobs remain available for diagnostics or a separately authorized run; the fixed pilot used the external systemd timer and coordinator, which are now inactive.
 
 ## User-Local Time Model
 
@@ -162,7 +162,7 @@ flowchart LR
 
 The system does not use a country-wide or server-wide “start of day.” The planner derives a local date independently for each user and captures one planning instant. It builds the user's canonical configured slots, excludes slots at or before that instant, and plans only the remaining future slots without moving or renumbering them. Capacity and carryover are recalculated from those remaining slots. The sender then rechecks the local date and current local window at claim time.
 
-There is no fixed 09:00 planning cutoff. The user's current window snapshot is `16:00-21:00`; any configured window is a user setting, not a global operating rule. A same-day run is valid whenever at least one canonical slot remains strictly in the future; if none remains, the date is recorded as time-exhausted and no catch-up batch is created. Multi-timezone recurring automation, DST/timezone-change handling, and late sender execution remain pending under M33. See [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
+There is no fixed 09:00 planning cutoff. The pilot.s Day 1 window snapshot was `16:00-21:00`; any configured window is a user setting, not a global operating rule. A same-day run is valid whenever at least one canonical slot remains strictly in the future; if none remains, the date is recorded as time-exhausted and no catch-up batch is created. Multi-timezone recurring automation, DST/timezone-change handling, and late sender execution remain pending under M33. See [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
 
 ## Learning and Corpus Data Boundaries
 
@@ -206,9 +206,9 @@ flowchart LR
     BOUNDARY[After 2026-09-02] --> OFF[Disable timer]
 ```
 
-Result: all seven dates were represented, all 26 due batches were sent once, and no sender safety condition triggered. The timer disabled itself after the fixed boundary; command/callback polling remained active. Manual `plan:once`, `send:once`, and `exposure:once` must not be run unless a new decision authorizes another boundary.
+Result: all seven dates were represented, all 26 due batches were sent once, and no sender safety condition triggered. The timer disabled itself after the fixed boundary; command/callback polling was later disabled before the requested data deletion. Manual `plan:once`, `send:once`, and `exposure:once` must not be run unless a new decision authorizes another boundary.
 
-This is a technical continuity result, not a product-success claim. Opened items were 66/84, Review started for 4/26 batches, and explicit final user feedback was not collected. The post-pilot decision is `revise`; see [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
+This is a technical continuity result, not a product-success claim. Opened items were 66/84 and Review started for 4/26 batches. Final feedback reported low pressure and a preference for three pings/day, but identified the disappearing read-only card as a UX defect. The post-pilot decision is `revise`; see [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
 
 ## Safety Invariants
 

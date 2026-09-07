@@ -29,7 +29,10 @@ export type ExposureCallbackHandlerResult =
   | {
       handled: true;
       callbackText: string;
-      action: { kind: "edit"; message: ReviewMessage | TextMessage } | { kind: "reply"; message: ReviewMessage };
+      action:
+        | { kind: "clear_markup" }
+        | { kind: "edit"; message: ReviewMessage | TextMessage }
+        | { kind: "reply"; message: ReviewMessage };
     };
 
 export async function handleExposureCallback(input: ExposureCallbackHandlerInput): Promise<ExposureCallbackHandlerResult> {
@@ -53,13 +56,8 @@ export async function handleExposureCallback(input: ExposureCallbackHandlerInput
 
     return {
       handled: true,
-      callbackText: "Marked as read.",
-      action: {
-        kind: "edit",
-        message: {
-          text: "Reading-only is enough for this ping.\nKeep going from the next notification.",
-        },
-      },
+      callbackText: "읽음으로 기록했어요.",
+      action: { kind: "clear_markup" },
     };
   }
 

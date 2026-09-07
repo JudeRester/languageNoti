@@ -8,7 +8,7 @@ Status: post-pilot `revise`; M6 incomplete
 - Opened items: 66/84; Review starts: 4/26 batches (15.4%); Review answers: 12/12.
 - Carryover and backlog stayed zero.
 - The historical Review-start gate of 50% was not met and has not been formally superseded.
-- Explicit final user feedback was not collected.
+- Final feedback: acceptable overall, pressure 1/5, three pings/day preferred, and disappearing read-only card disliked.
 - Decision: `revise`; technical continuity passed, M6 product acceptance remains incomplete.
 - See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md).
 
@@ -88,7 +88,8 @@ M6 Pilot Readiness 작업을 시작했다.
 
 ## 다음 작업
 
-1. 최종 사용자 정성 피드백을 기록한다.
+1. 읽기만 카드 유지 수정안을 검증한다.
 2. Review 시작률 50% 기준을 유지·변경·대체할지 근거와 함께 결정한다.
-3. 사용자 active/pause 상태와 2026-10-02 전 데이터 보존·삭제 방침을 결정한다.
-4. 새 파일럿이 필요하면 별도 날짜 경계와 M20/M33 승인을 작성한다.
+3. 구체적인 문장으로 선택적 Review 흐름의 이해 여부를 다시 확인한다.
+4. DB 삭제는 완료됐으며, ignored evidence 전체 삭제 범위를 명시적으로 승인받는다.
+5. 새 파일럿이 필요하면 별도 날짜 경계와 M20/M33 승인을 작성한다.

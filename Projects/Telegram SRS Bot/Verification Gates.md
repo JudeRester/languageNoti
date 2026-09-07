@@ -6,7 +6,7 @@ Status: active — Linux/Bash
 
 Gate H readiness passed for the now-closed fixed-`Asia/Seoul`, one-user pilot. The run completed technical continuity, but the 2026-09-03 post-pilot decision is `revise`; M6 product acceptance remains incomplete and no new run is authorized.
 
-Last runtime closure verified on 2026-09-03 UTC. Historical clean-commit gate evidence remains anchored at commit `237a75c`:
+Last runtime closure verified on 2026-09-07 UTC. Historical clean-commit gate evidence remains anchored at commit `237a75c`:
 
 - Gate A Runtime Foundation: **pass**
 - Gate B User Command Loop: **pass**
@@ -146,7 +146,7 @@ Required:
 
 Pass when all M20 go criteria are true and every no-go condition is false.
 
-Current evidence: the 2026-08-27 through 2026-09-02 coordinator run completed 7/7 dates and 26/26 due batches with zero recorded safety violations. Review started for 4/26 batches (15.4%) and final qualitative feedback is absent, so M6 is `revise/incomplete`. Broader recurring scheduling remains no-go.
+Current evidence: the 2026-08-27 through 2026-09-02 coordinator run completed 7/7 dates and 26/26 due batches with zero recorded safety violations. Review started for 4/26 batches (15.4%); final feedback was low-pressure but identified a read-only UX defect, so M6 is `revise/incomplete`. Broader recurring scheduling remains no-go.
 
 The historical scoped Gate H pass authorized only the completed run. It does not cover another pilot, public, multi-user, multi-timezone, or general recurring-scheduler readiness. See [User-Local Planning and Timezone Policy](../../docs/timezone-planning-policy.md).
 

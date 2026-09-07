@@ -11,14 +11,14 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-09-03 UTC against the live PostgreSQL data, systemd units, sender risk, and Git state
+Last verified: 2026-09-07 UTC against the live PostgreSQL data, systemd units, sender risk, and Git state
 
 | Track | Status |
 | --- | --- |
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
 | Release milestone | M6 runtime continuity passed; product acceptance remains incomplete |
 | MVP functional gates | Gates A-G passed |
-| Automated verification | 2026-08-27 build passed; 181/181 tests passed; static audit 0 failures/0 warnings; pilot systemd units verified |
+| Automated verification | 2026-09-07 build passed; 184/184 tests passed; static audit 0 failures/0 warnings; pilot systemd units verified |
 | Database | PostgreSQL 16.14, six migrations applied, preflight `ok: true` |
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
@@ -26,9 +26,9 @@ Last verified: 2026-09-03 UTC against the live PostgreSQL data, systemd units, s
 | Release decision | 2026-08-27–09-02 run closed revise; no new pilot or public rollout authorized |
 | Recurring scheduler | narrow M33 coordinator validated for the completed fixed run only; general scheduling remains unapproved |
 | Pilot execution | 7/7 dates, 26/26 batches, 84 exposures, 66 opens, 12 Review answers, zero safety violations |
-| Operator control | polling active; pilot timer disabled/inactive; sender risk zero; `Linger=no` remains a future unattended-runtime risk |
+| Operator control | bot polling and pilot timer disabled/inactive after requested data deletion; `Linger=no` remains a future unattended-runtime risk |
 
-The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence and are not combined with the completed boundary. The final run proved seven-day technical continuity with an overlap-safe, fail-closed coordinator. It did not establish product acceptance: Review started for 4/26 batches (15.4%), explicit final user feedback is absent, and the post-pilot decision is revise. See [Pilot Run Closure — 2026-08-27](./docs/pilot-run-closure-2026-08-27.md).
+The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence and are not combined with the completed boundary. The final run proved seven-day technical continuity with an overlap-safe, fail-closed coordinator. Final feedback reported an acceptable experience, pressure 1/5, preference for three pings/day, and a read-only card-disappearance defect. Review started for 4/26 batches (15.4%); the UX fix and success threshold remain under revision, so the post-pilot decision stays revise. See [Pilot Run Closure — 2026-08-27](./docs/pilot-run-closure-2026-08-27.md).
 
 ## Source of Truth
 

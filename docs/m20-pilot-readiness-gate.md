@@ -6,7 +6,7 @@ Latest decision: post-pilot `revise` on 2026-09-03 UTC. The fixed one-user M33 c
 
 ## Goal
 
-The completed boundary achieved 7/7 active dates and 26/26 batch delivery with zero recorded safety violations. It produced 66/84 opened items, four Review starts across 26 sent batches, and 12/12 Review answers. Explicit final qualitative feedback was not collected, so the run is closed `revise` rather than accepted as product success.
+The completed boundary achieved 7/7 active dates and 26/26 batch delivery with zero recorded safety violations. It produced 66/84 opened items, four Review starts across 26 sent batches, and 12/12 Review answers. Final feedback reported an acceptable experience and pressure 1/5, preferred three pings/day, and identified the read-only card-disappearance defect. The run remains `revise` because that UX issue and the Review-start criterion remain unresolved.
 
 
 Decide whether the current MVP is ready for a 1-user, 7-day Telegram pilot, and define exactly what evidence must be collected before, during, and after the pilot.
@@ -326,8 +326,8 @@ After pilot:
 
 - Date: 2026-09-03 UTC
 - Decision: revise
-- Reason: seven-day delivery and safety passed, but final qualitative feedback is absent and Review start was 4/26 batches (15.4%).
-- Top product learning: opened exposure was materially higher than voluntary Review initiation; interaction proxies cannot establish low pressure or usefulness.
+- Reason: seven-day delivery and safety passed; final feedback was low-pressure but found a read-only UX defect, and Review start was 4/26 batches (15.4%).
+- Top product learning: pressure was low and three pings/day is preferred, but read-only must preserve the card; voluntary Review initiation remained low.
 - Top technical risk: Linger=no remains unresolved for future unattended host operation; run-local stop-drill and M42 records also remain incomplete.
 - M6 impact: runtime completion passed; product acceptance remains incomplete.
 - Closure: [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md)
