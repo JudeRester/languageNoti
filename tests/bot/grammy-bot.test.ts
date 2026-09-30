@@ -1,6 +1,70 @@
 import type { Context } from "grammy";
 import { describe, expect, it, vi } from "vitest";
-import { answerAndApplyCallbackResult, answerUnhandledCallback } from "../../src/bot/grammy-bot.js";
+import {
+  answerAndApplyCallbackResult,
+  answerUnhandledCallback,
+  BOT_COMMAND_MENU,
+  MAIN_REPLY_KEYBOARD,
+  registerBotCommandMenu,
+} from "../../src/bot/grammy-bot.js";
+
+describe("bot command menu and keyboard", () => {
+  it("exposes a command menu with valid names and descriptions", () => {
+    expect(BOT_COMMAND_MENU.length).toBeGreaterThan(0);
+    for (const entry of BOT_COMMAND_MENU) {
+      // Telegram command names: lowercase letters/digits/underscore, no slash.
+      expect(entry.command).toMatch(/^[a-z0-9_]+$/);
+      expect(entry.description.length).toBeGreaterThan(0);
+      expect(entry.description.length).toBeLessThanOrEqual(256);
+    }
+    const names = BOT_COMMAND_MENU.map((e) => e.command);
+    expect(names).toEqual([
+      "start",
+      "today",
+      "list",
+      "add",
+      "remove",
+      "settings",
+      "language",
+      "pause",
+      "resume",
+      "help",
+    ]);
+  });
+
+  it("registers the command menu through Telegram setMyCommands", async () => {
+    const setMyCommands = vi.fn(async () => true);
+
+    await expect(registerBotCommandMenu({ setMyCommands })).resolves.toBe(true);
+
+    expect(setMyCommands).toHaveBeenCalledTimes(1);
+    expect(setMyCommands).toHaveBeenCalledWith(BOT_COMMAND_MENU);
+  });
+
+  it("contains a Telegram menu registration failure so polling can continue", async () => {
+    const setMyCommands = vi.fn(async () => {
+      throw new Error("Telegram unavailable");
+    });
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(registerBotCommandMenu({ setMyCommands })).resolves.toBe(false);
+
+    expect(consoleError).toHaveBeenCalledWith("setMyCommands failed: Error: Telegram unavailable");
+    consoleError.mockRestore();
+  });
+
+  it("provides a persistent reply keyboard of argument-free commands", () => {
+    expect(MAIN_REPLY_KEYBOARD.is_persistent).toBe(true);
+    expect(MAIN_REPLY_KEYBOARD.resize_keyboard).toBe(true);
+    const buttons = MAIN_REPLY_KEYBOARD.keyboard.flat().map((b) => (b as { text: string }).text);
+    // Every keyboard button is a bare slash command (no arguments needed).
+    for (const text of buttons) {
+      expect(text).toMatch(/^\/[a-z]+$/);
+    }
+    expect(buttons).toContain("/today");
+    expect(buttons).toContain("/settings");
+  });
+});
 
 describe("answerAndApplyCallbackResult", () => {
   it("keeps the message text and removes only buttons for a read-only exposure", async () => {

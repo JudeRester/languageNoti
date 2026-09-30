@@ -1,4 +1,5 @@
 import { createApp } from "./app.js";
+import { registerBotCommandMenu } from "./bot/grammy-bot.js";
 import { loadEnv } from "./config/env.js";
 
 export async function main(): Promise<void> {
@@ -18,6 +19,7 @@ export async function main(): Promise<void> {
     void stop();
   });
 
+  await registerBotCommandMenu(app.bot.api);
   await app.bot.start();
 }
 
