@@ -11,6 +11,7 @@ const baseSettings: UserSettingsRecord = {
   maxPingsPerDay: 2,
   minPingIntervalMinutes: 90,
   carryoverEnabled: true,
+  reviewCount: 3,
 };
 
 const beforeFirstSlot = new Date("2026-06-11T23:59:59.999Z");
@@ -189,6 +190,82 @@ describe("schedule planner", () => {
     ).toThrow(/Overnight/);
   });
 
+  it("produces the exact deterministic schedule when jitterMinutes is 0 (default off)", () => {
+    const withoutJitter = calculateScheduledTimes({
+      learningDate: "2026-06-12",
+      timezone: "Asia/Seoul",
+      start: "09:00",
+      end: "21:00",
+      count: 2,
+    });
+    const withZeroJitter = calculateScheduledTimes({
+      learningDate: "2026-06-12",
+      timezone: "Asia/Seoul",
+      start: "09:00",
+      end: "21:00",
+      count: 2,
+      jitterMinutes: 0,
+      random: () => 0.99,
+    });
+    expect(withoutJitter.map((s) => s.localTime)).toEqual(["09:00", "15:00"]);
+    // jitterMinutes 0 ignores the random source entirely.
+    expect(withZeroJitter.map((s) => s.localTime)).toEqual(["09:00", "15:00"]);
+  });
+
+  it("applies deterministic jitter within the requested magnitude using an injected random source", () => {
+    // random()=1.0 -> offset +jitter; random()=0.0 -> offset -jitter.
+    const randoms = [1.0, 0.0];
+    let i = 0;
+    const slots = calculateScheduledTimes({
+      learningDate: "2026-06-12",
+      timezone: "Asia/Seoul",
+      start: "09:00",
+      end: "21:00",
+      count: 2,
+      jitterMinutes: 30,
+      random: () => randoms[i++] ?? 0.5,
+    });
+    // Slot 1 base 09:00 + 30 = 09:30 (clamped below the next base 15:00).
+    // Slot 2 base 15:00 - 30 = 14:30 (>= slot1+1, <= window end 21:00).
+    expect(slots[0]?.localTime).toBe("09:30");
+    expect(slots[1]?.localTime).toBe("14:30");
+  });
+
+  it("clamps jitter so slots never leave the window or cross neighbors", () => {
+    // Extreme offsets: try to push slot 1 far past its neighbor and slot 2 past the end.
+    const slots = calculateScheduledTimes({
+      learningDate: "2026-06-12",
+      timezone: "Asia/Seoul",
+      start: "09:00",
+      end: "21:00",
+      count: 2,
+      jitterMinutes: 600, // larger than the whole window
+      random: () => 1.0, // always +max offset
+    });
+    const m0 = minutesOf(slots[0]?.localTime ?? "00:00");
+    const m1 = minutesOf(slots[1]?.localTime ?? "00:00");
+    // Inside window [09:00=540, 21:00=1260], strictly ordered.
+    expect(m0).toBeGreaterThanOrEqual(540);
+    expect(m1).toBeLessThanOrEqual(1260);
+    expect(m1).toBeGreaterThan(m0);
+  });
+
+  it("passes jitter through planExposureBatches to produce jittered batch times", () => {
+    const plan = planExposureBatches({
+      userId: "user_1",
+      timezone: "Asia/Seoul",
+      learningDate: "2026-06-12",
+      planningInstant: beforeFirstSlot,
+      settings: baseSettings,
+      candidates: makeVocabulary(10),
+      jitterMinutes: 30,
+      random: () => 1.0, // +30 on each slot
+    });
+    // Slot 1: 09:00 + 30 = 09:30; slot 2: 15:00 + 30 = 15:30.
+    expect(plan.batches[0]?.scheduledLocalTime).toBe("09:30");
+    expect(plan.batches[1]?.scheduledLocalTime).toBe("15:30");
+  });
+
   it("persists plans idempotently by idempotency key", async () => {
     const repository = new InMemoryExposurePlannerRepository();
     const plan = planExposureBatches({
@@ -219,6 +296,11 @@ describe("schedule planner", () => {
     expect(describeExposurePlan(plan)).toContain("word1");
   });
 });
+
+function minutesOf(localTime: string): number {
+  const [h, m] = localTime.split(":").map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+}
 
 function makeVocabulary(count: number): VocabularyItemRecord[] {
   return Array.from({ length: count }, (_, index) => {

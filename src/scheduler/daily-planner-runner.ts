@@ -26,6 +26,25 @@ export type DailyPlannerRunnerDependencies = {
   prisma: PrismaClient;
   repository: ExposurePlannerRepository;
   now: () => Date;
+  /** Optional per-slot jitter (minutes). Default 0 keeps deterministic slots. */
+  jitterMinutes?: number;
+  /** Optional injectable random source (tests). Defaults to Math.random inside the planner. */
+  random?: () => number;
+  /**
+   * Optional reference-corpus seeder. When set, before selecting candidates the
+   * runner tops up a profile's studied vocabulary from the wordfreq-ordered
+   * corpus so learners of a language with a corpus always have fresh words. Only
+   * the words recorded here (i.e. about to be exposed) enter the vocabulary.
+   */
+  corpusSeeder?: {
+    seedForPlanning(input: {
+      userId: string;
+      learningProfileId: string;
+      targetLanguage: string;
+      explanationLanguage: string;
+      count: number;
+    }): Promise<{ recorded: number }>;
+  };
 };
 
 export type DailyPlannerRunResult = {
@@ -68,11 +87,45 @@ export class DailyExposurePlannerRunner {
     for (const user of users) {
       const learningDate = getLocalDate(planningInstant, user.timezone);
       const profile = await this.resolveProfileForDate(user, learningDate);
-      const vocabulary = profile
+
+      // Reference-corpus top-up: record the next wordfreq-ranked corpus words as
+      // studied vocabulary so learners always have fresh material. Only the words
+      // recorded here enter the personal vocabulary; the full corpus stays a
+      // reference. Failures never block planning.
+      let seededVocabulary = profile
         ? profile.vocabulary
         : user.learningProfiles === undefined
           ? user.vocabulary
           : [];
+      if (this.dependencies.corpusSeeder && profile) {
+        const settingsForSeed = mapSettings(user, profile);
+        // Base the top-up on how many UNEXPOSED (new) words are on hand, not the
+        // total vocabulary. Otherwise a learner keeps re-seeing already-exposed
+        // words once the total reaches the daily target. This guarantees a fresh
+        // batch of the next wordfreq-ranked words is always available.
+        const unexposedCount = seededVocabulary.filter((item) => !item.lastExposedAt).length;
+        const shortfall = Math.max(0, settingsForSeed.dailyTargetCount - unexposedCount);
+        if (shortfall > 0) {
+          try {
+            const { recorded } = await this.dependencies.corpusSeeder.seedForPlanning({
+              userId: user.id,
+              learningProfileId: profile.id,
+              targetLanguage: profile.targetLanguage,
+              explanationLanguage: profile.explanationLanguage,
+              count: shortfall,
+            });
+            if (recorded > 0) {
+              seededVocabulary = await this.dependencies.prisma.vocabularyItem.findMany({
+                where: { userId: user.id, learningProfileId: profile.id, status: "active" },
+                orderBy: [{ lastExposedAt: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+              });
+            }
+          } catch {
+            // Corpus seeding is best-effort; planning proceeds with what exists.
+          }
+        }
+      }
+      const vocabulary = seededVocabulary;
       if (vocabulary.length === 0) continue;
 
       const settings = mapSettings(user, profile);
@@ -100,6 +153,10 @@ export class DailyExposurePlannerRunner {
         learningDate,
         planningInstant,
         settings,
+        ...(this.dependencies.jitterMinutes !== undefined
+          ? { jitterMinutes: this.dependencies.jitterMinutes }
+          : {}),
+        ...(this.dependencies.random !== undefined ? { random: this.dependencies.random } : {}),
         candidates: prioritySelection.candidates.map((item) => ({
           id: item.id,
           term: item.term,
@@ -346,6 +403,8 @@ function mapSettings(user: PlanningUser, profile: PlanningProfile | null): UserS
     maxPingsPerDay: user.settings?.maxPingsPerDay ?? defaultMaxPingsPerDay,
     minPingIntervalMinutes: user.settings?.minPingIntervalMinutes ?? defaultMinPingIntervalMinutes,
     carryoverEnabled: profile?.carryoverEnabled ?? user.settings?.carryoverEnabled ?? true,
+    batchSizeOverride: user.settings?.batchSizeOverride ?? null,
+    reviewCount: user.settings?.reviewCount ?? 3,
   };
 }
 
@@ -376,6 +435,9 @@ function mapVocabulary(item: PlanningProfile["vocabulary"][number]): VocabularyI
     normalizedTerm: item.normalizedTerm,
     meaning: item.meaning,
     meaningLanguage: item.meaningLanguage,
+    article: item.article,
+    exampleText: item.exampleText,
+    exampleLanguage: item.exampleLanguage,
     sourceType: item.sourceType,
     identityType: item.identityType,
     identityKey: item.identityKey,

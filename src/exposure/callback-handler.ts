@@ -8,7 +8,7 @@ import type { ReviewService } from "../review/review-service.js";
 import { parseExposureCallback } from "./callback-data.js";
 import type { ExposureReviewSource } from "./prisma-review-source.js";
 
-const defaultExposureReviewCount = 3;
+const maxExposureCardItems = 8;
 
 type TextMessage = {
   text: string;
@@ -61,7 +61,7 @@ export async function handleExposureCallback(input: ExposureCallbackHandlerInput
     };
   }
 
-  const source = await input.reviewSource.getReviewItemsForBatch(callback.batchId, defaultExposureReviewCount, input.telegramUserId);
+  const source = await input.reviewSource.getReviewItemsForBatch(callback.batchId, maxExposureCardItems, input.telegramUserId);
   if (!source || source.items.length === 0) {
     return {
       handled: true,
@@ -85,7 +85,7 @@ export async function handleExposureCallback(input: ExposureCallbackHandlerInput
       userId: source.userId,
       sourceExposureBatchId: callback.batchId,
       candidates: source.items,
-      requestedCount: defaultExposureReviewCount,
+      requestedCount: source.reviewCount,
     }),
   );
 }

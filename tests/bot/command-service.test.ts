@@ -37,6 +37,13 @@ describe("CommandService", () => {
     expect(list.text).toContain("inevitable - impossible to avoid");
   });
 
+  it("stores an article and example from an extended /add and echoes them", async () => {
+    const service = createService();
+    const res = await service.add(context, "/add der Apfel - 사과 | Der Apfel ist rot.");
+    expect(res.text).toContain("der Apfel - 사과");
+    expect(res.text).toContain("예: Der Apfel ist rot.");
+  });
+
   it("reports duplicate vocabulary without creating another item", async () => {
     const service = createService();
     await service.add(context, "/add inevitable - impossible to avoid");
@@ -96,6 +103,24 @@ describe("CommandService", () => {
     expect((await service.settings(context, "/settings n 0")).text).toContain("I could not update settings.");
     expect((await service.settings(context, "/settings window 21:00 09:00")).text).toContain("I could not update settings.");
     expect((await service.settings(context, "/settings pings 0")).text).toContain("I could not update settings.");
+  });
+
+  it("lets the user set words-per-ping and review size, and shows them", async () => {
+    const service = createService();
+    await service.start(context);
+    expect((await service.settings(context, "/settings batch 6")).text).toContain("Words/ping: 6");
+    expect((await service.settings(context, "/settings review 4")).text).toContain("Review words: 4");
+    expect((await service.settings(context, "/settings batch auto")).text).toContain("Words/ping: auto");
+  });
+
+  it("refuses a review size larger than words-per-ping", async () => {
+    const service = createService();
+    await service.start(context);
+    // default target 10, pings 2 -> words/ping = 5; review 6 must be refused.
+    const res = await service.settings(context, "/settings review 6");
+    expect(res.text).toContain("cannot exceed words per ping");
+    // and the review stays unchanged
+    expect((await service.settings(context, "/settings")).text).toContain("Review words: 3");
   });
 
   it("pauses and resumes notifications", async () => {
@@ -166,6 +191,58 @@ describe("CommandService", () => {
       "2- or 3-letter ISO language code",
     );
     expect((await createService().language(context, "/language")).text).toContain("not available in this runtime yet");
+  });
+
+  it("auto-adds corpus words on switch when a local corpus exists and warns they are research-only", async () => {
+    const languages = new FakeLanguageRepository();
+    const vocabulary = new InMemoryVocabularyRepository();
+    const users = new InMemoryUserRepository(vocabulary);
+    const service = new CommandService({
+      users,
+      vocabulary,
+      languages,
+      corpusAutoAdd: {
+        enabled: true,
+        maxWords: 5,
+        load: () => [
+          {
+            releaseId: "test-de-ko",
+            senseId: "s1",
+            selectedGlossId: "g1",
+            term: "Apfel",
+            meaning: "사과",
+            targetLanguage: "de",
+            explanationLanguage: "ko",
+            researchOnly: true,
+          },
+          {
+            releaseId: "test-de-ko",
+            senseId: "s2",
+            selectedGlossId: "g2",
+            term: "Birne",
+            meaning: "배",
+            targetLanguage: "de",
+            explanationLanguage: "ko",
+            researchOnly: true,
+          },
+        ],
+      },
+    });
+
+    const ensured = await users.ensureUserWithSettings(context.profile);
+    const result = await service.language(context, "/language switch de ko");
+
+    expect(result.text).toContain("Added 2 de->ko words from the corpus.");
+    expect(result.text).toContain("research-only");
+    const list = await vocabulary.listActiveVocabulary(ensured.user.id, 20);
+    expect(list.map((item) => item.term).sort()).toEqual(["Apfel", "Birne"]);
+  });
+
+  it("does not auto-add corpus words when the feature is disabled", async () => {
+    const languages = new FakeLanguageRepository();
+    const service = createService(languages);
+    const result = await service.language(context, "/language switch de ko");
+    expect(result.text).not.toContain("from the corpus");
   });
 });
 

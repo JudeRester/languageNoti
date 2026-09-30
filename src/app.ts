@@ -9,6 +9,8 @@ import { PrismaExposureSenderRepository } from "./exposure/prisma-sender-reposit
 import { ExposureSender } from "./exposure/sender.js";
 import { ExposureSenderRunner } from "./exposure/sender-runner.js";
 import { createPrismaClient } from "./prisma/client.js";
+import { CorpusExposureSource } from "./corpus/corpus-exposure-source.js";
+import { CorpusStudySeeder } from "./corpus/corpus-study-seeder.js";
 import { PrismaUserRepository, PrismaVocabularyRepository } from "./repositories/prisma-repositories.js";
 import { PrismaReviewRepository } from "./review/prisma-review-repository.js";
 import { ReviewService } from "./review/review-service.js";
@@ -49,6 +51,10 @@ export function createApp(env: AppEnv) {
     prisma,
     repository: exposurePlanner,
     now: () => new Date(),
+    jitterMinutes: env.exposureJitterMinutes,
+    ...(env.corpusAutoAddEnabled
+      ? { corpusSeeder: new CorpusStudySeeder(new CorpusExposureSource(prisma), vocabulary) }
+      : {}),
   });
   const sender = new ExposureSender({
     repository: exposureSender,

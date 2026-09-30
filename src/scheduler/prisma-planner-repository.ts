@@ -71,6 +71,8 @@ export class PrismaExposurePlannerRepository implements ExposurePlannerRepositor
                       displaySnapshot: {
                         term: item.term,
                         meaning: item.meaning,
+                        ...(vocabulary.article ? { article: vocabulary.article } : {}),
+                        ...(vocabulary.exampleText ? { example: vocabulary.exampleText } : {}),
                         targetLanguage: snapshot.learningProfile.targetLanguage,
                         explanationLanguage: snapshot.learningProfile.explanationLanguage,
                       },

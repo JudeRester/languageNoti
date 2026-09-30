@@ -53,6 +53,7 @@ describe("handleExposureCallback", () => {
           sourceCalls.push({ batchId, limit, telegramUserId });
           return {
             userId: "user_1",
+            reviewCount: 3,
             items: [
               { id: "vocab_1", term: "word1", meaning: "meaning1" },
               { id: "vocab_2", term: "word2", meaning: "meaning2" },
@@ -73,7 +74,7 @@ describe("handleExposureCallback", () => {
       }),
     });
 
-    expect(sourceCalls).toEqual([{ batchId: "batch_1", limit: 3, telegramUserId: "123" }]);
+    expect(sourceCalls).toEqual([{ batchId: "batch_1", limit: 8, telegramUserId: "123" }]);
     expect(readCalls).toEqual([{ batchId: "batch_1", telegramUserId: "123", openedAt: sentAt }]);
     expect(serviceCalls).toEqual([
       {
@@ -110,6 +111,7 @@ describe("handleExposureCallback", () => {
       reviewSource: fakeReviewSource({
         getReviewItemsForBatch: async () => ({
           userId: "user_1",
+          reviewCount: 3,
           items: [{ id: "vocab_1", term: "word1", meaning: "meaning1" }],
         }),
         markBatchOpened: async () => true,
@@ -179,6 +181,7 @@ describe("handleExposureCallback", () => {
       reviewSource: fakeReviewSource({
         getReviewItemsForBatch: async () => ({
           userId: "user_1",
+          reviewCount: 3,
           items: [{ id: "vocab_1", term: "word1", meaning: "meaning1" }],
         }),
         markBatchOpened: async () => false,

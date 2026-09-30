@@ -38,7 +38,7 @@ describe("PrismaExposureSenderRepository", () => {
     expect(findUniqueCalls[0]).toMatchObject({
       where: { id: "batch_1" },
       include: {
-        user: true,
+        user: { include: { settings: true } },
         items: {
           orderBy: { sequence: "asc" },
         },
@@ -51,7 +51,9 @@ describe("PrismaExposureSenderRepository", () => {
       status: "sending",
       attemptCount: 1,
       lockOwner: "worker_1",
-      items: [{ id: "vocab_1", term: "inevitable", meaning: "피할 수 없는" }],
+      items: [
+        { id: "vocab_1", term: "Apfel", meaning: "사과", article: "der", example: "Der Apfel ist rot." },
+      ],
     });
   });
 
@@ -261,8 +263,9 @@ function makePrismaBatch() {
         vocabularyItemId: "vocab_1",
         sequence: 1,
         source: "scheduled",
-        termSnapshot: "inevitable",
-        meaningSnapshot: "피할 수 없는",
+        termSnapshot: "Apfel",
+        meaningSnapshot: "사과",
+        displaySnapshot: { term: "Apfel", meaning: "사과", article: "der", example: "Der Apfel ist rot." },
       },
     ],
   };

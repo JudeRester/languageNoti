@@ -26,6 +26,8 @@
     "exposure:once": "tsx src/jobs/exposure-once.ts",
     "canary:de-ko:synthetic": "tsx src/jobs/de-ko-synthetic-canary.ts",
     "corpus:fetch": "bash ./scripts/fetch-corpus-pilot.sh",
+    "corpus:fetch:release": "node ./scripts/fetch-corpus-release.mjs",
+    "corpus:import:batch": "node ./scripts/import-corpus-batch-shadow.mjs",
     "corpus:build": "node ./scripts/build-corpus-pilot.mjs",
     "corpus:audit": "node ./scripts/audit-corpus-pilot.mjs",
     "corpus:standards:audit": "node ./scripts/audit-corpus-standards.mjs",

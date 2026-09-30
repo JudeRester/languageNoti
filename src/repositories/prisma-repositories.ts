@@ -117,6 +117,8 @@ export class PrismaUserRepository implements UserRepository {
           maxPingsPerDay: input.maxPingsPerDay ?? defaultMaxPingsPerDay,
           minPingIntervalMinutes: defaultMinPingIntervalMinutes,
           carryoverEnabled: input.carryoverEnabled ?? true,
+          ...(input.batchSizeOverride !== undefined ? { batchSizeOverride: input.batchSizeOverride } : {}),
+          ...(input.reviewCount !== undefined ? { reviewCount: input.reviewCount } : {}),
         },
         update: {
           ...(input.dailyTargetCount !== undefined ? { dailyTargetCount: input.dailyTargetCount } : {}),
@@ -124,6 +126,8 @@ export class PrismaUserRepository implements UserRepository {
           ...(input.allowedWindowEnd !== undefined ? { allowedWindowEnd: input.allowedWindowEnd } : {}),
           ...(input.maxPingsPerDay !== undefined ? { maxPingsPerDay: input.maxPingsPerDay } : {}),
           ...(input.carryoverEnabled !== undefined ? { carryoverEnabled: input.carryoverEnabled } : {}),
+          ...(input.batchSizeOverride !== undefined ? { batchSizeOverride: input.batchSizeOverride } : {}),
+          ...(input.reviewCount !== undefined ? { reviewCount: input.reviewCount } : {}),
         },
       });
 
@@ -414,6 +418,13 @@ export class PrismaVocabularyRepository implements VocabularyRepository {
           normalizedTerm,
           meaning: input.meaning.trim().normalize("NFC"),
           meaningLanguage: normalizeLanguage(input.meaningLanguage ?? profile.explanationLanguage),
+          ...(input.article ? { article: input.article.trim().normalize("NFC").slice(0, 16) } : {}),
+          ...(input.exampleText ? { exampleText: input.exampleText.trim().normalize("NFC") } : {}),
+          ...(input.exampleLanguage
+            ? { exampleLanguage: normalizeLanguage(input.exampleLanguage) }
+            : input.exampleText
+              ? { exampleLanguage: normalizeLanguage(profile.targetLanguage) }
+              : {}),
           sourceType: input.corpus ? "corpus" : "manual",
           identityType: input.corpus ? "corpus_sense" : "custom_sense",
           identityKey,
@@ -448,6 +459,15 @@ export class PrismaVocabularyRepository implements VocabularyRepository {
             normalizedTerm,
             meaning: input.meaning.trim().normalize("NFC"),
             meaningLanguage: normalizeLanguage(input.meaningLanguage ?? profile.explanationLanguage),
+            ...(input.article !== undefined
+              ? { article: input.article ? input.article.trim().normalize("NFC").slice(0, 16) : null }
+              : {}),
+            ...(input.exampleText !== undefined
+              ? { exampleText: input.exampleText ? input.exampleText.trim().normalize("NFC") : null }
+              : {}),
+            ...(input.exampleLanguage !== undefined
+              ? { exampleLanguage: input.exampleLanguage ? normalizeLanguage(input.exampleLanguage) : null }
+              : {}),
             status: "active",
           },
         });
@@ -521,6 +541,8 @@ function mapSettings(settings: PrismaSettings): UserSettingsRecord {
     maxPingsPerDay: settings.maxPingsPerDay,
     minPingIntervalMinutes: settings.minPingIntervalMinutes,
     carryoverEnabled: settings.carryoverEnabled,
+    batchSizeOverride: settings.batchSizeOverride,
+    reviewCount: settings.reviewCount,
   };
 }
 
@@ -551,6 +573,9 @@ function mapVocabularyItem(item: PrismaVocabularyItem): VocabularyItemRecord {
     normalizedTerm: item.normalizedTerm,
     meaning: item.meaning,
     meaningLanguage: item.meaningLanguage,
+    article: item.article,
+    exampleText: item.exampleText,
+    exampleLanguage: item.exampleLanguage,
     sourceType: item.sourceType,
     identityType: item.identityType,
     identityKey: item.identityKey,

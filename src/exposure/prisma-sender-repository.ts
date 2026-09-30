@@ -195,7 +195,7 @@ export class PrismaExposureSenderRepository implements ExposureSenderRepository 
     return this.prisma.exposureBatch.findUnique({
       where: { id: batchId },
       include: {
-        user: true,
+        user: { include: { settings: true } },
         items: {
           orderBy: { sequence: "asc" },
         },
@@ -214,14 +214,22 @@ function mapSendableBatch(batch: NonNullable<PrismaSendableBatch>): SendableExpo
     learningDate: dbDateToLocalDate(batch.learningDate),
     scheduledFor: batch.scheduledFor,
     scheduledLocalTime: batch.scheduledLocalTime as LocalTime,
-    items: batch.items.map((item) => ({
-      id: item.vocabularyItemId,
-      term: item.termSnapshot,
-      meaning: item.meaningSnapshot,
-    })),
+    items: batch.items.map((item) => {
+      const display = (item.displaySnapshot ?? null) as { article?: unknown; example?: unknown } | null;
+      const article = display && typeof display.article === "string" ? display.article : null;
+      const example = display && typeof display.example === "string" ? display.example : null;
+      return {
+        id: item.vocabularyItemId,
+        term: item.termSnapshot,
+        meaning: item.meaningSnapshot,
+        ...(article ? { article } : {}),
+        ...(example ? { example } : {}),
+      };
+    }),
     status: batch.status,
     attemptCount: batch.attemptCount,
     userStatus: batch.user.status,
+    reviewCount: batch.user.settings?.reviewCount ?? 3,
     ...(batch.lockOwner ? { lockOwner: batch.lockOwner } : {}),
   };
 }

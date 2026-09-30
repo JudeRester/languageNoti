@@ -30,6 +30,10 @@ export type UserSettingsRecord = {
   maxPingsPerDay: number;
   minPingIntervalMinutes: number;
   carryoverEnabled: boolean;
+  /** Fixed words per exposure ping. Null = auto (derived from target/pings). */
+  batchSizeOverride?: number | null;
+  /** Words checked in a review session started from an exposure. */
+  reviewCount: number;
 };
 
 export type LearningProfileRecord = {
@@ -54,6 +58,9 @@ export type VocabularyItemRecord = {
   normalizedTerm: string;
   meaning: string;
   meaningLanguage?: string | null;
+  article?: string | null;
+  exampleText?: string | null;
+  exampleLanguage?: string | null;
   sourceType?: VocabularySourceType;
   identityType?: VocabularyIdentityType;
   identityKey?: string | null;

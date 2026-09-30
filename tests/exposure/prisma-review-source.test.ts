@@ -13,7 +13,7 @@ describe("PrismaExposureReviewSource", () => {
             id: "batch_1",
             userId: "user_1",
             status: "sent",
-            user: { telegramUserId: "123" },
+            user: { telegramUserId: "123", settings: { reviewCount: 5 } },
             items: [
               { vocabularyItemId: "vocab_1", termSnapshot: "word1", meaningSnapshot: "meaning1" },
               { vocabularyItemId: "vocab_2", termSnapshot: "word2", meaningSnapshot: "meaning2" },
@@ -25,6 +25,7 @@ describe("PrismaExposureReviewSource", () => {
 
     await expect(source.getReviewItemsForBatch("batch_1", 3, "123")).resolves.toEqual({
       userId: "user_1",
+      reviewCount: 5,
       items: [
         { id: "vocab_1", term: "word1", meaning: "meaning1" },
         { id: "vocab_2", term: "word2", meaning: "meaning2" },
@@ -33,7 +34,7 @@ describe("PrismaExposureReviewSource", () => {
     expect(calls[0]).toMatchObject({
       where: { id: "batch_1" },
       include: {
-        user: true,
+        user: { include: { settings: true } },
         items: {
           orderBy: { sequence: "asc" },
           take: 3,

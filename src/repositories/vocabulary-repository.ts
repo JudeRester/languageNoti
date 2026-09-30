@@ -6,6 +6,9 @@ export type AddVocabularyInput = {
   term: string;
   meaning: string;
   meaningLanguage?: string;
+  article?: string | null;
+  exampleText?: string | null;
+  exampleLanguage?: string | null;
   corpus?: {
     releaseId: string;
     senseId: string;

@@ -15,6 +15,16 @@ describe("parseSettingsCommand", () => {
       update: { allowedWindowStart: "08:30", allowedWindowEnd: "20:00" },
     });
     expect(parseSettingsCommand("/settings pings 3")).toEqual({ ok: true, update: { maxPingsPerDay: 3 } });
+    expect(parseSettingsCommand("/settings batch 5")).toEqual({ ok: true, update: { batchSizeOverride: 5 } });
+    expect(parseSettingsCommand("/settings batch auto")).toEqual({ ok: true, update: { batchSizeOverride: null } });
+    expect(parseSettingsCommand("/settings review 4")).toEqual({ ok: true, update: { reviewCount: 4 } });
+  });
+
+  it("rejects out-of-range batch and review values", () => {
+    expect(parseSettingsCommand("/settings batch 2")).toEqual({ ok: false, reason: "invalid_value" });
+    expect(parseSettingsCommand("/settings batch 9")).toEqual({ ok: false, reason: "invalid_value" });
+    expect(parseSettingsCommand("/settings review 0")).toEqual({ ok: false, reason: "invalid_value" });
+    expect(parseSettingsCommand("/settings review 11")).toEqual({ ok: false, reason: "invalid_value" });
   });
 
   it("rejects unsupported or unsafe values", () => {
@@ -40,6 +50,7 @@ describe("formatSettings", () => {
       maxPingsPerDay: 2,
       minPingIntervalMinutes: 90,
       carryoverEnabled: true,
+      reviewCount: 3,
     };
 
     expect(formatSettings(settings)).toContain("N/day: 10");

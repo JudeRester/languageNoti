@@ -3,7 +3,13 @@ import type { TelegramSendFailureReason } from "../telegram/send-wrapper.js";
 
 export type ExposureBatchStatus = "scheduled" | "sending" | "sent" | "skipped" | "failed";
 
-export type SendableExposureBatch = PlannedExposureBatch & {
+/** A sendable item: the planned candidate plus optional display enrichments. */
+export type SendableExposureItem = PlannedExposureBatch["items"][number] & {
+  article?: string | null;
+  example?: string | null;
+};
+
+export type SendableExposureBatch = Omit<PlannedExposureBatch, "items"> & {
   id: string;
   userId: string;
   chatId: string | number;
@@ -11,6 +17,9 @@ export type SendableExposureBatch = PlannedExposureBatch & {
   attemptCount: number;
   userStatus: "active" | "paused" | "blocked";
   lockOwner?: string;
+  items: SendableExposureItem[];
+  /** Words checked when the review button is pressed. */
+  reviewCount?: number;
 };
 
 export type ExposureSendSuccessRecord = {

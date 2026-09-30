@@ -278,6 +278,9 @@ export class InMemoryVocabularyRepository implements VocabularyRepository {
           normalizedTerm,
           meaning: input.meaning.trim().normalize("NFC"),
           meaningLanguage: normalizeLanguage(input.meaningLanguage ?? profile.explanationLanguage),
+          ...(input.article !== undefined ? { article: input.article } : {}),
+          ...(input.exampleText !== undefined ? { exampleText: input.exampleText } : {}),
+          ...(input.exampleLanguage !== undefined ? { exampleLanguage: input.exampleLanguage } : {}),
           status: "active" as const,
         };
         this.replaceItem(input.userId, updated);
@@ -294,6 +297,9 @@ export class InMemoryVocabularyRepository implements VocabularyRepository {
       normalizedTerm,
       meaning: input.meaning.trim().normalize("NFC"),
       meaningLanguage: normalizeLanguage(input.meaningLanguage ?? profile.explanationLanguage),
+      article: input.article ?? null,
+      exampleText: input.exampleText ?? null,
+      exampleLanguage: input.exampleLanguage ?? (input.exampleText ? normalizeLanguage(profile.targetLanguage) : null),
       sourceType: input.corpus ? "corpus" : "manual",
       identityType: input.corpus ? "corpus_sense" : "custom_sense",
       identityKey,
@@ -368,6 +374,8 @@ function createDefaultSettings(userId: string): UserSettingsRecord {
     maxPingsPerDay: defaultMaxPingsPerDay,
     minPingIntervalMinutes: defaultMinPingIntervalMinutes,
     carryoverEnabled: true,
+    batchSizeOverride: null,
+    reviewCount: 3,
   };
 }
 

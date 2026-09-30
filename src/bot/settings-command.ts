@@ -37,6 +37,32 @@ export function parseSettingsCommand(input: string): ParseSettingsResult {
     return { ok: true, update: { maxPingsPerDay: value } };
   }
 
+  if (field === "batch") {
+    if (values.length !== 1) {
+      return { ok: false, reason: "invalid_value" };
+    }
+    // "auto" clears the override; a number sets a fixed per-ping size (3-8).
+    if (values[0]?.toLowerCase() === "auto") {
+      return { ok: true, update: { batchSizeOverride: null } };
+    }
+    const value = Number(values[0]);
+    if (!Number.isInteger(value) || value < 3 || value > 8) {
+      return { ok: false, reason: "invalid_value" };
+    }
+    return { ok: true, update: { batchSizeOverride: value } };
+  }
+
+  if (field === "review") {
+    if (values.length !== 1) {
+      return { ok: false, reason: "invalid_value" };
+    }
+    const value = Number(values[0]);
+    if (!Number.isInteger(value) || value < 1 || value > 10) {
+      return { ok: false, reason: "invalid_value" };
+    }
+    return { ok: true, update: { reviewCount: value } };
+  }
+
   if (field === "window") {
     if (values.length < 1 || values.length > 2) {
       return { ok: false, reason: "invalid_value" };
@@ -63,12 +89,16 @@ export function formatSettings(settings: UserSettingsRecord): string {
     `N/day: ${settings.dailyTargetCount}`,
     `Window: ${settings.allowedWindowStart}-${settings.allowedWindowEnd}`,
     `Max pings/day: ${settings.maxPingsPerDay}`,
+    `Words/ping: ${settings.batchSizeOverride ?? "auto"}`,
+    `Review words: ${settings.reviewCount}`,
     "",
     "Change with:",
     "/settings n 10",
     "/settings window 09:00 21:00",
     "/settings window 09:00-21:00",
     "/settings pings 2",
+    "/settings batch 5   (or: batch auto)",
+    "/settings review 3",
     "",
     "Changes affect the next planning run.",
   ].join("\n");
@@ -82,8 +112,10 @@ export function formatSettingsError(): string {
     "/settings n 10",
     "/settings window 09:00 21:00",
     "/settings pings 2",
+    "/settings batch 5   (or: batch auto)",
+    "/settings review 3",
     "",
-    "Limits: n 1-50, pings 1-5, window must be same-day HH:mm.",
+    "Limits: n 1-50, pings 1-5, batch 3-8, review 1-10 (review cannot exceed words/ping), window must be same-day HH:mm.",
   ].join("\n");
 }
 

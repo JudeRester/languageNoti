@@ -24,6 +24,7 @@ export class ExposureSender {
       items: batch.items,
       reviewCallbackData: `ex:r:${batch.id}`,
       readOnlyCallbackData: `ex:read:${batch.id}`,
+      ...(batch.reviewCount !== undefined ? { reviewCount: batch.reviewCount } : {}),
     });
 
     const result = await sendTelegramMessage(this.dependencies.telegram, {

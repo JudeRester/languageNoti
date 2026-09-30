@@ -16,7 +16,7 @@ export type EnsureUserResult = {
 };
 
 export type UpdateUserSettingsInput = Partial<
-  Pick<UserSettingsRecord, "dailyTargetCount" | "allowedWindowStart" | "allowedWindowEnd" | "maxPingsPerDay" | "carryoverEnabled">
+  Pick<UserSettingsRecord, "dailyTargetCount" | "allowedWindowStart" | "allowedWindowEnd" | "maxPingsPerDay" | "carryoverEnabled" | "batchSizeOverride" | "reviewCount">
 >;
 
 export type LearningProfileInput = {

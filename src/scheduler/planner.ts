@@ -22,8 +22,12 @@ export type ExposurePlanInput = {
   settings: Pick<
     UserSettingsRecord,
     "dailyTargetCount" | "allowedWindowStart" | "allowedWindowEnd" | "maxPingsPerDay" | "minPingIntervalMinutes"
-  >;
+  > & { batchSizeOverride?: number | null };
   candidates: PlannerVocabularyCandidate[];
+  /** Optional per-slot jitter in minutes (default 0 = deterministic slots). */
+  jitterMinutes?: number;
+  /** Optional injectable random source for deterministic jitter in tests. */
+  random?: () => number;
 };
 
 export type PlannedExposureBatch = {
@@ -63,7 +67,7 @@ export type ExposurePlan = {
 export function planExposureBatches(input: ExposurePlanInput): ExposurePlan {
   validatePlannerInput(input);
 
-  const batchSize = calculateBatchSize(input.settings.dailyTargetCount, input.settings.maxPingsPerDay);
+  const batchSize = calculateBatchSize(input.settings.dailyTargetCount, input.settings.maxPingsPerDay, input.settings.batchSizeOverride);
   const targetCandidates = input.candidates.slice(0, input.settings.dailyTargetCount);
   const reasons: string[] = [];
   const maxSlots = calculateMaxSlotsInWindow({
@@ -81,6 +85,8 @@ export function planExposureBatches(input: ExposurePlanInput): ExposurePlan {
     start: input.settings.allowedWindowStart,
     end: input.settings.allowedWindowEnd,
     count: configuredSlotCount,
+    ...(input.jitterMinutes !== undefined ? { jitterMinutes: input.jitterMinutes } : {}),
+    ...(input.random !== undefined ? { random: input.random } : {}),
   });
   const futureScheduledTimes = scheduledTimes.filter(
     (slot) => slot.scheduledFor.getTime() > input.planningInstant.getTime(),
@@ -152,7 +158,13 @@ export function planExposureBatches(input: ExposurePlanInput): ExposurePlan {
   };
 }
 
-export function calculateBatchSize(dailyTargetCount: number, maxPingsPerDay: number): number {
+export function calculateBatchSize(dailyTargetCount: number, maxPingsPerDay: number, override?: number | null): number {
+  if (override !== undefined && override !== null) {
+    if (override <= 0) {
+      return 0;
+    }
+    return clamp(override, minBatchSize, maxBatchSize);
+  }
   if (dailyTargetCount <= 0 || maxPingsPerDay <= 0) {
     return 0;
   }
@@ -166,6 +178,20 @@ export function calculateScheduledTimes(input: {
   start: LocalTime;
   end: LocalTime;
   count: number;
+  /**
+   * Maximum absolute random offset, in minutes, applied to each base slot.
+   * Defaults to 0, which reproduces the deterministic evenly-spaced schedule
+   * exactly (existing behavior). When > 0, each slot is nudged by a value in
+   * [-jitterMinutes, +jitterMinutes], then clamped so it never leaves the
+   * window and never crosses a neighboring slot (order and spacing lower bound
+   * are preserved).
+   */
+  jitterMinutes?: number;
+  /**
+   * Injectable uniform random source in [0, 1). Defaults to Math.random.
+   * Tests pass a deterministic sequence so jittered schedules are verifiable.
+   */
+  random?: () => number;
 }): Array<{ sequence: number; localTime: LocalTime; scheduledFor: Date }> {
   validateAllowedWindow({ start: input.start, end: input.end });
   if (input.count <= 0) {
@@ -177,8 +203,36 @@ export function calculateScheduledTimes(input: {
   const windowMinutes = endMinutes - startMinutes;
   const interval = input.count === 1 ? 0 : Math.floor(windowMinutes / input.count);
 
-  return Array.from({ length: input.count }, (_, index) => {
-    const scheduledMinutes = startMinutes + interval * index;
+  const jitterMinutes = Math.max(0, Math.floor(input.jitterMinutes ?? 0));
+  const random = input.random ?? Math.random;
+
+  // Base slots first, then apply clamped jitter in a second pass so each slot's
+  // clamp can reference its already-placed previous neighbor. This keeps slots
+  // strictly ordered and inside [startMinutes, endMinutes].
+  const baseMinutes = Array.from({ length: input.count }, (_, index) => startMinutes + interval * index);
+
+  const placedMinutes: number[] = [];
+  for (let index = 0; index < input.count; index += 1) {
+    const base = baseMinutes[index] ?? startMinutes;
+    let scheduled = base;
+    if (jitterMinutes > 0) {
+      // offset in [-jitterMinutes, +jitterMinutes]
+      const offset = Math.round((random() * 2 - 1) * jitterMinutes);
+      scheduled = base + offset;
+    }
+    // Never leave the window.
+    const upperBound = index === input.count - 1 ? endMinutes : (baseMinutes[index + 1] ?? endMinutes);
+    // Never cross the previous placed slot (keep ordering); allow equal only at start.
+    const lowerBound = index === 0 ? startMinutes : (placedMinutes[index - 1] ?? startMinutes) + 1;
+    scheduled = Math.min(upperBound, Math.max(lowerBound, scheduled));
+    // Guard against lowerBound exceeding upperBound in degenerate tiny windows.
+    if (scheduled > upperBound) {
+      scheduled = upperBound;
+    }
+    placedMinutes.push(scheduled);
+  }
+
+  return placedMinutes.map((scheduledMinutes, index) => {
     const localTime = toLocalTime(scheduledMinutes);
     return {
       sequence: index + 1,
