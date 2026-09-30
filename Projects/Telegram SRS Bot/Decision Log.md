@@ -6,7 +6,7 @@
 
 The fixed one-user coordinator represented all seven Asia/Seoul dates, sent 26/26 due batches, and recorded zero safety violations before disabling its timer at the boundary. Opened items were 66/84; Review started for 4/26 batches and completed 12/12 answers.
 
-On 2026-09-07 the user reported an acceptable experience and pressure 1/5, preferred three pings/day, and identified two Telegram UX defects: the read-only card disappeared, and Review left source meanings visible. Pilot DB data was deleted and bot services were disabled. M6 remains incomplete because both UX fixes and the historical 50% Review-start target are unresolved. No new pilot, public rollout, or general recurring scheduler is authorized. See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md).
+On 2026-09-07 the user reported an acceptable experience and pressure 1/5, preferred three pings/day, and identified two Telegram UX defects: the read-only card disappeared, and Review left source meanings visible. Pilot DB data was deleted and bot services were disabled. Those two UX fixes plus the fail-closed Review card replacement are now code-complete and automated-verified (2026-09-28: build clean, 186/186 tests); M6 remains incomplete because they still need user-visible acceptance on a real client and the historical 50% Review-start target is unresolved (its denominator is itself undefined — per-batch in the M20 gate vs per-day in the Event Tracking Spec and `src/pilot/simulation.ts`; the reported 15.4% is per-batch, and the value only gates the simulation `mvpReady` boolean with no runtime effect). No new pilot, public rollout, or general recurring scheduler is authorized. See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md) and [M6 Remaining Work Context](../../docs/m6-remaining-work-context-2026-09-28.md).
 
 ## 2026-08-27 new pilot authorization and narrow M33 acceptance
 
@@ -297,6 +297,22 @@ MVP에서는 trigger 자체보다 DB 기반 due batch claim, idempotency, retry 
 당시 후보는 하루 1~3회였다.
 현재 v0.1 기본값은 Max pings/day 2이며, 허용 시간대 안에서 슬롯을 계산한다.
 랜덤 오프셋은 채택하지 않았고, 결정적인 정규 슬롯을 사용한다.
+
+### 결정 갱신 (2026-09-29): 지터(랜덤 오프셋) 재도입 — opt-in, 기본 off
+
+이전 결정("랜덤 오프셋 미채택")을 갱신한다. 발송 시각의 예측 가능성을 낮추기 위해
+슬롯별 랜덤 오프셋(지터)을 다시 도입하되, 다음 제약을 지킨다.
+
+- `EXPOSURE_JITTER_MINUTES` 환경변수로 제어하며 **기본값은 0(off)** 이다. 0이면
+  기존 결정론적 정규 슬롯과 **완전히 동일**하게 동작한다(기존 테스트/행동 불변).
+- 값이 > 0이면 각 슬롯을 `[-jitter, +jitter]` 분 범위에서 이동시키되,
+  **허용 시간대(window)를 벗어나지 않고, 이웃 슬롯을 넘지 않도록 clamp**한다.
+  슬롯 순서와 최소 간격 하한이 보존된다.
+- 랜덤 소스는 주입 가능(`random: () => number`)하여 테스트에서 결정론적으로 검증한다.
+  기본은 `Math.random`.
+- 구현: `src/scheduler/planner.ts`의 `calculateScheduledTimes`/`planExposureBatches`,
+  `src/scheduler/daily-planner-runner.ts`, `src/config/env.ts`. 검증 테스트는
+  `tests/scheduler/planner.test.ts`, `tests/config/env.test.ts`.
 
 ### 보류: Review 세션 기본값
 

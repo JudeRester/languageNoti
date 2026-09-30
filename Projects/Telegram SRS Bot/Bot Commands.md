@@ -4,7 +4,7 @@ Status: active
 
 ## Approved multilingual command extension
 
-Status: approved, not implemented
+Status: draft — approved, not implemented
 
 - `/start`는 UI 언어, 학습 언어, 뜻 언어를 확인한다.
 - `/language`는 현재 active 학습 profile을 보여준다.

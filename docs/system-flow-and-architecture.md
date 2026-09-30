@@ -2,18 +2,18 @@
 
 Status: current
 
-Last verified: 2026-09-07 UTC
+Last verified: 2026-09-28 UTC
 
-이 문서는 현재 구현된 Telegram 학습 흐름, 런타임 구성, PostgreSQL 데이터 경계를 한눈에 설명한다. 제품 준비 상태는 [MVP Readiness Snapshot](./m38-mvp-readiness-snapshot.md), 실제 운영 명령은 [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)이 우선한다.
+이 문서는 현재 구현된 Telegram 학습 흐름, 런타임 구성, PostgreSQL 데이터 경계를 한눈에 설명한다. 코드 모듈 구조와 확장 지점은 [제품 아키텍처 (코드 구조)](./architecture.md), 스택 선택 근거는 [Technical Architecture](../Projects/Telegram%20SRS%20Bot/Technical%20Architecture.md)를 본다. 제품 준비 상태는 [MVP Readiness Snapshot](./mvp-readiness-snapshot.md), 실제 운영 명령은 [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)이 우선한다.
 
 ## Current Runtime Snapshot
 
 | Item | Current state |
 | --- | --- |
 | Runtime | Ubuntu/Linux, Bash, Node.js 22 |
-| Application | `language-noti-bot.service` disabled/inactive after pilot-data deletion |
-| Database | host PostgreSQL 16; Docker optional |
-| Scheduling | completed-run coordinator timer disabled/inactive; broader recurring scheduling no-go |
+| Application | `language-noti-bot.service` enabled/active since 2026-09-28 (command and callback polling only) |
+| Database | host PostgreSQL 16; Docker optional; preflight `ok: true`, six migrations applied |
+| Scheduling | no planner/sender timer installed; pilot coordinator timer disabled/inactive; broader recurring scheduling no-go |
 | Release gate | run closed `revise`; technical continuity passed, M6 product acceptance incomplete |
 | User | pilot user deleted; no new pilot authorized |
 | Pilot policy | Day 1 used 16:00-21:00 and 2 pings; Days 2-7 used 09:00-21:00 and 4 pings |

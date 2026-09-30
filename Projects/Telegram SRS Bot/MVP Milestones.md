@@ -6,7 +6,7 @@ Status: active
 
 **M6 is incomplete: the 2026-08-27 through 2026-09-02 run passed technical continuity but closed `revise` on product evidence.**
 
-M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. The final run represented all seven dates and sent 26/26 due batches without a safety violation. Final feedback reports low pressure and two Telegram UX defects; Review started for 4/26 batches (15.4%), below the historical 50% target. No new run is authorized.
+M0-M5 product capabilities, M7-M13 technical slices, and multilingual decisions D-01 through D-08 are implemented. The final run represented all seven dates and sent 26/26 due batches without a safety violation. Final feedback reported low pressure and two Telegram UX defects; those defects are now fixed in code and automated-verified (2026-09-28: build clean, 186/186 tests) but await user-visible acceptance on a real client. Review started for 4/26 batches (15.4%, a per-batch measure); the historical 50% target is unresolved and its denominator is itself undefined (per-batch vs per-day) and gates only the simulation `mvpReady` boolean with no runtime effect. No new run is authorized. See [M6 Remaining Work Context](../../docs/m6-remaining-work-context-2026-09-28.md).
 
 ## How To Read The Numbers
 
@@ -34,7 +34,7 @@ The original plan inserted persistence and callback slices as M7-M13 after defin
 | M11 | Review Persistence | complete | Gate F DB evidence passed |
 | M12 | Review Callback Wiring | complete | Gate F Telegram proof passed |
 | M13 | Exposure-To-Review Callback | complete | Gate E Telegram/DB proof passed |
-| M6 | Pilot Readiness | **revise/incomplete** | technical run and feedback complete; UX fix and success criterion unresolved |
+| M6 | Pilot Readiness | **revise/incomplete** | technical run and feedback complete; UX fixes code-complete/verified, awaiting user acceptance; success criterion (and its denominator) unresolved |
 
 ## Product Capability Milestones
 
@@ -110,7 +110,8 @@ Gates A-G and scoped Gate H passed
   -> fixed one-user M33 coordinator completed seven dates
   -> technical continuity and safety passed
   -> product evidence closed revise
-  -> fix read-only and Review card flow, then resolve success threshold
+  -> read-only and Review card-flow fixes now code-complete and automated-verified (186/186); await user-visible acceptance
+  -> fix the Review-start denominator, then resolve the success threshold
   -> require a new dated decision before another run
 ```
 

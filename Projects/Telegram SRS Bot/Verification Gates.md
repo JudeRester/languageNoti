@@ -176,4 +176,4 @@ Immediately stop sends and pause the pilot user when:
 ./scripts/audit-evidence-pack.sh --evidence-path "$evidence" --profile pre-m20
 ```
 
-Use [Next Runtime Steps](../../NEXT-RUNTIME-STEPS.md) for sequencing and [M21 Runtime Evidence Queries](../../docs/m21-runtime-evidence-queries.md) for DB snapshots.
+Use [Next Runtime Steps](../../NEXT-RUNTIME-STEPS.md) for sequencing and [M21 Runtime Evidence Queries](../../docs/runtime-evidence-queries.md) for DB snapshots.

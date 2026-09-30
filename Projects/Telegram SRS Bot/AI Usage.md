@@ -1,6 +1,6 @@
 # AI Usage
 
-Status: later
+Status: draft — later
 
 ## 원칙
 

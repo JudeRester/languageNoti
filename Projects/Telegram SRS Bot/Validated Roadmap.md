@@ -7,6 +7,6 @@ This document previously duplicated the implementation sequence. The current roa
 - [MVP Milestones](./MVP%20Milestones.md) for milestone definitions
 - [Implementation Plan](./Implementation%20Plan.md) for active phases
 - [Verification Gates](./Verification%20Gates.md) for pass/no-go criteria
-- [MVP Readiness Snapshot](../../docs/m38-mvp-readiness-snapshot.md) for current status
+- [MVP Readiness Snapshot](../../docs/mvp-readiness-snapshot.md) for current status
 
 Historical design intent remains available through Git history and the implementation logs.

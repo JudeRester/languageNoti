@@ -1,6 +1,6 @@
 # Multilingual Learning and Corpus Multi-Agent Meeting
 
-Status: D-01 through D-08 accepted; D-09 through D-15 pending
+Status: active — D-01 through D-08 accepted; D-09 through D-15 pending
 
 Date: 2026-07-20 UTC
 
@@ -51,7 +51,7 @@ Main Integrator가 현재 코드·문서와 다음 다섯 역할의 독립 검�
 - 2026-07-20 읽기 전용 DB 점검 기준 사용자는 paused이고, 2026-07-18의 과거 scheduled batch 1개가 남아 있다.
 - 기존 M42/M20 no-go 사유는 다국어 설계와 별도로 계속 해소해야 한다.
 
-근거 문서는 [Multilingual Corpus Pilot](./corpus-pilot.md), [MVP Readiness Snapshot](./m38-mvp-readiness-snapshot.md), [Prisma schema](../prisma/schema.prisma), [Decision Log](../Projects/Telegram%20SRS%20Bot/Decision%20Log.md)다.
+근거 문서는 [Multilingual Corpus Pilot](./corpus-pilot.md), [MVP Readiness Snapshot](./mvp-readiness-snapshot.md), [Prisma schema](../prisma/schema.prisma), [Decision Log](../Projects/Telegram%20SRS%20Bot/Decision%20Log.md)다.
 
 ## Executive Conclusion
 

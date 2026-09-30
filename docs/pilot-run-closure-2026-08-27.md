@@ -1,6 +1,6 @@
 # Pilot Run Closure — 2026-08-27
 
-Status: closed revise; technical continuity passed, M6 product acceptance remains incomplete
+Status: historical — closed revise; technical continuity passed, M6 product acceptance remains incomplete
 
 This redacted record closes the one-user Asia/Seoul pilot boundary from 2026-08-27 through 2026-09-02. It records aggregate conclusions without Telegram user ids, chat/message ids, database URLs, or raw interaction content.
 
@@ -13,6 +13,8 @@ This redacted record closes the one-user Asia/Seoul pilot boundary from 2026-08-
 - M6: incomplete. Runtime completion and final feedback collection passed, but both Telegram UX defects and the historical Review-start target remain unresolved.
 
 The historical M6 implementation target expected Review starts from at least 50% of exposure batches. This run produced 4/26 (15.4%). No document formally retired that target, so this closure retains revise rather than silently changing the gate.
+
+Clarification added 2026-09-28 (does not change this closure's decision): the "50%" denominator is itself undefined across the docs. This closure and the M20 gate use a **per-batch** measure (review sessions ÷ sent batches = 15.4%), while the Event Tracking Spec and `src/pilot/simulation.ts` use a **per-day** measure. The value gates only the simulation `mvpReady` boolean and has no runtime effect. Separately, the two Telegram UX defects noted below are now fixed in code and automated-verified (build clean, 186/186 tests); they still require user-visible acceptance on a real client. See [M6 Remaining Work Context](./m6-remaining-work-context-2026-09-28.md).
 
 ## User Feedback — 2026-09-07
 

@@ -30,4 +30,4 @@ Status: active index
 
 `M0 Implementation Log.md` through `M86 Implementation Log.md` preserve work-item history. M14-M86 are not product milestones and do not determine readiness.
 
-For current status, use [MVP Readiness Snapshot](../../docs/m38-mvp-readiness-snapshot.md). For commands, use [Next Runtime Steps](../../NEXT-RUNTIME-STEPS.md).
+For current status, use [MVP Readiness Snapshot](../../docs/mvp-readiness-snapshot.md). For commands, use [Next Runtime Steps](../../NEXT-RUNTIME-STEPS.md).

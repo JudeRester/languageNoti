@@ -1,6 +1,8 @@
 # M18 MVP Smoke Checklist
 
-Status: verified — same-commit qualification completed 2026-07-22; M42 Yellow and M20 GO accepted 2026-07-23
+원 작업 ID: M18
+
+Status: current — verified same-commit qualification completed 2026-07-22; M42 Yellow and M20 GO accepted 2026-07-23
 
 ## Goal
 

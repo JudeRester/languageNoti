@@ -72,4 +72,4 @@ There is no standalone `/review` command in v0.1.
 - [Implementation Plan](./Implementation%20Plan.md)
 - [Verification Gates](./Verification%20Gates.md)
 - [Technical Architecture](./Technical%20Architecture.md)
-- [Current Readiness Snapshot](../../docs/m38-mvp-readiness-snapshot.md)
+- [Current Readiness Snapshot](../../docs/mvp-readiness-snapshot.md)

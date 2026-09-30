@@ -11,7 +11,7 @@ v0.1에서는 AI 기능을 포함하지 않는다.
 
 ## 승인된 다국어 확장 계약
 
-Status: approved, not implemented
+Status: draft — approved, not implemented
 
 - UI 언어, 학습 언어, 뜻 언어를 분리한다.
 - 사용자는 여러 학습 프로필을 저장할 수 있지만 한 번에 하나만 active다.

@@ -41,4 +41,4 @@ The run-once loop has been executed in the current Linux workspace and Gates C-D
 - This is not a recurring scheduler.
 - Carryover/backlog selection was added after this slice and is now covered by Gate G.
 - Failed batch retry and stale sending lock recovery are not included.
-- Use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md) before enabling any recurring trigger.
+- Use [M33 Scheduler Readiness Decision](./scheduler-readiness-decision.md) before enabling any recurring trigger.

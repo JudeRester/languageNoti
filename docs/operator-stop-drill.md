@@ -1,6 +1,8 @@
 # M44 Operator Stop Drill
 
-Status: verified 2026-07-17
+원 작업 ID: M44
+
+Status: active — verified 2026-07-17
 
 ## Purpose
 
@@ -88,4 +90,4 @@ Stale `sending` batches are a stop condition, not an automatic retry target.
 
 If M34 reports stale `sending`, run this stop drill first. After evidence is preserved, use M33 to decide whether manual DB correction, failed marking, or rescheduling is acceptable.
 
-If any manual recovery decision is needed, fill [M45 Sender Recovery Note](./m45-sender-recovery-note.md) before changing DB state or sending again.
+If any manual recovery decision is needed, fill [M45 Sender Recovery Note](./sender-recovery-note.md) before changing DB state or sending again.

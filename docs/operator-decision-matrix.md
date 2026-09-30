@@ -1,6 +1,8 @@
 # M42 Pre-M20 Operator Decision Matrix
 
-Status: accepted — latest review Yellow / conditional GO on 2026-07-22; owner accepted for the scoped pilot on 2026-07-23
+원 작업 ID: M42
+
+Status: active — accepted; latest review Yellow / conditional GO on 2026-07-22; owner accepted for the scoped pilot on 2026-07-23
 
 ## Purpose
 

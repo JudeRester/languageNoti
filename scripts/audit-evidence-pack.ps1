@@ -63,25 +63,25 @@ function Get-NextActionForFailure {
       return New-NextAction $Check.name "Recreate the evidence folder with scripts/new-evidence-run.ps1 from the tested commit." "NEXT-RUNTIME-STEPS.md"
     }
     "^npm install$" {
-      return New-NextAction $Check.name "Run npm install on the real runtime machine and capture 01-npm-install.txt." "docs/m36-runtime-evidence-capture.md"
+      return New-NextAction $Check.name "Run npm install on the real runtime machine and capture 01-npm-install.txt." "docs/runtime-evidence-capture.md"
     }
     "^prisma validate$" {
-      return New-NextAction $Check.name "Run npm run prisma:validate and capture 02-prisma-validate.txt." "docs/m21-runtime-evidence-queries.md"
+      return New-NextAction $Check.name "Run npm run prisma:validate and capture 02-prisma-validate.txt." "docs/runtime-evidence-queries.md"
     }
     "^prisma generate$" {
-      return New-NextAction $Check.name "Run npm run prisma:generate and capture 03-prisma-generate.txt." "docs/m21-runtime-evidence-queries.md"
+      return New-NextAction $Check.name "Run npm run prisma:generate and capture 03-prisma-generate.txt." "docs/runtime-evidence-queries.md"
     }
     "^prisma migrate deploy$" {
-      return New-NextAction $Check.name "Run npm run prisma:migrate:deploy against the intended PostgreSQL database and capture 04-prisma-migrate-deploy.txt." "docs/m21-runtime-evidence-queries.md"
+      return New-NextAction $Check.name "Run npm run prisma:migrate:deploy against the intended PostgreSQL database and capture 04-prisma-migrate-deploy.txt." "docs/runtime-evidence-queries.md"
     }
     "^preflight$|^preflight ok$" {
-      return New-NextAction $Check.name "Run npm run preflight after migrations; fix any app, token, database, model, or migration failure until 05-preflight.txt reports ok=true." "docs/m21-runtime-evidence-queries.md"
+      return New-NextAction $Check.name "Run npm run preflight after migrations; fix any app, token, database, model, or migration failure until 05-preflight.txt reports ok=true." "docs/runtime-evidence-queries.md"
     }
     "^build$" {
-      return New-NextAction $Check.name "Run npm run build and capture 06-build.txt." "docs/m36-runtime-evidence-capture.md"
+      return New-NextAction $Check.name "Run npm run build and capture 06-build.txt." "docs/runtime-evidence-capture.md"
     }
     "^test$" {
-      return New-NextAction $Check.name "Run npm test and capture 07-test.txt." "docs/m36-runtime-evidence-capture.md"
+      return New-NextAction $Check.name "Run npm test and capture 07-test.txt." "docs/runtime-evidence-capture.md"
     }
     "^runtime manifest required steps$" {
       return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 from a clean worktree with the required capture options, including -IncludeSend and/or -IncludeExposureOnce when those audit requirements are enabled, until runtime-capture-manifest.json contains matching non-skipped exitCode 0 step records for every required output. Do not manually backfill evidence files or manifest entries." "docs/m82-exposure-once-manifest-audit.md"
@@ -93,10 +93,10 @@ function Get-NextActionForFailure {
       return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 with the exact evidence folder passed to this audit; do not copy runtime-capture-manifest.json between evidence folders." "docs/m85-runtime-manifest-provenance.md"
     }
     "^runtime manifest" {
-      return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 from a clean worktree; do not treat dry-run, dirty, stopped, or failed manifests as passing evidence." "docs/m36-runtime-evidence-capture.md"
+      return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 from a clean worktree; do not treat dry-run, dirty, stopped, or failed manifests as passing evidence." "docs/runtime-evidence-capture.md"
     }
     "^send manifest flag$" {
-      return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 with -IncludeSend -FailOnSenderRisk so runtime-capture-manifest.json records send evidence." "docs/m36-runtime-evidence-capture.md"
+      return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 with -IncludeSend -FailOnSenderRisk so runtime-capture-manifest.json records send evidence." "docs/runtime-evidence-capture.md"
     }
     "^exposure once manifest flag$" {
       return New-NextAction $Check.name "Re-run scripts/capture-runtime-evidence.ps1 with -IncludeExposureOnce so runtime-capture-manifest.json records exposure:once evidence." "docs/m82-exposure-once-manifest-audit.md"
@@ -108,49 +108,49 @@ function Get-NextActionForFailure {
       return New-NextAction $Check.name "Collect send-path evidence with plan:once, sender-state diagnostic, and send:once; prefer capture-runtime-evidence.ps1 -IncludeSend -FailOnSenderRisk." "NEXT-RUNTIME-STEPS.md"
     }
     "^exposure once$" {
-      return New-NextAction $Check.name "Collect exposure:once evidence and Telegram callback smoke before using the exposure-callback profile." "docs/m21-runtime-evidence-queries.md"
+      return New-NextAction $Check.name "Collect exposure:once evidence and Telegram callback smoke before using the exposure-callback profile." "docs/runtime-evidence-queries.md"
     }
     "^unrecorded send outcome$|^unrecorded exposure once outcome$" {
-      return New-NextAction $Check.name "Stop sending, inspect DB and Telegram evidence, and fill sender recovery evidence before retrying." "docs/m45-sender-recovery-note.md"
+      return New-NextAction $Check.name "Stop sending, inspect DB and Telegram evidence, and fill sender recovery evidence before retrying." "docs/sender-recovery-note.md"
     }
     "^telegram " {
-      return New-NextAction $Check.name "Attach redacted Telegram sandbox screenshots or logs for the required command/callback smoke path." "docs/m18-mvp-smoke-checklist.md"
+      return New-NextAction $Check.name "Attach redacted Telegram sandbox screenshots or logs for the required command/callback smoke path." "docs/mvp-smoke-checklist.md"
     }
     "^callback " {
-      return New-NextAction $Check.name "Attach redacted Telegram sandbox screenshots or logs for exposure read/review CTA and review answer callback smoke." "docs/m18-mvp-smoke-checklist.md"
+      return New-NextAction $Check.name "Attach redacted Telegram sandbox screenshots or logs for exposure read/review CTA and review answer callback smoke." "docs/mvp-smoke-checklist.md"
     }
     "^db " {
-      return New-NextAction $Check.name "Collect the matching M21 SQL snapshot or duplicate-check output from the intended PostgreSQL database." "docs/m21-runtime-evidence-queries.md"
+      return New-NextAction $Check.name "Collect the matching M21 SQL snapshot or duplicate-check output from the intended PostgreSQL database." "docs/runtime-evidence-queries.md"
     }
     "^pilot decision record$" {
-      return New-NextAction $Check.name "Fill M20-DECISION.md only after runtime, Telegram, M42, data notice, and stop-drill evidence are ready." "docs/m20-pilot-readiness-gate.md"
+      return New-NextAction $Check.name "Fill M20-DECISION.md only after runtime, Telegram, M42, data notice, and stop-drill evidence are ready." "docs/pilot-readiness-gate.md"
     }
     "^data notice evidence$" {
-      return New-NextAction $Check.name "Fill DATA-NOTICE.md or attach proof that the pilot user received the data notice." "docs/m20-pilot-readiness-gate.md"
+      return New-NextAction $Check.name "Fill DATA-NOTICE.md or attach proof that the pilot user received the data notice." "docs/pilot-readiness-gate.md"
     }
     "^operator decision matrix$" {
-      return New-NextAction $Check.name "Fill M42-OPERATOR-MATRIX.md with no unresolved no-go item before final M20 review." "docs/m42-pre-m20-operator-decision-matrix.md"
+      return New-NextAction $Check.name "Fill M42-OPERATOR-MATRIX.md with no unresolved no-go item before final M20 review." "docs/operator-decision-matrix.md"
     }
     "^operator stop drill$" {
-      return New-NextAction $Check.name "Dry-review or execute STOP-DRILL.md so the operator can pause sends within the required window." "docs/m44-operator-stop-drill.md"
+      return New-NextAction $Check.name "Dry-review or execute STOP-DRILL.md so the operator can pause sends within the required window." "docs/operator-stop-drill.md"
     }
     "^sender recovery note$" {
-      return New-NextAction $Check.name "Fill SENDER-RECOVERY-NOTE.md for stale sending, failed, blocked, rate-limited, network, unknown, or duplicate-send risk." "docs/m45-sender-recovery-note.md"
+      return New-NextAction $Check.name "Fill SENDER-RECOVERY-NOTE.md for stale sending, failed, blocked, rate-limited, network, unknown, or duplicate-send risk." "docs/sender-recovery-note.md"
     }
     "^daily pilot log$" {
-      return New-NextAction $Check.name "Fill M46-DAILY-PILOT-LOG.md during the 7-day pilot after M20 go." "docs/m46-pilot-daily-evidence.md"
+      return New-NextAction $Check.name "Fill M46-DAILY-PILOT-LOG.md during the 7-day pilot after M20 go." "docs/pilot-daily-evidence.md"
     }
     "^final pilot metrics$" {
-      return New-NextAction $Check.name "Fill M46-FINAL-METRICS.md after the 7-day pilot." "docs/m46-pilot-daily-evidence.md"
+      return New-NextAction $Check.name "Fill M46-FINAL-METRICS.md after the 7-day pilot." "docs/pilot-daily-evidence.md"
     }
     "^pilot metric " {
-      return New-NextAction $Check.name "Collect the matching M21 pilot metric query output after the 7-day pilot." "docs/m21-runtime-evidence-queries.md"
+      return New-NextAction $Check.name "Collect the matching M21 pilot metric query output after the 7-day pilot." "docs/runtime-evidence-queries.md"
     }
     "^evidence checklist$" {
-      return New-NextAction $Check.name "Complete or deliberately leave unchecked checklist items before using -Strict as a gate." "docs/m37-evidence-pack-audit.md"
+      return New-NextAction $Check.name "Complete or deliberately leave unchecked checklist items before using -Strict as a gate." "docs/evidence-pack-audit.md"
     }
     default {
-      return New-NextAction $Check.name "Open the evidence folder NEXT-STEPS.md, fill the missing required artifact, then rerun this audit." "docs/m37-evidence-pack-audit.md"
+      return New-NextAction $Check.name "Open the evidence folder NEXT-STEPS.md, fill the missing required artifact, then rerun this audit." "docs/evidence-pack-audit.md"
     }
   }
 }

@@ -1,6 +1,6 @@
 # Pilot Run Closure — 2026-08-19
 
-Status: closed incomplete/revise
+Status: historical — closed incomplete/revise
 
 This tracked, redacted record closes the `2026-08-19` through `2026-08-25` Asia/Seoul pilot boundary. It preserves the conclusions and integrity hashes needed to check the ignored local evidence without committing Telegram or database identifiers.
 

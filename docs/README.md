@@ -8,39 +8,62 @@ Status: active
 
 충돌할 때 아래 순서로 판단한다.
 
-1. [MVP Readiness Snapshot](./m38-mvp-readiness-snapshot.md) — 현재 상태와 다음 차단 요소
+1. [MVP Readiness Snapshot](./mvp-readiness-snapshot.md) — 현재 상태와 다음 차단 요소
 2. [MVP Milestones](../Projects/Telegram%20SRS%20Bot/MVP%20Milestones.md) — 제품 단계 정의
 3. [Verification Gates](../Projects/Telegram%20SRS%20Bot/Verification%20Gates.md) — pass/no-go 기준
 4. [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md) — 현재 운영 명령
 5. [Linux Runtime Standard](./linux-runtime-standard.md) — 환경 기준
 6. 제품 명세와 역사적 구현 기록
 
+## Architecture
+
+세 문서가 서로 다른 층을 설명한다.
+
+- [제품 아키텍처 (코드 구조)](./architecture.md) — 모듈 지도, 의존 방향, 포트-어댑터, 확장 지점
+- [Technical Architecture](../Projects/Telegram%20SRS%20Bot/Technical%20Architecture.md) — 스택 선택 근거와 대안
+- [System Flow and Architecture](./system-flow-and-architecture.md) — 런타임 스냅샷과 흐름도
+
 ## Active Operator Documents
+
+지금 실행하거나 참조하는 문서다.
 
 - [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)
 - [Telegram Bot Polling Service](./bot-polling-service.md)
+- [Admin 페이지 (allowlist 관리·모니터링)](./admin-page.md)
+- [nginx 리버스 프록시 + TLS 런북](./nginx-admin-proxy.md)
+- [프로젝트 백로그](./backlog.md)
 - [One-User Pilot Coordinator](./pilot-coordinator.md)
-- [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md)
 - [Linux Runtime Standard](./linux-runtime-standard.md)
-- [System Flow and Architecture](./system-flow-and-architecture.md)
 - [User-Local Planning and Timezone Policy](./timezone-planning-policy.md)
 - [PostgreSQL Account Setup](./postgresql-account-setup.md)
-- [M18 MVP Smoke Checklist](./m18-mvp-smoke-checklist.md)
-- [M20 Pilot Readiness Gate](./m20-pilot-readiness-gate.md)
-- [M21 Runtime Evidence Queries](./m21-runtime-evidence-queries.md)
-- [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md)
-- [M34 Sender State Diagnostics](./m34-sender-state-diagnostics.md)
-- [M36 Runtime Evidence Capture](./m36-runtime-evidence-capture.md)
-- [M37 Evidence Pack Audit](./m37-evidence-pack-audit.md)
-- [M42 Operator Decision Matrix](./m42-pre-m20-operator-decision-matrix.md)
-- [M44 Operator Stop Drill](./m44-operator-stop-drill.md)
-- [M45 Sender Recovery Note](./m45-sender-recovery-note.md)
-- [Pilot Run Closure — 2026-08-19](./pilot-run-closure-2026-08-19.md)
-- [Pilot Run Start — 2026-08-27](./pilot-run-start-2026-08-27.md) — historical activation record
-- [M46 Pilot Daily Evidence](./m46-pilot-daily-evidence.md)
-- [M6 Pilot Runbook](./m6-pilot-runbook.md)
-- [Multilingual Rollout Record](./multilingual-rollout-2026-07-20.md)
+- [M18 MVP Smoke Checklist](./mvp-smoke-checklist.md)
+- [M20 Pilot Readiness Gate](./pilot-readiness-gate.md)
+- [M21 Runtime Evidence Queries](./runtime-evidence-queries.md)
+- [M33 Scheduler Readiness Decision](./scheduler-readiness-decision.md)
+- [M34 Sender State Diagnostics](./sender-state-diagnostics.md)
+- [M36 Runtime Evidence Capture](./runtime-evidence-capture.md)
+- [M37 Evidence Pack Audit](./evidence-pack-audit.md)
+- [M42 Operator Decision Matrix](./operator-decision-matrix.md)
+- [M44 Operator Stop Drill](./operator-stop-drill.md)
+- [M45 Sender Recovery Note](./sender-recovery-note.md)
+- [M46 Pilot Daily Evidence](./pilot-daily-evidence.md)
+- [M6 Pilot Runbook](./pilot-runbook.md)
 - [German-Korean Corpus Shadow Runbook](./de-ko-corpus-shadow-runbook.md)
+
+## Run History
+
+종료된 실행 기록이다. 현재 명령을 지시하지 않는다.
+
+- [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md) — 마지막 완료 실행
+- [Pilot Run Start — 2026-08-27](./pilot-run-start-2026-08-27.md) — 해당 실행의 활성화 기록
+- [Pilot Run Closure — 2026-08-19](./pilot-run-closure-2026-08-19.md) — 이전 미완료 실행
+- [Multilingual Rollout Record](./multilingual-rollout-2026-07-20.md) — D-01~D-08 롤아웃 기록
+
+## Open Decisions
+
+- [M6 남은 작업 — 상세 컨텍스트 (한글)](./m6-remaining-work-context-2026-09-28.ko.md) / [영문](./m6-remaining-work-context-2026-09-28.md)
+- [문서 구조 리뷰 (2026-09-28)](./documentation-structure-review-2026-09-28.md)
+- [파일럿 시뮬레이션 분리 검토 (2026-09-28)](./pilot-simulation-separation-2026-09-28.ko.md)
 
 ## Numbering Model
 
@@ -51,7 +74,7 @@ Status: active
 - Release milestone: M6. 파일럿 실행 후 제품 수락 여부를 판정하는 현재 단계다.
 - Historical work-item IDs: M14-M86. 구현·안전성·증거 도구를 추가한 작업 기록이며 제품 진행률이 아니다.
 
-`docs/m*.md`와 `Projects/Telegram SRS Bot/M* Implementation Log.md`의 M 번호는 대부분 역사적 작업 ID다. 최신 상태는 파일 번호가 가장 큰 문서가 아니라 readiness snapshot으로 판단한다.
+`docs/m*.md`와 `Projects/Telegram SRS Bot/logs/M* Implementation Log.md`의 M 번호는 대부분 역사적 작업 ID다. 구현 로그는 `Projects/Telegram SRS Bot/logs/`로 분리 보관한다(README: [logs](../Projects/Telegram%20SRS%20Bot/logs/README.md)). 최신 상태는 파일 번호가 가장 큰 문서가 아니라 readiness snapshot으로 판단한다.
 
 ## Product Documents
 

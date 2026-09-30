@@ -1,6 +1,6 @@
 # Telegram SRS Bot
 
-Status: M0-M5, M7-M13, and multilingual D-01-D-08 are complete; the 2026-08-27 through 2026-09-02 one-user pilot is closed revise, and M6 product acceptance remains incomplete.
+Status: current — M0-M5, M7-M13, and multilingual D-01-D-08 are complete; the 2026-08-27 through 2026-09-02 one-user pilot is closed revise, and M6 product acceptance remains incomplete.
 
 Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 Review를 진행하는 PostgreSQL 기반 SRS 봇이다.
 
@@ -11,14 +11,14 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-09-07 UTC against the live PostgreSQL data, systemd units, sender risk, and Git state
+Last verified: 2026-09-07 UTC against the live PostgreSQL data, systemd units, sender risk, and Git state; UX code fixes re-verified 2026-09-28 (build + 186/186 tests)
 
 | Track | Status |
 | --- | --- |
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
 | Release milestone | M6 runtime continuity passed; product acceptance remains incomplete |
 | MVP functional gates | Gates A-G passed |
-| Automated verification | 2026-09-07 build passed; 186/186 tests passed; static audit 0 failures/0 warnings; pilot systemd units verified |
+| Automated verification | 2026-09-28 build passed; 186/186 tests passed; static audit 0 failures/0 warnings (restored — see tooling note); pilot systemd units verified |
 | Database | PostgreSQL 16.14, six migrations applied, preflight `ok: true` |
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
@@ -26,15 +26,15 @@ Last verified: 2026-09-07 UTC against the live PostgreSQL data, systemd units, s
 | Release decision | 2026-08-27–09-02 run closed revise; no new pilot or public rollout authorized |
 | Recurring scheduler | narrow M33 coordinator validated for the completed fixed run only; general scheduling remains unapproved |
 | Pilot execution | 7/7 dates, 26/26 batches, 84 exposures, 66 opens, 12 Review answers, zero safety violations |
-| Operator control | bot polling and pilot timer disabled/inactive after requested data deletion; `Linger=no` remains a future unattended-runtime risk |
+| Operator control | bot polling enabled/active since 2026-09-28 (commands and callbacks only); no planner/sender timer installed; pilot timer disabled/inactive; `Linger=no` remains a future unattended-runtime risk |
 
-The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence and are not combined with the completed boundary. The final run proved seven-day technical continuity with an overlap-safe, fail-closed coordinator. Final feedback reported an acceptable experience and pressure 1/5, preferred three pings/day, and identified two Telegram UX defects: the read-only card disappeared, and Review left source meanings visible. Review started for 4/26 batches (15.4%); the two UX fixes and success threshold remain under revision, so the post-pilot decision stays revise. See [Pilot Run Closure — 2026-08-27](./docs/pilot-run-closure-2026-08-27.md).
+The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence and are not combined with the completed boundary. The final run proved seven-day technical continuity with an overlap-safe, fail-closed coordinator. Final feedback reported an acceptable experience and pressure 1/5, preferred three pings/day, and identified two Telegram UX defects: the read-only card disappeared, and Review left source meanings visible. Review started for 4/26 batches (15.4%); the two UX fixes plus fail-closed Review card replacement are now code-complete and automated-verified (2026-09-28: build clean, 186/186 tests), but still need user-visible acceptance on a real client, and the success threshold remains unresolved, so the post-pilot decision stays revise. See [Pilot Run Closure — 2026-08-27](./docs/pilot-run-closure-2026-08-27.md) and [M6 Remaining Work — Detailed Context (2026-09-28)](./docs/m6-remaining-work-context-2026-09-28.md).
 
 ## Source of Truth
 
 | Question | Document |
 | --- | --- |
-| What is the current status? | [MVP Readiness Snapshot](./docs/m38-mvp-readiness-snapshot.md) |
+| What is the current status? | [MVP Readiness Snapshot](./docs/mvp-readiness-snapshot.md) |
 | What does each milestone mean? | [MVP Milestones](./Projects/Telegram%20SRS%20Bot/MVP%20Milestones.md) |
 | What must pass? | [Verification Gates](./Projects/Telegram%20SRS%20Bot/Verification%20Gates.md) |
 | What command should run next? | [Next Runtime Steps](./NEXT-RUNTIME-STEPS.md) |
@@ -129,9 +129,39 @@ npm run corpus:shadow:de-ko
 export MULTILINGUAL_PROFILES_ENABLED=true
 ```
 
+## Access Control
+
+The effective allowlist is the **union of two sources**:
+
+1. `ALLOWED_TELEGRAM_USER_IDS` (environment) — a comma-separated list of numeric Telegram user IDs (for example `111111111,222222222`). Whitespace is trimmed and empty entries dropped; a non-numeric entry makes environment loading fail. These act as a **break-glass bootstrap**: always allowed, never stored in the database, and not removable from the admin page.
+2. The `allowed_telegram_users` table — managed at runtime from the [admin page](./docs/admin-page.md). The bot refreshes it behind a 5-second cache, so changes apply without a restart.
+
+Behavior:
+
+- When **both sources are empty, the bot accepts any Telegram user** and logs a single boot warning naming `ALLOWED_TELEGRAM_USER_IDS`.
+- When either is populated, commands and callback queries from unlisted accounts are refused before any handler, repository, or Review/exposure service runs (no database writes).
+- If the database read fails, the last known good snapshot is kept. If no snapshot was ever obtained, the bot treats the state as restricted rather than falling open, and recovery is through the environment break-glass list.
+- **Set `ALLOWED_TELEGRAM_USER_IDS` to your own numeric Telegram user ID before any non-sandbox use** so the bot cannot be driven by arbitrary accounts.
+
+```bash
+ALLOWED_TELEGRAM_USER_IDS="111111111"
+```
+
+## Admin Page
+
+A localhost-only admin page manages the allowlist and shows service health. It runs as a separate opt-in process and installs no planner or sender.
+
+```bash
+export ADMIN_TOKEN="$(openssl rand -base64 36)"   # 32+ characters required
+npm run admin:serve                                # http://127.0.0.1:8787
+```
+
+It refuses to start without a 32+ character `ADMIN_TOKEN`, binds to `127.0.0.1` by default, and protects mutations with CSRF tokens. Do not expose it on a public interface without additional protection. See [Admin 페이지](./docs/admin-page.md).
+
 ## Safety Boundary
 
 - Never commit `.env` or `evidence/`.
+- Set `ALLOWED_TELEGRAM_USER_IDS` before any non-sandbox use; an unset value accepts any Telegram user.
 - Use a clean commit for passing evidence.
 - Stop before sending if preflight, migration, build, tests, or sender-state checks fail.
 - Stop after any `sent_unrecorded` or `failed_unrecorded` result.

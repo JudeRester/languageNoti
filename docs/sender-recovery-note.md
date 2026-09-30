@@ -1,5 +1,7 @@
 # M45 Sender Recovery Note
 
+원 작업 ID: M45
+
 Status: draft
 
 ## Purpose

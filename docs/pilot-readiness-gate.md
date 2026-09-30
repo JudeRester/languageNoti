@@ -1,6 +1,8 @@
 # M20 Pilot Readiness Gate
 
-Status: 2026-08-27 through 2026-09-02 run closed `revise`; no new pilot authorized
+원 작업 ID: M20
+
+Status: current — 2026-08-27 through 2026-09-02 run closed `revise`; no new pilot authorized
 
 Latest decision: post-pilot `revise` on 2026-09-03 UTC. The fixed one-user M33 coordinator passed technical continuity, but product acceptance remains incomplete. This does not approve another run, public operation, or a general multi-timezone scheduler.
 
@@ -42,7 +44,7 @@ Out of scope:
 - Payment, social features, leaderboard, or dashboard
 - General multi-user or open-ended recurring cron/systemd/worker operation. M33 was accepted only for the completed fixed-date, one-user coordinator and does not authorize reuse.
 
-For the recurring scheduler decision, use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md).
+For the recurring scheduler decision, use [M33 Scheduler Readiness Decision](./scheduler-readiness-decision.md).
 
 ## Required Preflight
 
@@ -229,9 +231,9 @@ Create one folder or note for the pilot with:
 - Final go-forward decision: continue, revise, or stop.
 - `M46-DAILY-PILOT-LOG.md` and `M46-FINAL-METRICS.md` after the pilot.
 
-Before using the folder for go/no-go review, run [M37 Evidence Pack Audit](./m37-evidence-pack-audit.md) to catch missing command output and obvious evidence gaps.
+Before using the folder for go/no-go review, run [M37 Evidence Pack Audit](./evidence-pack-audit.md) to catch missing command output and obvious evidence gaps.
 
-After M37 passes, apply [M42 Pre-M20 Operator Decision Matrix](./m42-pre-m20-operator-decision-matrix.md) to classify remaining human-review risk before finalizing `M20-DECISION.md`.
+After M37 passes, apply [M42 Pre-M20 Operator Decision Matrix](./operator-decision-matrix.md) to classify remaining human-review risk before finalizing `M20-DECISION.md`.
 
 ## Minimum Metrics
 
@@ -240,7 +242,7 @@ Compute these after 7 days:
 - Active days: count of local dates with at least one sent exposure.
 - Delivery reliability: sent batches divided by planned due batches.
 - Opened proxy: sent batches with opened events divided by sent batches.
-- Review start rate: review sessions divided by sent exposure batches.
+- Review start rate: review sessions divided by sent exposure batches. (Denominator note: this is the **per-batch** definition, and it produced the reported 4/26 = 15.4%. The Event Tracking Spec and `src/pilot/simulation.ts` instead compute a **per-day** rate. The two are not the same measure; the canonical denominator is unresolved — see [M6 Remaining Work Context](./m6-remaining-work-context-2026-09-28.md) item 4.)
 - Review answer completion: review answers divided by review session items.
 - Duplicate send count: same exposure batch with more than one Telegram message id.
 - Duplicate answer count: more than one answer row for the same session and sequence.
@@ -312,7 +314,7 @@ Data cleanup:
 
 The evidence initializer creates `M20-DECISION.md`, `DATA-NOTICE.md`, `M42-OPERATOR-MATRIX.md`, `STOP-DRILL.md`, and `SENDER-RECOVERY-NOTE.md` templates. Fill the recovery note only if sender risk appears.
 
-Before filling the final decision, apply [M42 Pre-M20 Operator Decision Matrix](./m42-pre-m20-operator-decision-matrix.md).
+Before filling the final decision, apply [M42 Pre-M20 Operator Decision Matrix](./operator-decision-matrix.md).
 
 Before pilot:
 

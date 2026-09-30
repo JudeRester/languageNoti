@@ -1,5 +1,7 @@
 # M34 Sender State Diagnostics
 
+원 작업 ID: M34
+
 Status: current — Linux/Bash
 
 ## Goal

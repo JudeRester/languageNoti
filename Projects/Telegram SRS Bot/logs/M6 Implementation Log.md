@@ -7,10 +7,10 @@ Status: post-pilot `revise`; M6 incomplete
 - 2026-08-27 through 2026-09-02: active dates 7/7, delivery 26/26 batches, safety violations 0.
 - Opened items: 66/84; Review starts: 4/26 batches (15.4%); Review answers: 12/12.
 - Carryover and backlog stayed zero.
-- The historical Review-start gate of 50% was not met and has not been formally superseded.
+- The historical Review-start gate of 50% was not met on the per-batch measure (4/26 = 15.4%) and has not been formally superseded. The gate's denominator is itself unresolved (per-batch vs per-day); it gates only the simulation `mvpReady` boolean and has no runtime effect. See [M6 Remaining Work Context](../../../docs/m6-remaining-work-context-2026-09-28.md) item 4.
 - Final feedback: acceptable overall, pressure 1/5, three pings/day preferred, disappearing read-only card disliked, and Review left source meanings visible above the recall prompt.
 - Decision: `revise`; technical continuity passed, M6 product acceptance remains incomplete.
-- See [Pilot Run Closure — 2026-08-27](../../docs/pilot-run-closure-2026-08-27.md).
+- See [Pilot Run Closure — 2026-08-27](../../../docs/pilot-run-closure-2026-08-27.md).
 
 ## 2026-06-12
 
@@ -54,6 +54,7 @@ M6 Pilot Readiness 작업을 시작했다.
 - Daily exposure delivery rate >= 95%
 - Active days >= 5
 - Review start rate >= 50%
+  - 주의: 이 게이트는 분모를 정의하지 않는다. Event Tracking Spec와 `src/pilot/simulation.ts`는 날짜 기준(Review한 날/전체 날)으로, `docs/m20-pilot-readiness-gate.md`는 배치 기준(sessions/sent batches)으로 정의한다. 보고된 4/26 = 15.4%는 배치 기준이다. 이 50%는 `simulation.ts`의 `mvpReady` boolean만 결정하는 성공 판정 기준이며, 런타임 봇 동작에는 영향이 없다. 분모 확정은 [M6 남은 작업 컨텍스트](../../../docs/m6-remaining-work-context-2026-09-28.ko.md) 항목 4에서.
 - 허용 시간 외 발송 0건
 - Max pings/day 초과 0건
 - 중복 발송 0건
@@ -88,8 +89,8 @@ M6 Pilot Readiness 작업을 시작했다.
 
 ## 다음 작업
 
-1. 읽기만 카드 유지 수정안을 검증한다.
-2. Review 시작률 50% 기준을 유지·변경·대체할지 근거와 함께 결정한다.
+1. 읽기만 카드 유지 수정과 Review 소스 카드 교체는 코드 완료·자동검증(2026-09-28, build clean, 186/186)이며, 실제 Telegram 클라이언트에서 사용자 수용만 남았다.
+2. Review 시작률 게이트를 유지·변경·대체할지 근거와 함께 결정한다. 먼저 분모(배치 vs 날짜)를 확정해야 한다.
 3. 구체적인 문장으로 선택적 Review 흐름의 이해 여부를 다시 확인한다.
 4. DB 삭제는 완료됐으며, ignored evidence 전체 삭제 범위를 명시적으로 승인받는다.
 5. 새 파일럿이 필요하면 별도 날짜 경계와 M20/M33 승인을 작성한다.

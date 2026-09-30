@@ -99,7 +99,7 @@ Telegram 발송 성공 후 DB 기록 전에 프로세스가 죽으면 batch가 `
 
 - v0.1 pilot에서는 stale `sending`을 자동 retry 대상으로 보지 않는다.
 - operator가 Telegram evidence와 DB 상태를 확인하기 전에는 reschedule하지 않는다.
-- 자세한 기준은 `docs/m33-scheduler-readiness-decision.md`를 따른다.
+- 자세한 기준은 `docs/scheduler-readiness-decision.md`를 따른다.
 
 ## R9. Recurring Scheduler Overrun
 

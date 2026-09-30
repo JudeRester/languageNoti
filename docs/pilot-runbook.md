@@ -1,6 +1,8 @@
 # M6 Pilot Runbook
 
-Status: 2026-08-27 through 2026-09-02 run closed `revise`; M6 product acceptance remains incomplete
+원 작업 ID: M6
+
+Status: current — 2026-08-27 through 2026-09-02 run closed `revise`; M6 product acceptance remains incomplete
 
 ## Goal
 
@@ -29,11 +31,11 @@ This runbook is an early pilot guide. Before a real pilot starts, the M18 smoke 
 | Delivery | 26/26 due batches; pass |
 | Safety violations | 0; pass |
 | Final backlog | 0/12; pass |
-| Review start | 4/26 batches (15.4%); below historical 50% target |
+| Review start | 4/26 batches (15.4%, per-batch measure); historical 50% gate has an unresolved denominator (per-batch vs per-day) |
 | Final qualitative feedback | collected; low pressure, prefers 3 pings/day, read-only disappearance and Review meaning exposure |
 | Decision | revise; no new run authorized |
 
-Technical continuity and low-pressure feedback passed. M6 remains incomplete because both Telegram UX fixes are not yet accepted and the historical Review-start target was not formally retired or met. See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md).
+Technical continuity and low-pressure feedback passed. The two Telegram UX fixes are code-complete and automated-verified (2026-09-28: build clean, 186/186 tests); M6 remains incomplete because they still need user-visible acceptance on a real client and the historical Review-start target was neither formally retired nor met (and its denominator is unresolved). See [Pilot Run Closure — 2026-08-27](./pilot-run-closure-2026-08-27.md) and [M6 Remaining Work Context](./m6-remaining-work-context-2026-09-28.md).
 
 ## Local Verification
 
@@ -183,7 +185,7 @@ Follow-up:
 
 ## Operational Log Fields
 
-Use [M46 Pilot Daily Evidence](./m46-pilot-daily-evidence.md) as the daily log template.
+Use [M46 Pilot Daily Evidence](./pilot-daily-evidence.md) as the daily log template.
 
 - `user_id`, `learning_date`, timezone
 - planned/sent/skipped/failed batch count

@@ -1,6 +1,6 @@
 # User-Local Planning And Timezone Policy
 
-Status: one-user policy validated in the completed pilot; global scheduler design remains pending
+Status: active — one-user policy validated in the completed pilot; global scheduler design remains pending
 
 Last reviewed: 2026-09-03 UTC
 
@@ -92,5 +92,5 @@ Those require an accepted M33 decision and new runtime evidence.
 - `src/scheduler/daily-planner-runner.ts`
 - `src/scheduler/planner.ts`
 - `src/exposure/prisma-sender-repository.ts`
-- `docs/m33-scheduler-readiness-decision.md`
-- `docs/m46-pilot-daily-evidence.md`
+- `docs/scheduler-readiness-decision.md`
+- `docs/pilot-daily-evidence.md`

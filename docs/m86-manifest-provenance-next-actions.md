@@ -1,6 +1,6 @@
 # M86 Manifest Provenance Next Actions
 
-Status: implemented
+Status: historical — implemented
 
 ## Goal
 

@@ -1,6 +1,8 @@
 # M46 Pilot Daily Evidence
 
-Status: latest boundary 2026-08-27 through 2026-09-02 closed `revise`; technical evidence complete, product evidence incomplete
+원 작업 ID: M46
+
+Status: active — latest boundary 2026-08-27 through 2026-09-02 closed `revise`; technical evidence complete, product evidence incomplete
 
 ## Purpose
 

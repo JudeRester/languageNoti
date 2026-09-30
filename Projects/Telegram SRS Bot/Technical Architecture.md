@@ -2,6 +2,10 @@
 
 Status: active
 
+이 문서는 **왜 이 스택인가**(선택 근거와 대안)를 다룬다. 코드가 어떻게 나뉘어 있는지는
+[제품 아키텍처 (코드 구조)](../../docs/architecture.md), 현재 런타임 상태와 흐름도는
+[System Flow and Architecture](../../docs/system-flow-and-architecture.md)를 본다.
+
 ## Recommended Stack
 
 The MVP stack is:
@@ -16,7 +20,7 @@ The MVP stack is:
 - Operator environment: Linux with Bash 5+
 - Database runtime: PostgreSQL 16 through `DATABASE_URL`
 - Local database convenience: Docker Compose is optional
-- Scheduler trigger: undecided; DB-backed due batch claiming is the required core
+- Scheduler trigger: a narrow fixed one-user pilot coordinator was accepted and verified under M33; general recurring scheduling remains unapproved. DB-backed due batch claiming stays the required core.
 
 ## Stack Decision Rationale
 
@@ -32,8 +36,8 @@ Why:
 
 Tradeoff:
 
-- It depends on a local Node/npm runtime that is not currently available in this workspace.
-- Runtime evidence must be collected in CI or on a real machine with Node/npm installed.
+- It depends on a local Node/npm runtime. This is satisfied on the current host (Node v22.23.1, npm 12.0.2 verified 2026-09-28); a machine without Node/npm cannot run the build, tests, or jobs.
+- Runtime evidence must be collected on a machine with Node/npm and a reachable PostgreSQL database.
 
 ### grammY
 

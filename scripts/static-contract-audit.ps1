@@ -130,9 +130,9 @@ $checks += Test-PathCheck "evidence audit" "scripts/audit-evidence-pack.ps1"
 $checks += Test-PathCheck "sender state diagnostic" "scripts/check-sender-state.ps1"
 
 $checks += Test-PathCheck "runtime blocker card doc" "docs/m64-runtime-blocker-card.md"
-$checks += Test-PathCheck "readiness snapshot" "docs/m38-mvp-readiness-snapshot.md"
-$checks += Test-PathCheck "pilot readiness gate" "docs/m20-pilot-readiness-gate.md"
-$checks += Test-PathCheck "smoke checklist" "docs/m18-mvp-smoke-checklist.md"
+$checks += Test-PathCheck "readiness snapshot" "docs/mvp-readiness-snapshot.md"
+$checks += Test-PathCheck "pilot readiness gate" "docs/pilot-readiness-gate.md"
+$checks += Test-PathCheck "smoke checklist" "docs/mvp-smoke-checklist.md"
 
 foreach ($doc in @(
   "docs/m60-runtime-evidence-precheck.md",
@@ -426,8 +426,8 @@ if (Test-Path -LiteralPath "scripts/audit-evidence-pack.ps1") {
   $checks += Test-TextPattern "audit any-file nonempty guard" $evidenceAudit '\$emptyMatches\s*=\s*@\(\$matches\s*\|\s*Where-Object\s*\{\s*\$_.Length\s*-eq\s*0\s*\}\)' "Evidence audit rejects empty wildcard evidence files."
 }
 
-if (Test-Path -LiteralPath "docs/m42-pre-m20-operator-decision-matrix.md") {
-  $m42MatrixDoc = Read-RequiredText "docs/m42-pre-m20-operator-decision-matrix.md"
+if (Test-Path -LiteralPath "docs/operator-decision-matrix.md") {
+  $m42MatrixDoc = Read-RequiredText "docs/operator-decision-matrix.md"
 
   $checks += Test-TextPattern "m42 doc exposure once evidence" $m42MatrixDoc "38-exposure-once\.txt" "M42 source doc requires exposure:once evidence."
   $checks += Test-TextPattern "m42 doc exposure callback evidence" $m42MatrixDoc "39-exposure-callback-smoke" "M42 source doc requires exposure callback smoke evidence."
@@ -436,8 +436,8 @@ if (Test-Path -LiteralPath "docs/m42-pre-m20-operator-decision-matrix.md") {
   $checks += Test-TextPattern "m42 doc callback behavior scope" $m42MatrixDoc "read/opened[\s\S]*review CTA[\s\S]*answer[\s\S]*duplicate/stale[\s\S]*wrong-user" "M42 source doc names the callback behaviors the operator must inspect."
 }
 
-if (Test-Path -LiteralPath "docs/m20-pilot-readiness-gate.md") {
-  $m20GateDoc = Read-RequiredText "docs/m20-pilot-readiness-gate.md"
+if (Test-Path -LiteralPath "docs/pilot-readiness-gate.md") {
+  $m20GateDoc = Read-RequiredText "docs/pilot-readiness-gate.md"
 
   $checks += Test-TextPattern "m20 doc exposure once evidence" $m20GateDoc "38-exposure-once\.txt" "M20 gate requires exposure:once evidence."
   $checks += Test-TextPattern "m20 doc exposure callback evidence" $m20GateDoc "39-exposure-callback-smoke" "M20 gate requires exposure callback smoke evidence."
@@ -509,14 +509,14 @@ if (Test-Path -LiteralPath "NEXT-RUNTIME-STEPS.md") {
   $checks += Test-TextPattern "runtime steps manual exposure diagnostic only" $nextRuntimeSteps 'Manual diagnostic equivalent only:[\s\S]*includeExposureOnce[\s\S]*exposure once -> 38-exposure-once\.txt[\s\S]*capture-runtime-evidence\.ps1[\s\S]*-IncludeExposureOnce' "Runtime steps do not present manual exposure:once commands as profile-passing evidence."
 }
 
-if (Test-Path -LiteralPath "docs/m21-runtime-evidence-queries.md") {
-  $m21Queries = Read-RequiredText "docs/m21-runtime-evidence-queries.md"
+if (Test-Path -LiteralPath "docs/runtime-evidence-queries.md") {
+  $m21Queries = Read-RequiredText "docs/runtime-evidence-queries.md"
 
   $checks += Test-TextPattern "m21 tee object manifest caveat" $m21Queries 'Tee-Object commands below[\s\S]*do not replace the manifest-backed capture[\s\S]*RequireSend[\s\S]*RequireExposureOnce' "M21 manual commands are marked as diagnostic context, not manifest-backed profile evidence."
 }
 
-if (Test-Path -LiteralPath "docs/m37-evidence-pack-audit.md") {
-  $m37EvidenceAudit = Read-RequiredText "docs/m37-evidence-pack-audit.md"
+if (Test-Path -LiteralPath "docs/evidence-pack-audit.md") {
+  $m37EvidenceAudit = Read-RequiredText "docs/evidence-pack-audit.md"
 
   $checks += Test-TextPattern "m37 require send manifest flag doc" $m37EvidenceAudit 'With `-RequireSend`:[\s\S]*includeSend: true[\s\S]*plan once[\s\S]*sender state before send[\s\S]*send once' "M37 documents send manifest flag and step requirements."
 }
@@ -527,8 +527,8 @@ if (Test-Path -LiteralPath "docs/m77-callback-smoke-audit.md") {
   $checks += Test-TextPattern "m77 manual exposure diagnostic caveat" $m77CallbackSmoke 'manual `npm run exposure:once` capture can help diagnose failures[\s\S]*does not create the manifest flag or required manifest step records' "M77 no longer treats manual exposure:once output as profile-passing evidence."
 }
 
-if (Test-Path -LiteralPath "docs/m38-mvp-readiness-snapshot.md") {
-  $m38Snapshot = Read-RequiredText "docs/m38-mvp-readiness-snapshot.md"
+if (Test-Path -LiteralPath "docs/mvp-readiness-snapshot.md") {
+  $m38Snapshot = Read-RequiredText "docs/mvp-readiness-snapshot.md"
 
   $checks += Test-TextPattern "m38 blocker refresh guidance" $m38Snapshot 'update-runtime-blockers\.ps1' "M38 routes operators through the blocker refresh command."
   $checks += Test-TextPattern "m38 no clear blocker wording" $m38Snapshot 'refresh RUNTIME-BLOCKERS\.md' "M38 uses refresh wording for blocker clearance."

@@ -1,10 +1,10 @@
 # Database Schema
 
-Status: reference — `prisma/schema.prisma` is authoritative
+Status: active — reference; `prisma/schema.prisma` is authoritative
 
 ## Approved Target Extension
 
-Status: approved, not implemented
+Status: draft — approved, not implemented
 
 현재 Prisma는 아래 target extension을 아직 반영하지 않는다. 실제 migration은 additive expand/contract 방식으로 진행한다.
 

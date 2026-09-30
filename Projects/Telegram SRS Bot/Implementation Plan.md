@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: post-pilot revision phase
+Status: active — post-pilot revision phase
 
 ## Objective
 
@@ -68,10 +68,12 @@ Exit: technical continuity passed; M6 remains incomplete and the final decision 
 
 ### Phase 6 — Product Revision (current)
 
-- verify both Telegram card-flow fixes
-- resolve the historical 50% Review-start criterion
+- accept both Telegram card-flow fixes on a real client; they are code-complete and automated-verified (2026-09-28: build clean, 186/186 tests), so this is user-visible acceptance, not implementation
+- resolve the historical Review-start criterion; first fix its denominator (per-batch M20 gate vs per-day Event Tracking Spec/`simulation.ts`), noting the value only gates the simulation `mvpReady` boolean and has no runtime effect
 - clarify Review-flow comprehension and finish local evidence deletion scope
 - require a new dated gate before another pilot
+
+See [M6 Remaining Work Context](../../docs/m6-remaining-work-context-2026-09-28.md).
 
 ## Out Of Scope For v0.1
 

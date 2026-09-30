@@ -1,5 +1,7 @@
 # M21 Runtime Evidence Queries
 
+원 작업 ID: M21
+
 Status: active — Linux/Bash
 
 ## Goal
@@ -49,7 +51,7 @@ The initializer writes commit metadata, git status, diagnostics output, and a ch
 
 ## Runtime Gate Commands
 
-For a wrapper that captures the repeatable command outputs below, use [M36 Runtime Evidence Capture](./m36-runtime-evidence-capture.md).
+For a wrapper that captures the repeatable command outputs below, use [M36 Runtime Evidence Capture](./runtime-evidence-capture.md).
 
 After M82, profile-passing M37 evidence for send or exposure-once paths must come from `capture-runtime-evidence.sh` so `runtime-capture-manifest.json` records the matching `includeSend` or `includeExposureOnce` flag and non-skipped zero-exit step records. The tee commands below are useful for manual diagnosis and SQL context, but they do not replace the manifest-backed capture when `--require-send`, `--require-exposure-once`, `pre-m42`, `pre-m20`, or `exposure-callback` is used.
 
@@ -143,7 +145,7 @@ The M36 capture wrapper uses this no-conflict numbering for opt-in send capture:
 - `12-sender-state-before-send.txt`
 - `13-send-once.txt`
 
-Recurring scheduling is not part of this evidence pack. Use [M33 Scheduler Readiness Decision](./m33-scheduler-readiness-decision.md) before enabling any recurring trigger.
+Recurring scheduling is not part of this evidence pack. Use [M33 Scheduler Readiness Decision](./scheduler-readiness-decision.md) before enabling any recurring trigger.
 
 Optional combined run:
 
@@ -354,7 +356,7 @@ psql "$PSQL_DATABASE_URL" -c "select user_id, learning_date, target_count, expos
 
 ## Final Decision Inputs
 
-Before submitting the evidence pack for M18/M20 review, run [M37 Evidence Pack Audit](./m37-evidence-pack-audit.md).
+Before submitting the evidence pack for M18/M20 review, run [M37 Evidence Pack Audit](./evidence-pack-audit.md).
 
 Before the pilot:
 

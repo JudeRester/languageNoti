@@ -260,13 +260,13 @@ Use `NEXT-STEPS.md` in this evidence folder for the local operator command card.
 ## References
 
 - docs/m23-local-runtime-bootstrap.md
-- docs/m21-runtime-evidence-queries.md
-- docs/m36-runtime-evidence-capture.md
-- docs/m37-evidence-pack-audit.md
-- docs/m42-pre-m20-operator-decision-matrix.md
-- docs/m44-operator-stop-drill.md
-- docs/m45-sender-recovery-note.md
-- docs/m46-pilot-daily-evidence.md
+- docs/runtime-evidence-queries.md
+- docs/runtime-evidence-capture.md
+- docs/evidence-pack-audit.md
+- docs/operator-decision-matrix.md
+- docs/operator-stop-drill.md
+- docs/sender-recovery-note.md
+- docs/pilot-daily-evidence.md
 - docs/m47-evidence-audit-profiles.md
 - docs/m48-audit-profile-discovery.md
 - docs/m49-evidence-next-steps-card.md
@@ -275,9 +275,9 @@ Use `NEXT-STEPS.md` in this evidence folder for the local operator command card.
 - docs/m53-capture-manifest-on-failure.md
 - docs/m54-unrecorded-stop-rule-sync.md
 - docs/m55-review-cta-opened-gate.md
-- docs/m18-mvp-smoke-checklist.md
-- docs/m20-pilot-readiness-gate.md
-- docs/m6-pilot-runbook.md
+- docs/mvp-smoke-checklist.md
+- docs/pilot-readiness-gate.md
+- docs/pilot-runbook.md
 - NEXT-RUNTIME-STEPS.md
 - Projects/Telegram SRS Bot/Verification Gates.md
 "@
@@ -555,7 +555,7 @@ $dataNotice = @"
 
 Status: NOT SENT
 
-Use the notice text from docs/m20-pilot-readiness-gate.md before the first real pilot send.
+Use the notice text from docs/pilot-readiness-gate.md before the first real pilot send.
 
 ## Record
 
@@ -581,7 +581,7 @@ $stopDrill = @"
 
 Status: NOT RUN
 
-Use docs/m44-operator-stop-drill.md.
+Use docs/operator-stop-drill.md.
 
 ## Trigger
 
@@ -640,7 +640,7 @@ $senderRecoveryNote = @"
 
 Status: NOT NEEDED
 
-Use docs/m45-sender-recovery-note.md if a sender risk is found.
+Use docs/sender-recovery-note.md if a sender risk is found.
 
 This note is not required for a clean evidence run. Fill it when M34, M37, M42, M44, or runtime evidence shows stale sending, failed, blocked, rate-limited, network, unknown, or duplicate-send risk.
 
@@ -705,7 +705,7 @@ $dailyPilotLog = @"
 
 Status: NOT STARTED
 
-Use docs/m46-pilot-daily-evidence.md after M20 is go.
+Use docs/pilot-daily-evidence.md after M20 is go.
 
 Fill one section per pilot local date. If the pilot stops early, mark remaining days as stopped and explain why.
 
@@ -864,7 +864,7 @@ $finalMetrics = @"
 
 Status: NOT STARTED
 
-Use docs/m46-pilot-daily-evidence.md after the 7-day pilot.
+Use docs/pilot-daily-evidence.md after the 7-day pilot.
 
 ## Inputs
 
@@ -931,7 +931,7 @@ Status: NOT REVIEWED
 
 Use this after M37 evidence audit passes and before finalizing M20.
 
-Source template: docs/m42-pre-m20-operator-decision-matrix.md
+Source template: docs/operator-decision-matrix.md
 
 ## Inputs
 

@@ -1,5 +1,7 @@
 # M33 Scheduler Readiness Decision
 
+원 작업 ID: M33
+
 Status: historical acceptance completed for the 2026-08-27 one-user `Asia/Seoul` coordinator; broader recurring scheduling remains no-go
 
 ## Goal
@@ -104,11 +106,11 @@ Do not enable recurring scheduling if any item is true:
 Current policy for v0.1 pilot:
 
 - Treat stale `sending` batches as a stop condition, not as an automatic retry target.
-- If stale `sending` appears during pilot verification, run [M44 Operator Stop Drill](./m44-operator-stop-drill.md) before deciding on any manual recovery.
+- If stale `sending` appears during pilot verification, run [M44 Operator Stop Drill](./operator-stop-drill.md) before deciding on any manual recovery.
 - Do not reset a `sending` batch to `scheduled` without operator review.
 - Before any manual recovery, inspect Telegram evidence for the batch's `telegram_message_id`, user-visible message, and DB `sent_at`.
 - If Telegram delivery is confirmed but DB is still `sending`, prefer a manual DB correction with evidence rather than resending.
-- If Telegram delivery is not confirmed, write [M45 Sender Recovery Note](./m45-sender-recovery-note.md) before deciding whether to mark `failed` or reschedule.
+- If Telegram delivery is not confirmed, write [M45 Sender Recovery Note](./sender-recovery-note.md) before deciding whether to mark `failed` or reschedule.
 
 Future implementation may add:
 
