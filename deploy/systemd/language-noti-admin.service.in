@@ -1,0 +1,26 @@
+[Unit]
+Description=Language Noti admin page (allowlist management and monitoring)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO_ROOT@
+Environment=LANGUAGE_NOTI_ENV_FILE=@REPO_ROOT@/.env
+ExecStart=/usr/bin/bash @REPO_ROOT@/scripts/run-admin-service.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+# This unit starts the admin HTTP server only. It contains no planner or sender
+# command and does not start the Telegram bot. Access control comes from
+# ADMIN_TOKEN plus the ADMIN_ALLOWED_CIDRS network allowlist in the env file.
+
+[Install]
+WantedBy=default.target

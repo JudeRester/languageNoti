@@ -98,6 +98,11 @@ enum ReviewResponsePhase {
   advanced
 }
 
+enum CommandAttemptOutcome {
+  allowed
+  refused
+}
+
 model User {
   id             String               @id @default(cuid())
   telegramUserId String               @unique @map("telegram_user_id") @db.VarChar(64)
@@ -493,6 +498,41 @@ model CorpusGloss {
   @@unique([senseId, language, text])
   @@index([language, reviewStatus])
   @@map("corpus_glosses")
+}
+
+model AllowedTelegramUser {
+  id             String   @id @default(cuid())
+  telegramUserId String   @unique @map("telegram_user_id") @db.VarChar(64)
+  note           String?  @db.VarChar(255)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("allowed_telegram_users")
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  username     String    @unique @db.VarChar(64)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("admin_users")
+}
+
+model TelegramCommandAttempt {
+  id             String                @id @default(cuid())
+  telegramUserId String                @map("telegram_user_id") @db.VarChar(64)
+  username       String?               @db.VarChar(255)
+  firstName      String?               @map("first_name") @db.VarChar(255)
+  command        String                @db.VarChar(64)
+  outcome        CommandAttemptOutcome
+  occurredAt     DateTime              @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  @@index([telegramUserId])
+  @@index([occurredAt])
+  @@map("telegram_command_attempts")
 }
 
 model CorpusExample {

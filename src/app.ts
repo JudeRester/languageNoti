@@ -1,4 +1,6 @@
 import { setDefaultAutoSelectFamily } from "node:net";
+import { PrismaAllowlistRepository } from "./admin/prisma-allowlist-repository.js";
+import { PrismaCommandAttemptRepository } from "./admin/prisma-command-attempt-repository.js";
 import { CommandService } from "./bot/command-service.js";
 import { createBot } from "./bot/grammy-bot.js";
 import type { AppEnv } from "./config/env.js";
@@ -23,13 +25,26 @@ export function createApp(env: AppEnv) {
   const exposureSender = new PrismaExposureSenderRepository(prisma);
   const exposureReviewSource = new PrismaExposureReviewSource(prisma);
   const reviewRepository = new PrismaReviewRepository(prisma);
+  const allowlistRepository = new PrismaAllowlistRepository(prisma);
+  const commandAttemptRepository = new PrismaCommandAttemptRepository(prisma);
   const reviewService = new ReviewService({ repository: reviewRepository, now: () => new Date() });
   const commands = new CommandService({
     users,
     vocabulary,
     ...(env.multilingualProfilesEnabled ? { languages: users } : {}),
   });
-  const bot = createBot(env.telegramBotToken, commands, reviewService, exposureReviewSource, reviewRepository);
+  const bot = createBot(
+    env.telegramBotToken,
+    commands,
+    reviewService,
+    exposureReviewSource,
+    reviewRepository,
+    {
+      envAllowedTelegramUserIds: env.allowedTelegramUserIds,
+      source: allowlistRepository,
+      commandAttempts: commandAttemptRepository,
+    },
+  );
   const dailyPlanner = new DailyExposurePlannerRunner({
     prisma,
     repository: exposurePlanner,
@@ -46,6 +61,8 @@ export function createApp(env: AppEnv) {
   return {
     bot,
     commands,
+    allowlistRepository,
+    commandAttemptRepository,
     dailyPlanner,
     exposurePlanner,
     exposureReviewSource,
