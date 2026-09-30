@@ -1,8 +1,8 @@
 # Next Runtime Steps
 
-Status: current — post-pilot closure; 2026-08-27 through 2026-09-02 run closed revise
+Status: current — production scheduler active for allowlisted users; M6 product acceptance remains incomplete
 
-Last verified: 2026-09-07 UTC on Linux/Bash, PostgreSQL 16, live DB aggregates, sender state, and systemd user units. UX code fixes re-verified 2026-09-28 (build + 186/186 tests).
+Last verified: 2026-10-01 KST on Linux/Bash, PostgreSQL 16, live DB state, and systemd user units. Production scheduler code passed TypeScript build, 360/360 tests, static audit, rendered-unit verification, and live idempotency checks.
 
 The seven-day one-user run completed at the runtime level. Final feedback reported low pressure and a preference for three notifications per day, but identified read-only card disappearance and Review source-card meaning exposure. The two UX fixes plus the fail-closed Review card replacement are now **code-complete and automated-verified** (2026-09-28: `tsc --noEmit` clean, `vitest run` 186/186). M6 remains incomplete because those fixes still need **user-visible acceptance** on a real Telegram client and the historical 50% Review-start criterion is not yet resolved. No new pilot or public rollout is authorized. See [M6 Remaining Work — Detailed Context (2026-09-28)](./docs/m6-remaining-work-context-2026-09-28.md).
 
@@ -16,9 +16,11 @@ Docker remains optional. Use the configured PostgreSQL database through DATABASE
 - Safety: zero failed/skipped boundary batches, duplicate sends/answers, window violations, max-pings violations, carryover, or backlog.
 - Pilot user data: deleted; no active profile or custom vocabulary remains.
 - Pilot coordinator: timer disabled and inactive after the fixed end boundary.
-- Telegram polling: enabled and active since 2026-09-28; it serves commands and callbacks only and installs no planner or sender timer.
-- Sender state: zero risks at final verification.
-- Host boundary: Linger=no; this did not invalidate the completed run but remains unresolved for future logout/reboot-independent operation.
+- Telegram polling: enabled and active; it serves commands and callbacks only.
+- Production scheduler: `language-noti-scheduler.timer` enabled and active since 2026-10-01, invoking user-local planning and due-batch sending one minute after each completed run.
+- Activation result: two users planned, three future batches and 15 items created, zero immediate sends, and repeated ticks created zero duplicates.
+- Sender state: zero stale, failed, due, duplicate, or policy-violation risks immediately before activation.
+- Host boundary: `Linger=no`; the timer runs while the user manager is active, but logout/reboot-independent startup requires the root command `loginctl enable-linger jude`.
 
 See [Pilot Run Closure — 2026-08-27](./docs/pilot-run-closure-2026-08-27.md) for the redacted result and evidence hashes.
 
@@ -69,10 +71,13 @@ These commands are diagnostic and do not plan or send:
     systemctl --user is-active language-noti-bot.service
     systemctl --user is-enabled language-noti-pilot.timer
     systemctl --user is-active language-noti-pilot.timer
+    systemctl --user is-enabled language-noti-scheduler.timer
+    systemctl --user is-active language-noti-scheduler.timer
+    systemctl --user list-timers language-noti-scheduler.timer
 
-Expected: database ready, preflight pass, sender risk zero, bot service active (commands/callbacks only), and the pilot timer disabled/inactive.
+Expected: database ready, preflight pass, sender risk zero, bot service active, historical pilot timer disabled/inactive, and production scheduler enabled/active.
 
-Do not run plan:once, send:once, exposure:once, or reinstall/re-enable the pilot timer without a new dated authorization.
+Do not manually run `plan:once`, `send:once`, or `exposure:once` while the production timer is active. Use the documented timer stop procedure before manual scheduler work.
 
 ## 4. Evidence And Decision Boundary
 
@@ -103,7 +108,7 @@ A future run requires a new boundary and decision. Before activation:
 - create a fresh evidence folder and do not mix prior-run metrics;
 - preserve the fail-closed, one-due-batch, no-automatic-retry safety contract unless separately redesigned and reviewed.
 
-General multi-user, arbitrary-timezone scheduling remains outside the completed M33 exception.
+The production coordinator covers current allowlisted users with arbitrary stored IANA timezones. Unrestricted public signup, timezone self-service, and downtime catch-up remain outside the current release boundary.
 
 ## References
 
@@ -114,3 +119,4 @@ General multi-user, arbitrary-timezone scheduling remains outside the completed 
 - [M46 Pilot Daily Evidence](./docs/pilot-daily-evidence.md)
 - [System Flow and Architecture](./docs/system-flow-and-architecture.md)
 - [User-Local Planning and Timezone Policy](./docs/timezone-planning-policy.md)
+- [Production Exposure Scheduler](./docs/production-scheduler.md)
