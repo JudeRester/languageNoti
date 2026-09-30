@@ -121,3 +121,74 @@ redact_file() {
     VALUE_TO_REDACT="$value" perl -0pi -e 's/\Q$ENV{VALUE_TO_REDACT}\E/[REDACTED]/g' "$path"
   done
 }
+
+# ripgrep compatibility shim
+#
+# The install, precheck, and audit scripts were written against ripgrep (`rg`).
+# When `rg` is absent, every `if rg -q ...` condition evaluates false instead of
+# erroring. That silently bypassed the install-time forbidden-send-path guard in
+# install-bot-service.sh and made static-contract-audit.sh report every contract
+# check as a false "mismatch". This shim maps the flags those scripts actually
+# use onto POSIX `grep -E` so the checks keep their intended meaning.
+#
+# Only defined when the real ripgrep is unavailable; a present `rg` always wins.
+if ! command -v rg >/dev/null 2>&1; then
+  rg() {
+    local -a opts=()
+    local -a files=()
+    local pattern=""
+    local have_pattern=false
+    local end_of_opts=false
+    local arg
+
+    while (($# > 0)); do
+      arg="$1"
+      shift
+      if [[ "$end_of_opts" == false ]]; then
+        case "$arg" in
+          --)
+            end_of_opts=true
+            continue
+            ;;
+          -q | --quiet)
+            opts+=(-q)
+            continue
+            ;;
+          -c | --count)
+            opts+=(-c)
+            continue
+            ;;
+          -n | --line-number)
+            opts+=(-n)
+            continue
+            ;;
+          -i | --ignore-case)
+            opts+=(-i)
+            continue
+            ;;
+          -l | --files-with-matches)
+            opts+=(-l)
+            continue
+            ;;
+          -*)
+            # Ignore ripgrep-only flags that have no bearing on these checks.
+            continue
+            ;;
+        esac
+      fi
+
+      if [[ "$have_pattern" == false ]]; then
+        pattern="$arg"
+        have_pattern=true
+      else
+        files+=("$arg")
+      fi
+    done
+
+    # ripgrep accepts \xHH escapes in patterns; grep -E does not. Translate the
+    # backtick escape used by the documentation audits.
+    pattern="${pattern//\\x60/\`}"
+
+    grep -E ${opts[@]+"${opts[@]}"} -- "$pattern" ${files[@]+"${files[@]}"}
+  }
+fi
