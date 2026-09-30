@@ -16,6 +16,7 @@ import {
 describe("resolveUnit", () => {
   it("accepts a unit on the fixed allowlist", () => {
     expect(resolveUnit("language-noti-pilot.service")).toBe("language-noti-pilot.service");
+    expect(resolveUnit("language-noti-scheduler.service")).toBe("language-noti-scheduler.service");
   });
 
   it("falls back to the bot service for unknown values", () => {
@@ -40,10 +41,12 @@ describe("readable unit metadata (presentation only)", () => {
     }
   });
 
-  it("marks the pilot coordinator as historical and the bot as live", () => {
+  it("marks the pilot coordinator as historical and live units as current", () => {
     expect(READABLE_UNIT_INFO["language-noti-pilot.service"].historical).toBe(true);
     expect(READABLE_UNIT_INFO["language-noti-bot.service"].historical).toBe(false);
+    expect(READABLE_UNIT_INFO["language-noti-scheduler.service"].historical).toBe(false);
     expect(describeUnit("language-noti-bot.service").label).toContain("live");
+    expect(describeUnit("language-noti-scheduler.service").label).toContain("live");
   });
 
   it("does not affect the access decision — resolveUnit still rejects off-allowlist values", () => {

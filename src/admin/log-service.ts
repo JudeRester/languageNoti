@@ -7,6 +7,7 @@ import { execFile } from "node:child_process";
  */
 export const READABLE_UNITS = [
   "language-noti-bot.service",
+  "language-noti-scheduler.service",
   "language-noti-pilot.service",
 ] as const;
 
@@ -31,6 +32,12 @@ export const READABLE_UNIT_INFO: Record<ReadableUnit, ReadableUnitInfo> = {
     unit: "language-noti-bot.service",
     label: "Telegram bot (live activity)",
     purpose: "The polling bot that answers commands and callbacks. Look here for live activity.",
+    historical: false,
+  },
+  "language-noti-scheduler.service": {
+    unit: "language-noti-scheduler.service",
+    label: "Exposure scheduler (live activity)",
+    purpose: "The recurring planner and sender coordinator. Look here for automatic exposure activity and failures.",
     historical: false,
   },
   "language-noti-pilot.service": {
