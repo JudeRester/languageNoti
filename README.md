@@ -11,22 +11,22 @@ Telegram 알림으로 단어를 노출하고, 사용자가 원할 때만 짧은 
 
 ## Current Position
 
-Last verified: 2026-09-07 UTC against the live PostgreSQL data, systemd units, sender risk, and Git state; UX code fixes re-verified 2026-09-28 (build + 186/186 tests)
+Last verified: 2026-10-01 KST against the live PostgreSQL data, systemd user units, network listeners, linger state, and Git state. The latest full automated run passed 360 tests.
 
 | Track | Status |
 | --- | --- |
 | Product implementation | M0-M5 and technical slices M7-M13 implemented |
 | Release milestone | M6 runtime continuity passed; product acceptance remains incomplete |
 | MVP functional gates | Gates A-G passed |
-| Automated verification | 2026-09-28 build passed; 186/186 tests passed; static audit 0 failures/0 warnings (restored — see tooling note); pilot systemd units verified |
-| Database | PostgreSQL 16.14, six migrations applied, preflight `ok: true` |
+| Automated verification | latest scheduler activation validation passed build, static audit, and 360/360 tests |
+| Database | PostgreSQL 16.14 on loopback, 11 migrations applied, 2 active users |
 | Multilingual foundation | D-01-D-08 implemented; synthetic de-ko canary passed |
 | Corpus | 24 lexemes/30 senses imported as immutable `shadow`; user display blocked |
 | Runtime evidence | clean same-commit plan/send/exposure/callback pack; all required audits pass |
-| Release decision | 2026-08-27–09-02 run closed revise; no new pilot or public rollout authorized |
-| Recurring scheduler | narrow M33 coordinator validated for the completed fixed run only; general scheduling remains unapproved |
+| Release decision | historical pilot closed revise; current operation is limited to explicitly allowlisted users |
+| Recurring scheduler | production user timer enabled/active; runs planner then sender every minute for each user local timezone |
 | Pilot execution | 7/7 dates, 26/26 batches, 84 exposures, 66 opens, 12 Review answers, zero safety violations |
-| Operator control | bot polling enabled/active since 2026-09-28 (commands and callbacks only); no planner/sender timer installed; pilot timer disabled/inactive; `Linger=no` remains a future unattended-runtime risk |
+| Operator control | bot, admin, and production scheduler user units enabled/active; pilot timer disabled; `Linger=no` still blocks guaranteed logout/reboot continuity |
 
 The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomplete evidence and are not combined with the completed boundary. The final run proved seven-day technical continuity with an overlap-safe, fail-closed coordinator. Final feedback reported an acceptable experience and pressure 1/5, preferred three pings/day, and identified two Telegram UX defects: the read-only card disappeared, and Review left source meanings visible. Review started for 4/26 batches (15.4%); the two UX fixes plus fail-closed Review card replacement are now code-complete and automated-verified (2026-09-28: build clean, 186/186 tests), but still need user-visible acceptance on a real client, and the success threshold remains unresolved, so the post-pilot decision stays revise. See [Pilot Run Closure — 2026-08-27](./docs/pilot-run-closure-2026-08-27.md) and [M6 Remaining Work — Detailed Context (2026-09-28)](./docs/m6-remaining-work-context-2026-09-28.md).
 
@@ -34,13 +34,14 @@ The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomple
 
 | Question | Document |
 | --- | --- |
-| What is the current status? | [MVP Readiness Snapshot](./docs/mvp-readiness-snapshot.md) |
+| What is the product acceptance status? | [MVP Readiness Snapshot](./docs/mvp-readiness-snapshot.md) |
 | What does each milestone mean? | [MVP Milestones](./Projects/Telegram%20SRS%20Bot/MVP%20Milestones.md) |
 | What must pass? | [Verification Gates](./Projects/Telegram%20SRS%20Bot/Verification%20Gates.md) |
 | What command should run next? | [Next Runtime Steps](./NEXT-RUNTIME-STEPS.md) |
 | How are documents organized? | [Documentation Index](./docs/README.md) |
 | What runtime is canonical? | [Linux Runtime Standard](./docs/linux-runtime-standard.md) |
 | How does the current system work? | [System Flow and Architecture](./docs/system-flow-and-architecture.md) |
+| What is the current live architecture decision? | [Architecture Review - 2026-10-01](./docs/architecture-review-2026-10-01.md) |
 | What defines “day” across timezones? | [User-Local Planning and Timezone Policy](./docs/timezone-planning-policy.md) |
 | What changed in the multilingual rollout? | [Multilingual Rollout Record](./docs/multilingual-rollout-2026-07-20.md) |
 
@@ -152,7 +153,7 @@ ALLOWED_TELEGRAM_USER_IDS="111111111"
 
 ## Admin Page
 
-A localhost-only admin page manages the allowlist and shows service health. It runs as a separate opt-in process and installs no planner or sender.
+An admin page manages the allowlist and shows service health. It runs as a separate process and installs no planner or sender. It binds to loopback by default; the current LAN deployment requires the protected proxy/firewall boundary documented in the admin runbook.
 
 ```bash
 export ADMIN_TOKEN="$(openssl rand -base64 36)"   # 32+ characters required
@@ -168,9 +169,9 @@ It refuses to start without a 32+ character `ADMIN_TOKEN`, binds to `127.0.0.1` 
 - Use a clean commit for passing evidence.
 - Stop before sending if preflight, migration, build, tests, or sender-state checks fail.
 - Stop after any `sent_unrecorded` or `failed_unrecorded` result.
-- Operate only within the accepted M20 scope: one `Asia/Seoul` user, explicit local-time planning/sending, and daily evidence.
+- Verify every active user IANA timezone, local delivery window, and sender state before policy changes.
 - Treat `/pause` and `/resume` as persistent user opt-out/opt-in controls, not a daily operator ritual; pause on user request or a stop condition.
-- Do not reactivate the completed pilot timer or authorize broader recurring scheduling without a new dated decision.
+- Do not reactivate the completed pilot timer; production recurring scheduling belongs only to `language-noti-scheduler.timer`.
 
 ## Stack
 

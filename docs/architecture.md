@@ -13,7 +13,7 @@
 
 ## 한 줄 요약
 
-포트-어댑터(ports & adapters) 구조다. 순수 도메인 로직과 PostgreSQL 접근이 **좁은 repository 인터페이스**로 분리되어 있고, 같은 포트에 Prisma 어댑터와 in-memory 어댑터가 각각 붙는다. 그래서 186개 테스트가 DB 없이 돈다.
+포트-어댑터(ports & adapters) 구조다. 순수 도메인 로직과 PostgreSQL 접근이 **좁은 repository 인터페이스**로 분리되어 있고, 같은 포트에 Prisma 어댑터와 in-memory 어댑터가 각각 붙는다. 그래서 현재 360개 테스트가 DB 없이 돈다.
 
 ## 모듈 지도
 
@@ -165,7 +165,7 @@ in-memory 어댑터를 **둘 다** 갱신해야 한다(안 하면 타입 오류�
 
 ## 테스트 전략
 
-`tests/`는 `src/` 모듈 구조를 그대로 따른다. 186개 테스트가 실제 PostgreSQL·Telegram
+`tests/`는 `src/` 모듈 구조를 그대로 따른다. 현재 360개 테스트가 실제 PostgreSQL·Telegram
 없이 도는 이유는 in-memory 어댑터와 순수 함수 분리 덕분이다.
 
 `tests/repositories/prisma-*.test.ts`처럼 이름에 prisma가 있는 테스트도 실제 DB에

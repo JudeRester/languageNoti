@@ -1,8 +1,8 @@
 # System Flow and Architecture
 
-Status: current
+Status: current flow; runtime snapshot refreshed 2026-10-01
 
-Last verified: 2026-09-28 UTC
+Last verified: 2026-10-01 KST. See [Architecture Review - 2026-10-01](./architecture-review-2026-10-01.md) for findings and priorities.
 
 이 문서는 현재 구현된 Telegram 학습 흐름, 런타임 구성, PostgreSQL 데이터 경계를 한눈에 설명한다. 코드 모듈 구조와 확장 지점은 [제품 아키텍처 (코드 구조)](./architecture.md), 스택 선택 근거는 [Technical Architecture](../Projects/Telegram%20SRS%20Bot/Technical%20Architecture.md)를 본다. 제품 준비 상태는 [MVP Readiness Snapshot](./mvp-readiness-snapshot.md), 실제 운영 명령은 [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)이 우선한다.
 
@@ -10,18 +10,15 @@ Last verified: 2026-09-28 UTC
 
 | Item | Current state |
 | --- | --- |
-| Runtime | Ubuntu/Linux, Bash, Node.js 22 |
-| Application | `language-noti-bot.service` enabled/active since 2026-09-28 (command and callback polling only) |
-| Database | host PostgreSQL 16; Docker optional; preflight `ok: true`, six migrations applied |
-| Scheduling | no planner/sender timer installed; pilot coordinator timer disabled/inactive; broader recurring scheduling no-go |
-| Release gate | run closed `revise`; technical continuity passed, M6 product acceptance incomplete |
-| User | pilot user deleted; no new pilot authorized |
-| Pilot policy | Day 1 used 16:00-21:00 and 2 pings; Days 2-7 used 09:00-21:00 and 4 pings |
-| Active profile | none; user-owned profile and vocabulary rows deleted |
-| Closed pilot result | 7/7 dates, 26/26 batches, 84 exposures, 66 opens, 12 Review answers, zero safety violations |
-| Closed restart boundary | 2026-08-19–25: one represented six-item send date; six dates lack evidence |
-| Pre-gate exposure | 2026-07-22: one six-item send, six opens, three Review answers |
-| Reconciled batch | one undelivered prior-date batch marked `skipped(expired_learning_date)` |
+| Runtime | Ubuntu/Linux, Bash, Node.js 22.23.1 through Jude's NVM; systemd user manager |
+| Application | bot and admin user services enabled/active; production scheduler user timer enabled/active |
+| Database | host PostgreSQL 16.14 on loopback; 11 migrations applied; 2 active users |
+| Scheduling | production planner/sender timer runs every minute; pilot coordinator remains disabled/inactive |
+| Session boundary | `Linger=no` at review time; enable and verify linger for unattended logout/reboot operation |
+| Network boundary | PostgreSQL loopback-only; admin listens on `0.0.0.0:8787` with LAN allowlist and requires proxy/firewall review |
+| Source recovery | local master is five commits ahead of origin/master |
+| Product acceptance | historical pilot closed `revise`; current operation is limited to explicitly allowlisted users |
+| Access control | 2 DB allowlist entries; no environment break-glass ID configured at review time |
 | German corpus | immutable `shadow` release; no automatic vocabulary registration |
 
 The snapshot is diagnostic evidence, not a permanent configuration contract. Recheck the live database before operating.
@@ -76,8 +73,8 @@ flowchart LR
         API[Telegram Bot API]
     end
         UNIT[systemd user service<br/>polling only]
-        TIMER[systemd user timer<br/>completed run: inactive]
-        COORD[Completed pilot coordinator<br/>scope/risk/overlap guards]
+        TIMER[systemd user timer<br/>production: active]
+        COORD[Production scheduler runner<br/>overlap and failure guards]
 
     subgraph Runtime["languageNoti Node.js runtime"]
         BOT[Grammy bot<br/>long polling]
@@ -142,7 +139,10 @@ flowchart LR
     IMPORT --> CORPUS
 ```
 
-There is no in-process cron loop. When enabled, the bot handles Telegram updates continuously. Manual one-shot jobs remain available for diagnostics or a separately authorized run; the fixed pilot used the external systemd timer and coordinator, which are now inactive.
+There is no in-process cron loop. The bot handles Telegram updates continuously,
+and the active external systemd user timer runs the production planner and sender.
+Manual one-shot jobs remain available for diagnostics. The historical pilot timer
+is separate and remains disabled.
 
 ## User-Local Time Model
 
@@ -162,7 +162,14 @@ flowchart LR
 
 The system does not use a country-wide or server-wide “start of day.” The planner derives a local date independently for each user and captures one planning instant. It builds the user's canonical configured slots, excludes slots at or before that instant, and plans only the remaining future slots without moving or renumbering them. Capacity and carryover are recalculated from those remaining slots. The sender then rechecks the local date and current local window at claim time.
 
-There is no fixed 09:00 planning cutoff. The pilot.s Day 1 window snapshot was `16:00-21:00`; any configured window is a user setting, not a global operating rule. A same-day run is valid whenever at least one canonical slot remains strictly in the future; if none remains, the date is recorded as time-exhausted and no catch-up batch is created. Multi-timezone recurring automation, DST/timezone-change handling, and late sender execution remain pending under M33. See [User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
+There is no fixed 09:00 planning cutoff. Any configured window is a user setting,
+not a global operating rule. A same-day run is valid whenever at least one
+canonical slot remains strictly in the future; if none remains, the date is
+recorded as time-exhausted and no catch-up batch is created. Production scheduling
+currently applies each active user stored IANA timezone, including Seoul and
+Mexico City. A timezone or policy change does not rewrite already planned batches;
+inspect them before changing an active user. See
+[User-Local Planning and Timezone Policy](./timezone-planning-policy.md).
 
 ## Learning and Corpus Data Boundaries
 

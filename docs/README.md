@@ -8,12 +8,13 @@ Status: active
 
 충돌할 때 아래 순서로 판단한다.
 
-1. [MVP Readiness Snapshot](./mvp-readiness-snapshot.md) — 현재 상태와 다음 차단 요소
-2. [MVP Milestones](../Projects/Telegram%20SRS%20Bot/MVP%20Milestones.md) — 제품 단계 정의
-3. [Verification Gates](../Projects/Telegram%20SRS%20Bot/Verification%20Gates.md) — pass/no-go 기준
-4. [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md) — 현재 운영 명령
-5. [Linux Runtime Standard](./linux-runtime-standard.md) — 환경 기준
-6. 제품 명세와 역사적 구현 기록
+1. [Architecture Review - 2026-10-01](./architecture-review-2026-10-01.md) — 현재 라이브 런타임과 운영 결정
+2. [MVP Readiness Snapshot](./mvp-readiness-snapshot.md) — 제품 수락 상태와 파일럿 근거
+3. [MVP Milestones](../Projects/Telegram%20SRS%20Bot/MVP%20Milestones.md) — 제품 단계 정의
+4. [Verification Gates](../Projects/Telegram%20SRS%20Bot/Verification%20Gates.md) — pass/no-go 기준
+5. [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md) — 현재 운영 명령
+6. [Linux Runtime Standard](./linux-runtime-standard.md) — 환경 기준
+7. 제품 명세와 역사적 구현 기록
 
 ## Architecture
 
@@ -22,6 +23,7 @@ Status: active
 - [제품 아키텍처 (코드 구조)](./architecture.md) — 모듈 지도, 의존 방향, 포트-어댑터, 확장 지점
 - [Technical Architecture](../Projects/Telegram%20SRS%20Bot/Technical%20Architecture.md) — 스택 선택 근거와 대안
 - [System Flow and Architecture](./system-flow-and-architecture.md) — 런타임 스냅샷과 흐름도
+- [Architecture Review - 2026-10-01](./architecture-review-2026-10-01.md) - live runtime findings and priorities
 
 ## Active Operator Documents
 
@@ -30,6 +32,7 @@ Status: active
 - [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)
 - [Telegram Bot Polling Service](./bot-polling-service.md)
 - [Production Exposure Scheduler](./production-scheduler.md)
+- [systemd User Service Linger Operations Guide](./user-service-linger-runbook.md)
 - [Admin 페이지 (allowlist 관리·모니터링)](./admin-page.md)
 - [nginx 리버스 프록시 + TLS 런북](./nginx-admin-proxy.md)
 - [프로젝트 백로그](./backlog.md)
