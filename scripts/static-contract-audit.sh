@@ -64,6 +64,12 @@ required_files=(
   scripts/install-pilot-coordinator.sh
   src/jobs/pilot-coordinate-once.ts
   tests/pilot/coordinator-script.test.ts
+  deploy/systemd/language-noti-scheduler.service.in
+  deploy/systemd/language-noti-scheduler.timer.in
+  docs/production-scheduler.md
+  scripts/run-production-scheduler.sh
+  scripts/install-production-scheduler.sh
+  tests/scheduler/production-scheduler-script.test.ts
   scripts/run-bot-service.sh
   scripts/install-bot-service.sh
   src/review/prisma-review-repository.ts
@@ -158,7 +164,7 @@ check_pattern "polling service entrypoint" deploy/systemd/language-noti-bot.serv
 check_pattern "polling service restart" deploy/systemd/language-noti-bot.service.in 'Restart=on-failure' "Unexpected polling exits are restarted."
 check_pattern "polling service no planner" scripts/install-bot-service.sh 'plan:once\|send:once\|exposure:once' "The installer rejects recurring or one-shot exposure commands in the rendered unit."
 check_pattern "polling runner main only" scripts/run-bot-service.sh 'exec npm run bot:poll' "The service runner executes only the Telegram polling entrypoint."
-check_pattern "polling boundary documented" docs/bot-polling-service.md 'does not approve M33' "Polling persistence is separated from recurring planning and sending approval."
+check_pattern "polling boundary documented" docs/bot-polling-service.md 'separate.*Production Exposure Scheduler' "Polling and recurring exposure scheduling remain separate services."
 check_pattern "pilot coordinator entrypoint" deploy/systemd/language-noti-pilot.service.in 'ExecStart=/usr/bin/bash @REPO_ROOT@/scripts/run-pilot-coordinator\.sh' "The pilot service starts the guarded coordinator runner."
 check_pattern "pilot timer frequency" deploy/systemd/language-noti-pilot.timer.in 'OnUnitActiveSec=5min' "The accepted pilot trigger runs every five minutes."
 check_pattern "pilot timer no catch-up" deploy/systemd/language-noti-pilot.timer.in 'Persistent=false' "Missed timer ticks are not replayed."
@@ -170,6 +176,13 @@ check_pattern "pilot coordinator one batch" src/jobs/pilot-coordinate-once.ts 'm
 check_pattern "narrow M33 acceptance" docs/scheduler-readiness-decision.md 'historical acceptance completed for the 2026-08-27 one-user' "M33 acceptance remains limited to the completed fixed one-user pilot."
 check_pattern "pilot coordinator date boundary" scripts/run-pilot-coordinator.sh 'pilot_end_date="2026-09-02"' "The coordinator has an explicit final local date."
 check_pattern "pilot coordinator behavior tests" tests/pilot/coordinator-script.test.ts 'post-risk audit and disables the timer' "Coordinator boundary and fail-closed behavior have dedicated tests."
+check_pattern "production scheduler entrypoint" deploy/systemd/language-noti-scheduler.service.in 'ExecStart=/usr/bin/bash @REPO_ROOT@/scripts/run-production-scheduler[.]sh' "The production service starts the recurring planner and sender coordinator."
+check_pattern "production scheduler frequency" deploy/systemd/language-noti-scheduler.timer.in 'OnUnitInactiveSec=1min' "The production scheduler runs one minute after each completed invocation."
+check_pattern "production scheduler no catch-up" deploy/systemd/language-noti-scheduler.timer.in 'Persistent=false' "Missed production scheduler ticks are not replayed."
+check_pattern "production scheduler overlap" scripts/run-production-scheduler.sh 'flock_bin.*-n' "The production scheduler rejects overlapping runs."
+check_pattern "production scheduler planner" scripts/run-production-scheduler.sh 'run plan:once' "Each production scheduler invocation plans user-local exposure batches."
+check_pattern "production scheduler sender" scripts/run-production-scheduler.sh 'run send:once' "Each production scheduler invocation drains due exposure batches."
+check_pattern "production sender after planner failure" tests/scheduler/production-scheduler-script.test.ts 'still runs the sender when planning fails' "Existing due batches remain sendable when planning fails."
 else
   add_check "bash syntax" false syntax-error "At least one Bash script failed bash -n." true "Fix Bash syntax errors."
 fi

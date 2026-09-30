@@ -29,6 +29,7 @@ Status: active
 
 - [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md)
 - [Telegram Bot Polling Service](./bot-polling-service.md)
+- [Production Exposure Scheduler](./production-scheduler.md)
 - [Admin 페이지 (allowlist 관리·모니터링)](./admin-page.md)
 - [nginx 리버스 프록시 + TLS 런북](./nginx-admin-proxy.md)
 - [프로젝트 백로그](./backlog.md)

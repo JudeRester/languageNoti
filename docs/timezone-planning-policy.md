@@ -1,8 +1,8 @@
 # User-Local Planning And Timezone Policy
 
-Status: active — one-user policy validated in the completed pilot; global scheduler design remains pending
+Status: active — user-local planning with a recurring production coordinator
 
-Last reviewed: 2026-09-03 UTC
+Last reviewed: 2026-10-01 KST
 
 ## Decision
 
@@ -33,18 +33,19 @@ The current runtime already:
 
 A scheduled batch from an earlier user-local date cannot be claimed on a later date. It remains evidence until an operator records a deliberate `skipped` disposition.
 
-## Current Limitations
+## Current Coordinator And Limitations
 
-The one-shot planner is not a global scheduler.
+The production systemd user timer invokes the one-shot planner and sender one minute after each completed run.
 
 - `plan:once` plans the current local date for every active user at the instant it runs.
-- It plans only the current local date; future-date preplanning remains a recurring-coordinator concern.
+- Repeated ticks are safe because planning keys are unique and sender claims are atomic.
+- It plans only the current local date; future-date preplanning is not implemented.
 - It reports time exhaustion and creates no batch when no configured future slot remains.
 - There is no user-facing timezone selection or timezone-change workflow yet.
-- DST overlap/gap behavior, downtime catch-up, and late-batch expiry are not yet product policies.
-- There is no approved general recurring planning or sending coordinator; the fixed-date M33 exception has ended.
+- DST overlap/gap behavior, downtime catch-up, and late-batch expiry are not yet explicit product policies.
+- Missed timer ticks are not replayed, and elapsed slots are not moved or burst-sent.
 
-These limitations block a public multi-timezone rollout. They were accepted only for the completed fixed-timezone one-user pilot below.
+The recurring coordinator supports the current allowlisted users. The remaining policy gaps still block an unrestricted public rollout.
 
 ## Historical One-User Pilot Rule
 
@@ -61,11 +62,11 @@ The completed pilot was fixed to `Asia/Seoul`. Day 1 used `16:00-21:00` and two 
 
 The seven-day metric window begins on the first local date with a post-M20-GO sent exposure. Pre-gate evidence sends are not pilot days.
 
-## Global Scheduler Target
+## Production Coordinator
 
-M33 must define and verify a country-agnostic coordinator before multi-timezone or recurring operation:
+The country-agnostic coordinator follows these rules:
 
-1. Run a small global tick, for example every 5-15 minutes.
+1. Run a one-minute global tick after each completed coordinator invocation.
 2. Select users whose next local learning date is unplanned and whose local planning horizon is open.
 3. Use the same future-slot filter for late ticks; optional next-date preplanning may improve capacity but is not a correctness requirement.
 4. Store due instants in UTC while retaining local date/time and policy snapshots.
@@ -76,15 +77,14 @@ M33 must define and verify a country-agnostic coordinator before multi-timezone 
 
 ## Release Boundary
 
-The prior M20/M33 decisions authorized only their fixed `Asia/Seoul` boundaries, which are now closed. They do not approve:
+The operator authorized automatic planning and sending for the current allowlisted users on 2026-10-01. This does not by itself approve:
 
 - timezone self-service;
-- multiple pilot timezones;
-- automatic planning or sending;
-- recurring cron/systemd/worker loops;
-- public or multi-user rollout.
+- unrestricted public signup;
+- silent timezone inference;
+- catch-up or burst delivery after downtime.
 
-Those require an accepted M33 decision and new runtime evidence.
+Those require separate product policy and runtime evidence.
 
 ## Implementation References
 

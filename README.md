@@ -84,14 +84,16 @@ Run repository and environment diagnostics:
 ./scripts/runtime-evidence-precheck.sh
 ```
 
-Keep Telegram command and callback polling active with the systemd user service:
+Keep Telegram command handling and automatic user-local exposure delivery active with separate systemd user units:
 
 ```bash
 npm run bot:service:install
+npm run scheduler:service:install
 systemctl --user is-active language-noti-bot.service
+systemctl --user is-active language-noti-scheduler.timer
 ```
 
-This installs no planner, sender, or timer. See [Telegram Bot Polling Service](./docs/bot-polling-service.md) for operation and the optional linger boundary.
+The polling service and production scheduler have separate failure and restart boundaries. See [Telegram Bot Polling Service](./docs/bot-polling-service.md) and [Production Exposure Scheduler](./docs/production-scheduler.md).
 
 ## Implemented Surface
 
@@ -100,6 +102,7 @@ This installs no planner, sender, or timer. See [Telegram Bot Polling Service](.
 - Persisted user, settings, vocabulary, exposure, daily state, and Review data
 - Idempotent daily planning and atomic due-batch claiming
 - Manual `plan:once`, `send:once`, and `exposure:once` execution
+- Recurring one-minute production coordinator for user-local planning and due-batch delivery
 - Exposure read/Review CTA callbacks and persisted Review sessions
 - Carryover, backlog, and weak-answer priority
 - Multiple stored learning profiles with one active profile, next-local-date language switching, and opt-in English fallback

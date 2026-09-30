@@ -6,7 +6,7 @@ Status: active
 
 `language-noti-bot.service` keeps Telegram command and callback long polling alive under the Linux systemd user manager. It starts only `src/main.ts` through the explicit `npm run bot:poll` entrypoint.
 
-The unit does not run `plan:once`, `send:once`, `exposure:once`, cron, or a timer. Installing it therefore does not approve M33 and cannot create or send exposure batches.
+The unit does not run `plan:once`, `send:once`, `exposure:once`, cron, or a timer. Automatic exposure work belongs to the separate [Production Exposure Scheduler](./production-scheduler.md).
 
 ## Install
 

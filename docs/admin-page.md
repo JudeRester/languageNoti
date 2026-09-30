@@ -120,11 +120,12 @@ npm run admin:user:create -- --username admin --password 'a-strong-passphrase'
 `/logs`에서 systemd journal의 최근 로그를 확인한다.
 
 - 대상 유닛은 **고정 allowlist**에서만 고른다: `language-noti-bot.service`,
-  `language-noti-pilot.service`. 요청 파라미터는 이 목록과 **비교만** 하며 명령에
+  `language-noti-scheduler.service`, `language-noti-pilot.service`. 요청 파라미터는 이 목록과 **비교만** 하며 명령에
   전달되지 않는다. 목록에 없는 값(예: `sshd.service`, `$(whoami)`, `; rm -rf /`)은
   조용히 봇 서비스로 대체된다.
 - **사람이 읽을 수 있는 라벨과 한 줄 용도 설명**을 각 유닛에 붙여, 운영자가 어떤 유닛을 봐야 하는지 헷갈리지 않게 한다. 이는 표시(presentation) 전용이며 접근 결정에는 관여하지 않는다(`resolveUnit`은 그대로 고정 allowlist 비교만 수행한다).
   - `language-noti-bot.service` → "Telegram bot (live activity)": 명령·콜백에 응답하는 폴링 봇. **실시간 활동은 여기서** 본다.
+  - `language-noti-scheduler.service` → "Exposure scheduler (live activity)": 사용자별 계획 생성과 도래 배치 발송 기록을 본다.
   - `language-noti-pilot.service` → "One-user pilot coordinator (historical)": 2026-08-27~09-02에 **경계가 종료된** 1인 파일럿 코디네이터. 타이머가 disabled/inactive이므로 이 화면은 보통 비어 있다. **historical**로 명확히 라벨링되어, 빈 화면을 오류로 오해하지 않게 한다.
 - 이 저널 로그에는 **명령 단위 활동(누가 봇에 메시지를 보냈고 allowed/refused였는지)이 들어 있지 않다.** 로그 페이지에 그 사실을 알리는 안내와 함께 허용 목록 페이지의 "최근 Telegram 발송자" 섹션으로 안내하는 링크를 둔다.
 - 줄 수는 10~500 사이로 clamp된다(기본 100). 숫자가 아니거나 범위를 벗어나면 기본값을 쓴다.
