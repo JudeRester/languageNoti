@@ -79,4 +79,5 @@ This is a systemd user timer. It survives terminal closure while the user's syst
 loginctl show-user "$USER" -p Linger
 ```
 
-The installer does not change linger.
+The installer does not change linger. Enable, verify, and reverse linger only through
+[systemd User Service Linger Operations Guide](./user-service-linger-runbook.md).

@@ -1,6 +1,13 @@
 # Production Service User Migration Plan
 
-Status: revised draft - implementation and cutover pending
+Status: deferred and superseded for current operations - do not execute
+
+Current decision (2026-10-01): retain the existing Node.js, TypeScript, tsx,
+npm, Prisma, and PostgreSQL stack under systemd user services and enable linger
+for Jude. This draft contains unapproved `dist/` and dependency-pruning scope and
+must be rewritten before any future service-account migration. See
+[systemd User Service Linger Operations Guide](./user-service-linger-runbook.md)
+and [Architecture Review - 2026-10-01](./architecture-review-2026-10-01.md).
 
 ## Objective
 
