@@ -65,6 +65,7 @@ Status: active
 
 ## Open Decisions
 
+- [SRS 스케줄링 구현 계획 (2026-11-04)](./srs-scheduling-plan-2026-11-04.md) — Node 24 업그레이드, 하루 신규 단어 할당, 사다리/FSRS 간격 반복, 평가 4단계 (draft, 구현 전)
 - [M6 남은 작업 — 상세 컨텍스트 (한글)](./m6-remaining-work-context-2026-09-28.ko.md) / [영문](./m6-remaining-work-context-2026-09-28.md)
 - [문서 구조 리뷰 (2026-09-28)](./documentation-structure-review-2026-09-28.md)
 - [파일럿 시뮬레이션 분리 검토 (2026-09-28)](./pilot-simulation-separation-2026-09-28.ko.md)

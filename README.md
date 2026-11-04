@@ -44,6 +44,7 @@ The 2026-07-23 and 2026-08-19 through 2026-08-25 runs remain historical incomple
 | What is the current live architecture decision? | [Architecture Review - 2026-10-01](./docs/architecture-review-2026-10-01.md) |
 | What defines “day” across timezones? | [User-Local Planning and Timezone Policy](./docs/timezone-planning-policy.md) |
 | What changed in the multilingual rollout? | [Multilingual Rollout Record](./docs/multilingual-rollout-2026-07-20.md) |
+| What is the planned SRS scheduling change? | [SRS Scheduling Plan - 2026-11-04](./docs/srs-scheduling-plan-2026-11-04.md) |
 
 M14-M86 labels found in implementation logs are historical work-item IDs, not additional product milestones. They must not be used to report product completion.
 
