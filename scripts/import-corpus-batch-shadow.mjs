@@ -27,6 +27,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { prepareShadowRows } from "./import-de-ko-corpus-shadow.mjs";
+import { validateRecordExamples } from "./corpus-example-contract.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const downloadsRoot = path.join(repoRoot, "data", "corpus", "downloads");
@@ -58,6 +59,7 @@ export function validateBatchRelease(releaseManifest, records) {
     if (record.attributes?.projectReview?.externalHumanReview === true) {
       throw new Error(`${record.revisionId}: refusing a release claiming external human review`);
     }
+    validateRecordExamples(record);
   }
 }
 

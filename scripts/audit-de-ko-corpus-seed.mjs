@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { validateRecordExamples } from "./corpus-example-contract.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const defaultSeedRoot = path.join(repoRoot, "data", "corpus", "seeds", "de-ko-canary-v1");
@@ -37,7 +38,7 @@ export async function auditSeed(seedRoot = defaultSeedRoot) {
   for (const item of curation.items) {
     invariant(item.sourceLexemeId && item.sourceSenseId, "curation item missing source IDs");
     invariant(item.koGloss?.trim(), item.sourceSenseId + ": Korean gloss missing");
-    invariant(item.example?.trim(), item.sourceSenseId + ": German example missing");
+    invariant(item.example === undefined || item.example?.trim(), item.sourceSenseId + ": German example invalid");
     invariant(/^[ABC][12]\+?$/.test(item.cefr?.level || ""), item.sourceSenseId + ": invalid CEFR");
     invariant(item.cefr.confidence >= 0 && item.cefr.confidence <= 1, item.sourceSenseId + ": invalid confidence");
   }
@@ -59,6 +60,7 @@ export async function auditSeed(seedRoot = defaultSeedRoot) {
     const glossIds = new Set(record.glosses.map((item) => item.id));
     const exampleIds = new Set(record.examples.map((item) => item.id));
     const provenanceIds = new Set(record.provenance.map((item) => item.id));
+    validateRecordExamples(record);
     unique([...senseIds], record.revisionId + " sense ID");
     unique([...glossIds], record.revisionId + " gloss ID");
     unique([...exampleIds], record.revisionId + " example ID");
@@ -69,7 +71,7 @@ export async function auditSeed(seedRoot = defaultSeedRoot) {
       invariant(sense.sourceSenseIds.length === 1, sense.id + ": exactly one source sense is required");
       invariant(sense.provenanceRefs.every((id) => provenanceIds.has(id)), sense.id + ": bad provenance ref");
       invariant(sense.glossIds.length === 2 && sense.glossIds.every((id) => glossIds.has(id)), sense.id + ": bad gloss refs");
-      invariant(sense.exampleIds.length === 1 && exampleIds.has(sense.exampleIds[0]), sense.id + ": bad example ref");
+      invariant(sense.exampleIds.every((id) => exampleIds.has(id)), sense.id + ": bad example ref");
       const senseGlosses = record.glosses.filter((gloss) => gloss.senseId === sense.id);
       const english = senseGlosses.find((gloss) => gloss.language === "en");
       const korean = senseGlosses.find((gloss) => gloss.language === "ko");
@@ -80,13 +82,6 @@ export async function auditSeed(seedRoot = defaultSeedRoot) {
       invariant(korean?.translation?.generator?.provider === "OpenAI", sense.id + ": generator identity missing");
       invariant(korean?.attributes?.projectReview?.externalHumanReview === false, sense.id + ": false review claim");
       allGlossIds.push(...senseGlosses.map((gloss) => gloss.id));
-
-      const example = record.examples.find((candidate) => candidate.senseIds.includes(sense.id));
-      invariant(example?.language === "de" && example.contentKind === "generated", sense.id + ": project example invalid");
-      invariant(example.reviewStatus === "unreviewed", sense.id + ": example cannot be reviewed");
-      invariant(example.pii?.classification === "none" && example.pii?.reviewStatus === "automated", sense.id + ": PII gate invalid");
-      invariant(example.attributes?.projectReview?.externalHumanReview === false, sense.id + ": example review claim");
-      allExampleIds.push(example.id);
 
       const cefr = record.cefrAnnotations.find((annotation) => annotation.target?.id === sense.id);
       invariant(cefr, sense.id + ": CEFR annotation missing");
@@ -99,6 +94,7 @@ export async function auditSeed(seedRoot = defaultSeedRoot) {
       invariant(!JSON.stringify(cefr).toLowerCase().includes("merlin"), sense.id + ": MERLIN promotion prohibited");
       allCefrIds.push(cefr.id);
     }
+    allExampleIds.push(...record.examples.map((example) => example.id));
     invariant(!record.glosses.some((gloss) => gloss.reviewStatus === "reviewed"), record.revisionId + ": reviewed gloss prohibited");
     invariant(!record.examples.some((example) => example.reviewStatus === "reviewed"), record.revisionId + ": reviewed example prohibited");
   }

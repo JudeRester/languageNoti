@@ -1,13 +1,19 @@
 import type { PrismaClient } from "@prisma/client";
 
+const placeholderExamplePrefix = "Dies ist ein Beispielsatz mit ";
+
+export function isPlaceholderExample(text: string): boolean {
+  return text.trim().startsWith(placeholderExamplePrefix);
+}
+
 /**
  * Reference-corpus exposure source.
  *
  * Design (per the reference-corpus model):
- *  - The full corpus lives in corpus_* tables as an immutable `shadow` reference
- *    (tens of thousands of senses). It is NEVER bulk-copied into a user's
- *    vocabulary.
- *  - When planning exposures for a user, we pick the next highest-frequency
+ *  - Imported corpus data first lives in corpus_* tables as immutable shadow
+ *    reference data. Shadow and quarantined releases are never user-facing.
+ *  - Only an explicitly active release may supply planning candidates. From
+ *    active releases, we pick the next highest-frequency
  *    corpus senses (wordfreq priority) for the user's target->explanation
  *    language pair that the user has not already studied, and materialize ONLY
  *    those few into vocabulary_items with corpus provenance. Being selected for
@@ -70,7 +76,9 @@ export class CorpusExposureSource {
              s.data AS sense_data,
              (
                SELECT e.text FROM corpus_examples e
-               WHERE e.sense_id = s.id AND e.language = ${targetLanguage}
+               WHERE e.sense_id = s.id
+                 AND e.language = ${targetLanguage}
+                 AND e.text NOT LIKE ${placeholderExamplePrefix + "%"}
                ORDER BY e.created_at ASC, e.id ASC
                LIMIT 1
              ) AS example_text
@@ -79,7 +87,7 @@ export class CorpusExposureSource {
       INNER JOIN corpus_releases r ON r.id = l.release_id
       INNER JOIN corpus_glosses g ON g.sense_id = s.id AND g.language = ${explanationLanguage}
       WHERE l.language = ${targetLanguage}
-        AND r.status = 'shadow'
+        AND r.status = 'active'
         AND NOT EXISTS (
           SELECT 1 FROM vocabulary_items v
           WHERE v.user_id = ${userId}
@@ -104,7 +112,12 @@ export class CorpusExposureSource {
         term: row.lemma,
         meaning: row.meaning,
         article: german.article,
-        exampleText: typeof row.example_text === "string" && row.example_text.trim().length > 0 ? row.example_text : null,
+        exampleText:
+          typeof row.example_text === "string" &&
+          row.example_text.trim().length > 0 &&
+          !isPlaceholderExample(row.example_text)
+            ? row.example_text
+            : null,
       };
     });
   }

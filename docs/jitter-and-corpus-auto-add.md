@@ -1,5 +1,10 @@
 # 발송 지터 · 코퍼스 자동 추가 · 언어 선택
 
+> 2026-10-02 safety update: shadow import는 사용자 노출 또는 자동 단어장 등록을
+> 승인하지 않는다. `CorpusExposureSource`는 명시적으로 `active`인 릴리스만
+> 사용한다. 이 문서 아래의 2026-09-29 shadow 자동 등록 실측은 당시 동작의
+> 역사적 기록이며 현재 정책이 아니다.
+
 이 문서는 2026-09-29에 추가된 세 기능을 설명한다. 모든 사실은 리포지터리 코드를
 직접 읽고 발송 테스트로 확인한 것이다.
 
@@ -61,8 +66,9 @@ senses/glosses/examples`에 `shadow`로 적재한다. canary 전용 audit를 우
 ### 2.3 wordfreq 우선 노출 + 학습분만 기록
 
 코퍼스는 빈도 내림차순으로 빌드돼 있다(batch-0001 = 최빈도, 파일 내 순서 = 빈도순).
-`CorpusExposureSource`(`src/corpus/corpus-exposure-source.ts`)가 `release_key`의
-`batch-NNNN` 번호와 lexeme 순서로 **wordfreq ASC** 정렬해, 설명어 gloss가 있고
+`CorpusExposureSource`(`src/corpus/corpus-exposure-source.ts`)는 명시적으로
+`active`인 릴리스만 대상으로 `release_key`의 `batch-NNNN` 번호와 lexeme
+순서로 **wordfreq ASC** 정렬해, 설명어 gloss가 있고
 아직 학습하지 않은(vocabulary에 `corpus_sense_id`가 없는) sense를 상위 N개 반환한다.
 
 `CORPUS_AUTO_ADD_ENABLED=true`이면 `plan:once`(daily planner)가 하루 목표 부족분만큼
