@@ -4,10 +4,17 @@ Status: current architecture decision
 Review scope: live host runtime, process boundaries, PostgreSQL, Telegram,
 scheduler, admin surface, deployment, recovery, and documentation
 
+> Scope note: this document keeps the live runtime stable for the linger and
+> service-operations decision. It does not settle the long-term application
+> stack or approve a DB transfer, Prisma removal, Python rewrite, or separate
+> Mk.2. The later discussion and open evaluation boundary are recorded in
+> [아키텍처 및 학습 스택 재평가 담론](./architecture-and-learning-stack-reassessment-2026-10-01.ko.md).
+
 ## Decision
 
-Keep the existing Node.js, TypeScript, tsx, npm, Prisma, and PostgreSQL stack.
-For the current two-user deployment, continue with systemd user services and
+Keep the existing Node.js, TypeScript, tsx, npm, Prisma, and PostgreSQL stack
+for the current live-runtime and linger change. For the current two-user
+deployment, continue with systemd user services and
 enable linger for Jude.
 
 Do not introduce any of the following as part of the linger change:

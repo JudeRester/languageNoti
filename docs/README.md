@@ -9,21 +9,23 @@ Status: active
 충돌할 때 아래 순서로 판단한다.
 
 1. [Architecture Review - 2026-10-01](./architecture-review-2026-10-01.md) — 현재 라이브 런타임과 운영 결정
-2. [MVP Readiness Snapshot](./mvp-readiness-snapshot.md) — 제품 수락 상태와 파일럿 근거
-3. [MVP Milestones](../Projects/Telegram%20SRS%20Bot/MVP%20Milestones.md) — 제품 단계 정의
-4. [Verification Gates](../Projects/Telegram%20SRS%20Bot/Verification%20Gates.md) — pass/no-go 기준
-5. [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md) — 현재 운영 명령
-6. [Linux Runtime Standard](./linux-runtime-standard.md) — 환경 기준
-7. 제품 명세와 역사적 구현 기록
+2. [아키텍처 및 학습 스택 재평가 담론](./architecture-and-learning-stack-reassessment-2026-10-01.ko.md) — 장기 스택의 승인 상태와 열린 평가 범위
+3. [MVP Readiness Snapshot](./mvp-readiness-snapshot.md) — 제품 수락 상태와 파일럿 근거
+4. [MVP Milestones](../Projects/Telegram%20SRS%20Bot/MVP%20Milestones.md) — 제품 단계 정의
+5. [Verification Gates](../Projects/Telegram%20SRS%20Bot/Verification%20Gates.md) — pass/no-go 기준
+6. [Next Runtime Steps](../NEXT-RUNTIME-STEPS.md) — 현재 운영 명령
+7. [Linux Runtime Standard](./linux-runtime-standard.md) — 환경 기준
+8. 제품 명세와 역사적 구현 기록
 
 ## Architecture
 
-세 문서가 서로 다른 층을 설명한다.
+아래 문서가 서로 다른 층과 결정 범위를 설명한다.
 
 - [제품 아키텍처 (코드 구조)](./architecture.md) — 모듈 지도, 의존 방향, 포트-어댑터, 확장 지점
 - [Technical Architecture](../Projects/Telegram%20SRS%20Bot/Technical%20Architecture.md) — 스택 선택 근거와 대안
 - [System Flow and Architecture](./system-flow-and-architecture.md) — 런타임 스냅샷과 흐름도
 - [Architecture Review - 2026-10-01](./architecture-review-2026-10-01.md) - live runtime findings and priorities
+- [아키텍처 및 학습 스택 재평가 담론](./architecture-and-learning-stack-reassessment-2026-10-01.ko.md) — 스택 선정 이력, 다자 토론, 미래 학습 기능을 포함한 재평가 범위
 
 ## Active Operator Documents
 
@@ -66,6 +68,7 @@ Status: active
 ## Open Decisions
 
 - [SRS 스케줄링 구현 계획 (2026-11-04)](./srs-scheduling-plan-2026-11-04.md) — Node 24 업그레이드, 하루 신규 단어 할당, 사다리/FSRS 간격 반복, 평가 4단계 (draft, 구현 전)
+- [아키텍처 및 학습 스택 재평가 담론](./architecture-and-learning-stack-reassessment-2026-10-01.ko.md) — DB 이관 제외, Prisma·Mk.2·학습 스케줄러의 미결정 사항
 - [M6 남은 작업 — 상세 컨텍스트 (한글)](./m6-remaining-work-context-2026-09-28.ko.md) / [영문](./m6-remaining-work-context-2026-09-28.md)
 - [문서 구조 리뷰 (2026-09-28)](./documentation-structure-review-2026-09-28.md)
 - [파일럿 시뮬레이션 분리 검토 (2026-09-28)](./pilot-simulation-separation-2026-09-28.ko.md)
