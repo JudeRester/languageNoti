@@ -148,6 +148,8 @@ export class CommandService {
           term: lexeme.term,
           meaning: lexeme.meaning,
           meaningLanguage: explanationLanguage,
+          ...(lexeme.article ? { article: lexeme.article } : {}),
+          ...(lexeme.exampleText ? { exampleText: lexeme.exampleText, exampleLanguage: targetLanguage } : {}),
           corpus: {
             releaseId: lexeme.releaseId,
             senseId: lexeme.senseId,

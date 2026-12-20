@@ -37,11 +37,15 @@ describe("CommandService", () => {
     expect(list.text).toContain("inevitable - impossible to avoid");
   });
 
-  it("stores an article and example from an extended /add and echoes them", async () => {
+  it("stores an article and example from an extended /add and shows them in /add and /list", async () => {
     const service = createService();
     const res = await service.add(context, "/add der Apfel - 사과 | Der Apfel ist rot.");
     expect(res.text).toContain("der Apfel - 사과");
     expect(res.text).toContain("예: Der Apfel ist rot.");
+
+    const list = await service.list(context);
+    expect(list.text).toContain("1. der Apfel - 사과");
+    expect(list.text).toContain("예: Der Apfel ist rot.");
   });
 
   it("reports duplicate vocabulary without creating another item", async () => {
@@ -211,6 +215,8 @@ describe("CommandService", () => {
             selectedGlossId: "g1",
             term: "Apfel",
             meaning: "사과",
+            article: "der",
+            exampleText: "Der Apfel ist rot.",
             targetLanguage: "de",
             explanationLanguage: "ko",
             researchOnly: true,
@@ -221,6 +227,8 @@ describe("CommandService", () => {
             selectedGlossId: "g2",
             term: "Birne",
             meaning: "배",
+            article: "die",
+            exampleText: null,
             targetLanguage: "de",
             explanationLanguage: "ko",
             researchOnly: true,
@@ -236,6 +244,13 @@ describe("CommandService", () => {
     expect(result.text).toContain("research-only");
     const list = await vocabulary.listActiveVocabulary(ensured.user.id, 20);
     expect(list.map((item) => item.term).sort()).toEqual(["Apfel", "Birne"]);
+    const apfel = list.find((item) => item.term === "Apfel");
+    expect(apfel?.article).toBe("der");
+    expect(apfel?.exampleText).toBe("Der Apfel ist rot.");
+    expect(apfel?.exampleLanguage).toBe("de");
+    const birne = list.find((item) => item.term === "Birne");
+    expect(birne?.article).toBe("die");
+    expect(birne?.exampleText).toBeNull();
   });
 
   it("does not auto-add corpus words when the feature is disabled", async () => {

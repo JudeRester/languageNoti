@@ -53,7 +53,13 @@ export function formatVocabularyList(items: VocabularyItemRecord[]): string {
     return ["No active words yet.", "", "Add one with /add word - meaning."].join("\n");
   }
 
-  return ["Active words", "", ...items.map((item, index) => `${index + 1}. ${item.term} - ${item.meaning}`)].join("\n");
+  const rows = items.flatMap((item, index) => {
+    const displayTerm = item.article ? `${item.article} ${item.term}` : item.term;
+    const row = `${index + 1}. ${displayTerm} - ${item.meaning}`;
+    return item.exampleText ? [row, `   예: ${item.exampleText}`] : [row];
+  });
+
+  return ["Active words", "", ...rows].join("\n");
 }
 
 export function formatTodaySummary(summary: TodaySummary): string {
