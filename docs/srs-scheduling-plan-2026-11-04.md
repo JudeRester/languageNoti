@@ -4,6 +4,67 @@ Status: draft — 계획 승인 완료, 구현 시작 전. 구현이 끝나면 `
 
 범위: Node.js 24 업그레이드, 하루 신규 단어 할당, 단어별 간격 반복(고정 사다리와 FSRS), Review 평가 4단계 전환.
 
+## 0. 작업자 인계 맥락
+
+다음 작업자는 이 절을 먼저 읽는다. 아래 내용은 2026-11-04 제품 책임자(Jude)와의 계획 대화에서 확정한 것이다.
+
+### 출발점
+
+- **사용자 보고**: 사용자가 Review에서 "학습 완료"를 표시하지 않으면 같은 단어가 매일 반복 발송된다. 요청은 두 가지다. 매일 신규 단어가 반드시 포함되어야 하고, 기존 단어는 복습 간격에 따라 돌아와야 한다.
+- **현재 진행 상태**: 계획만 확정됐고 코드는 아직 바꾸지 않았다. 구현은 Task 1(Node 24 업그레이드)부터 시작한다.
+- **기준 상태**: 커밋 `5e45b88` 기준, Node v22.23.1에서 build 통과, 테스트 368/368 통과, static audit 필수 실패 0, `corpus:seed:de-ko:audit` 통과를 확인했다. 작업 트리에 미커밋 변경은 없다.
+- **같은 날 커밋한 관련 변경**:
+  - `436b72c`: 이 계획 문서를 추가했다.
+  - `f28d945`: 코퍼스 노출을 `active` release로 제한하고 예문 규칙 검사기를 추가했다. 다른 작업자가 남긴 변경을 검증한 뒤 커밋한 것이다.
+  - `5e45b88`: 아키텍처 재평가 담론 문서를 추가했다.
+
+### 결정 이력
+
+| 순서 | 질문 | 선택 | 기각한 대안과 이유 |
+| --- | --- | --- | --- |
+| 1 | 신규 단어 출처 | 미노출 `/add` 단어를 먼저, 부족하면 코퍼스 | `/add`만 쓰면 등록이 멈출 때 신규 단어가 끊긴다. 코퍼스만 쓰면 30 sense라 금방 바닥난다. |
+| 2 | 간격 방식 | 고정 사다리로 시작하고, 계산 함수를 분리해 나중에 교체 | SM-2를 바로 쓰면 상태와 조정 값이 늘어난다. |
+| 3 | Review 없이 노출만 된 단어 | 노출을 약한 성공으로 보고 칸을 올림. 테스트에서 틀리면 간격 초기화 | 노출로 칸을 올리지 않으면 Review를 안 하는 사용자(대부분)는 반복이 계속된다. |
+| 4 | 신규 단어 수 표기 | 소수면 비율(0.25 = 25%), 정수면 고정 개수 | 비율만 또는 고정 개수만 쓰는 안 |
+| 5 | 복습 단어가 부족하거나 넘칠 때 | 부족하면 신규로 채우고, 넘치면 미룬다 | 빈자리를 비우면 하루 발송량이 줄고, 때가 안 된 복습 단어로 채우면 지금의 반복 문제가 돌아온다. |
+| 6 | 기존 단어 초기화 | 노출 횟수로 칸을 정하고, 최근 답이 `unknown`이면 첫 칸 | 전부 첫 칸으로 두면 첫 며칠에 복습이 몰린다. |
+| 7 | `/settings new` | 기본값 0.25만 쓰고, 명령 공개는 구현 후 판단 | — |
+| 8 | 선택 로직 롤아웃 | `SRS_SCHEDULING_ENABLED` 플래그 | 플래그 없이 바로 바꾸면 되돌릴 때 코드 배포가 필요하다. |
+| 9 | FSRS 범위 | 평가 4단계 + FSRS 정책 추가, `SRS_POLICY` 기본 `ladder`, 시뮬레이션으로 비교 | FSRS를 바로 쓰면 Review 답이 12건뿐이라 기본 파라미터 품질을 확인할 수 없다. |
+| 10 | 평가 버튼 | 기존 3버튼 한 줄 + `너무 쉬워요` 둘째 줄. 힌트를 썼거나 20초를 넘긴 `알아요`는 Hard | 버튼 4개를 한 줄에 두면 Review 진입률(15.4%)이 더 떨어질 수 있다. |
+| 11 | FSRS에서 노출만 된 단어 | Hard로 반영 | Good으로 반영하면 예측이 낙관적이 된다. 사다리로만 처리하면 FSRS 상태가 비어 있다. |
+| 12 | FSRS 구현 | Node 24로 올리고 `ts-fsrs` v6 사용 | v5 고정이나 직접 구현. Node 보안 업데이트가 어차피 필요하다는 판단이다. |
+
+### 작업 규칙
+
+- **운영 서비스 재시작은 사전 승인을 받는다.** Node 전환(`nvm alias default 24`)과 bot, admin, scheduler unit 재시작은 실행 직전에 제품 책임자에게 확인받는다. 코드 변경, build, 테스트는 바로 진행해도 된다.
+- **migration 전에 백업한다.** live DB에 migration이나 backfill `--apply`를 실행하기 전에 `pg_dump` 백업을 남긴다. backfill은 dry-run 결과를 먼저 보여준다.
+- **플래그 기본값은 꺼둔다.** `SRS_SCHEDULING_ENABLED`의 기본값은 `false`, `SRS_POLICY`의 기본값은 `ladder`다. 운영에서 켜는 일은 5장 절차를 따르고 따로 승인받는다.
+- **코퍼스 release는 활성화하지 않는다.** 코퍼스 release를 `active`로 올리는 일은 이 계획의 범위 밖이다. 현재 사용자 노출은 막혀 있다(README 기준 `shadow`).
+- **과거 기록 문서는 고치지 않는다.** implementation log, run closure, 지난 runbook은 historical 문서다. Node 버전 표기는 현재 상태 문서 4개(Task 1)만 갱신한다.
+- **커밋 범위를 분리한다.** 작업 트리에 다른 작업자의 변경이 있으면 섞지 않는다. 검증하고 성격별로 따로 커밋한다.
+- **재평가 담론의 승인 경계를 지킨다.** [아키텍처 및 학습 스택 재평가 담론](./architecture-and-learning-stack-reassessment-2026-10-01.ko.md)은 DB 이관, Prisma 제거, Node.js 교체를 승인하지 않았다. 이 계획의 Node 22→24는 같은 런타임의 버전 업그레이드이고, 스키마 변경은 additive migration이라 이 경계와 충돌하지 않는다고 판단했다. 범위를 넘는 변경(예: ORM 교체)이 필요해지면 멈추고 승인을 받는다.
+
+### 코드 진입점
+
+| 영역 | 파일 | 확인할 지점 |
+| --- | --- | --- |
+| 하루 후보 선택 | `src/carryover/priority-selector.ts` | `selectNextExposureCandidates`. 플래그가 꺼지면 계속 쓰는 기존 경로 |
+| Planner runner | `src/scheduler/daily-planner-runner.ts` | `runOnce`, 코퍼스 보충 부족분 계산, `listReviewSignals` |
+| 슬롯과 batch | `src/scheduler/planner.ts` | `planExposureBatches`. 바꾸지 않는다 |
+| 발송 기록 | `src/exposure/prisma-sender-repository.ts` | `lastExposedAt`·`exposureCount` 갱신 트랜잭션 |
+| Review 기록 | `src/review/prisma-review-repository.ts` | `reviewCount`·`mistakeCount` 갱신 트랜잭션, `recall_pending` 가드 |
+| Review 버튼과 callback | `src/review/messages.ts`, `src/review/callback-data.ts` | 버튼 3개, `rv:a:{session}:{seq}:{result}` |
+| 코퍼스 보충 | `src/corpus/corpus-study-seeder.ts`, `src/corpus/corpus-exposure-source.ts` | `active` release만 조회 |
+| 환경 변수 | `src/config/env.ts` | `parseBooleanFlag` 패턴 |
+| 기본 설정값 | `src/domain/defaults.ts` | 하루 10개, 09:00–21:00, 하루 2회, 최소 간격 90분 |
+
+### 확인하지 않은 것
+
+- live DB의 사용자별 단어 수, 노출 횟수 분포, 코퍼스 release 상태는 조회하지 않았다. 반복 문제의 실제 규모는 Task 8 dry-run에서 처음 확인된다.
+- `ts-fsrs` v6이 FSRS-7을 기본으로 쓴다는 것은 README에서 확인했다. 단기 학습 단계를 끄는 옵션 이름, 최대 간격 옵션 이름, 파라미터 고정 방법은 Task 3에서 API 문서로 확인한다.
+- Node 24에서 Prisma, grammY, Vitest가 문제없이 도는지는 Task 1에서 확인한다.
+
 ## 1. 문제
 
 - **같은 단어 반복**: 하루 후보는 `selectNextExposureCandidates`(`src/carryover/priority-selector.ts`)가 `lastExposedAt` 오름차순으로 기존 단어를 순환시킨다. 새 단어가 들어오는 경로는 사용자의 `/add`와 코퍼스 자동 보충 두 가지뿐이다. 코퍼스 자동 보충은 `CORPUS_AUTO_ADD_ENABLED`가 기본 `false`이고, 켜더라도 `active` release만 쓰는데 현재 코퍼스는 전부 `shadow`다. 그래서 단어 풀이 작으면 같은 단어가 매일 반복된다.

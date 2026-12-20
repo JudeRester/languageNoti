@@ -56,6 +56,12 @@ Detailed context and decision options for items 4, 5, and 6 are in
 Until items 4-6 are recorded and the UX fixes are accepted on a real client, the current
 M20 outcome is revise and M6 remains incomplete.
 
+7. [planned — not started] SRS scheduling change: Node 24 upgrade, daily new-word
+   quota, ladder/FSRS intervals behind `SRS_SCHEDULING_ENABLED`/`SRS_POLICY`, and a
+   4-level Review rating. Read the handoff section first:
+   [SRS 스케줄링 구현 계획 — 0. 작업자 인계 맥락](./docs/srs-scheduling-plan-2026-11-04.md#0-작업자-인계-맥락).
+   Service restarts, live migrations, and flag activation each need explicit approval.
+
 Review finding: pressing `3개만 점검` left the exposure card and its meanings visible above the recall prompt, so the pre-reveal check was not valid. The code fix (item 2) now replaces the source card in place; this needs on-client confirmation.
 
 ## 3. Safe Runtime Checks
